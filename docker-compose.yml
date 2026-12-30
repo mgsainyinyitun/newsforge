@@ -1,0 +1,114 @@
+services:
+  api:
+    build:
+      context: ./backend
+    container_name: newsforge-api
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ./backend:/app
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    command: >
+      uvicorn app.main:app
+      --host 0.0.0.0
+      --port 8000
+      --reload
+
+  celery-worker:
+    build:
+      context: ./backend
+    container_name: newsforge-worker
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - ./backend:/app
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    command: >
+      celery -A app.core.celery_app:celery_app
+      worker
+      --loglevel=info
+      --concurrency=2
+
+  celery-beat:
+    build:
+      context: ./backend
+    container_name: newsforge-beat
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - ./backend:/app
+    depends_on:
+      redis:
+        condition: service_healthy
+    command: >
+      celery -A app.core.celery_app:celery_app
+      beat
+      --loglevel=info
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: newsforge-frontend
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      NEWSFORGE_API_URL: http://api:8000
+      SITE_URL: ${PUBLIC_SITE_URL:-http://localhost:3000}
+      NEXT_PUBLIC_SITE_URL: ${PUBLIC_SITE_URL:-http://localhost:3000}
+      NEXT_PUBLIC_CONTACT_EMAIL: ${CONTACT_EMAIL:-contact@newsforge.example}
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      - api
+
+  postgres:
+    image: postgres:17-alpine
+    container_name: newsforge-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: newsforge-redis
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  postgres_data:
+  redis_data:

@@ -1,0 +1,1089 @@
+"use client";
+
+import { useState } from "react";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  Cpu,
+  FileText,
+  KeyRound,
+  Lock,
+  Pencil,
+  Plus,
+  RefreshCw,
+  RotateCcw,
+  Save,
+  Settings,
+  ShieldCheck,
+  SlidersHorizontal,
+} from "lucide-react";
+
+import { useAdminAuth } from "@/components/admin/AdminAuthProvider";
+import {
+  AdminButton,
+  EmptyState,
+  ErrorBanner,
+  LoadingState,
+  Modal,
+  Notice,
+  PageHeader,
+  Panel,
+  StatusPill,
+} from "@/components/admin/ui";
+import { useAdminData } from "@/hooks/use-admin-data";
+import { AdminApiError, adminApi } from "@/lib/admin-api";
+import {
+  formatDateTime,
+  formatRelativeTime,
+  formatUsd,
+  humanize,
+} from "@/lib/admin-format";
+import { cn } from "@/lib/utils";
+import type {
+  SettingsModel,
+  SettingsPayload,
+  SettingsPrompt,
+} from "@/types/admin";
+
+const TABS = [
+  { key: "runtime", label: "Runtime limits", icon: SlidersHorizontal },
+  { key: "models", label: "Models", icon: Cpu },
+  { key: "prompts", label: "Prompts", icon: FileText },
+  { key: "system", label: "System & security", icon: ShieldCheck },
+];
+
+const RUNTIME_FIELDS: {
+  key: string;
+  label: string;
+  min: number;
+  max: number;
+  step: string;
+  integer?: boolean;
+  description: string;
+}[] = [
+  {
+    key: "max_daily_llm_budget_usd",
+    label: "Daily LLM budget (USD)",
+    min: 0.01,
+    max: 10000,
+    step: "0.01",
+    description: "Hard daily spend cap across all agents.",
+  },
+  {
+    key: "max_monthly_llm_budget_usd",
+    label: "Monthly LLM budget (USD)",
+    min: 0.01,
+    max: 100000,
+    step: "0.01",
+    description: "Hard monthly spend cap across all agents.",
+  },
+  {
+    key: "max_concurrent_agent_runs",
+    label: "Max concurrent agent runs",
+    min: 1,
+    max: 20,
+    step: "1",
+    integer: true,
+    description: "How many agent tasks may execute simultaneously.",
+  },
+  {
+    key: "max_agent_retries",
+    label: "Max agent retries",
+    min: 0,
+    max: 10,
+    step: "1",
+    integer: true,
+    description: "Retries allowed per failed agent task.",
+  },
+  {
+    key: "max_articles_per_day",
+    label: "Max articles per day",
+    min: 1,
+    max: 100,
+    step: "1",
+    integer: true,
+    description: "Editorial output ceiling per UTC day.",
+  },
+  {
+    key: "max_research_sources",
+    label: "Max research sources",
+    min: 1,
+    max: 20,
+    step: "1",
+    integer: true,
+    description: "Maximum sources the research agent may consult per story.",
+  },
+];
+
+const INPUT_CLASS =
+  "h-9 w-full rounded-lg border border-slate-700 bg-slate-950/70 px-3 text-sm text-white placeholder:text-slate-600 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/25";
+
+const TEXTAREA_CLASS =
+  "w-full rounded-lg border border-slate-700 bg-slate-950/70 px-3 py-2 text-sm text-white placeholder:text-slate-600 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/25";
+
+const LABEL_CLASS =
+  "mb-1.5 block text-xs font-medium uppercase tracking-wider text-slate-400";
+
+export default function SettingsPage() {
+  const { permissions, csrfToken, user } = useAdminAuth();
+  const canManage = permissions.can_manage_settings;
+  const { data, loading, error, reload, setData } = useAdminData<SettingsPayload>(
+    canManage ? "/settings" : null
+  );
+  const [tab, setTab] = useState("runtime");
+  const [notice, setNotice] = useState<string | null>(null);
+  const [pageError, setPageError] = useState<string | null>(null);
+
+  const [runtimeDraft, setRuntimeDraft] = useState<Record<string, string> | null>(
+    null
+  );
+  const [runtimeError, setRuntimeError] = useState<string | null>(null);
+  const [savingRuntime, setSavingRuntime] = useState(false);
+
+  const [modelEditing, setModelEditing] = useState<SettingsModel | null>(null);
+  const [modelProvider, setModelProvider] = useState("deepseek");
+  const [modelName, setModelName] = useState("");
+  const [modelTemperature, setModelTemperature] = useState("");
+  const [modelMaxTokens, setModelMaxTokens] = useState("");
+  const [modelActive, setModelActive] = useState(true);
+  const [modelError, setModelError] = useState<string | null>(null);
+  const [savingModel, setSavingModel] = useState(false);
+
+  const [promptEditing, setPromptEditing] = useState<SettingsPrompt | null>(null);
+  const [promptText, setPromptText] = useState("");
+  const [promptError, setPromptError] = useState<string | null>(null);
+  const [savingPrompt, setSavingPrompt] = useState(false);
+
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [passwordError, setPasswordError] = useState<string | null>(null);
+  const [passwordNotice, setPasswordNotice] = useState<string | null>(null);
+  const [savingPassword, setSavingPassword] = useState(false);
+
+  const runtimeForm: Record<string, string> = {};
+  if (data) {
+    for (const field of RUNTIME_FIELDS) {
+      runtimeForm[field.key] =
+        runtimeDraft?.[field.key] ?? String(data.runtime[field.key] ?? "");
+    }
+  }
+
+  function flash(message: string) {
+    setNotice(message);
+    setPageError(null);
+  }
+
+  if (!canManage) {
+    return (
+      <div className="space-y-6">
+        <PageHeader
+          eyebrow="Configuration"
+          title="Settings"
+          description="Runtime limits, model routing, agent prompts, and security."
+        />
+        <Notice tone="warning" title="Administrator access required">
+          Settings are restricted to administrator accounts. Your role is{" "}
+          <span className="font-medium">{humanize(user?.role)}</span>.
+        </Notice>
+      </div>
+    );
+  }
+
+  async function saveRuntime() {
+    if (savingRuntime) return;
+    setRuntimeError(null);
+    const payload: Record<string, number> = {};
+    for (const field of RUNTIME_FIELDS) {
+      const raw = runtimeForm[field.key] ?? "";
+      const value = Number(raw);
+      if (!Number.isFinite(value)) {
+        setRuntimeError(`${field.label} must be a number.`);
+        return;
+      }
+      if (field.integer && !Number.isInteger(value)) {
+        setRuntimeError(`${field.label} must be a whole number.`);
+        return;
+      }
+      if (value < field.min || value > field.max) {
+        setRuntimeError(
+          `${field.label} must be between ${field.min} and ${field.max}.`
+        );
+        return;
+      }
+      payload[field.key] = value;
+    }
+    setSavingRuntime(true);
+    try {
+      const updated = await adminApi<SettingsPayload>("/settings", {
+        method: "PUT",
+        csrfToken: csrfToken ?? undefined,
+        body: payload,
+      });
+      setData(updated);
+      setRuntimeDraft(null);
+      flash("Runtime settings updated and recorded in the audit log.");
+    } catch (err) {
+      setRuntimeError(
+        err instanceof AdminApiError ? err.detail : "Unable to save runtime settings."
+      );
+    } finally {
+      setSavingRuntime(false);
+    }
+  }
+
+  function loadRuntimeDefaults() {
+    if (!data) return;
+    const next: Record<string, string> = {};
+    for (const field of RUNTIME_FIELDS) {
+      next[field.key] = String(data.runtime_defaults[field.key] ?? "");
+    }
+    setRuntimeDraft(next);
+    setRuntimeError(null);
+    setNotice("Environment defaults loaded into the form. Save to apply them.");
+  }
+
+  function openModel(model: SettingsModel) {
+    setModelEditing(model);
+    setModelProvider(model.provider);
+    setModelName(model.model);
+    setModelTemperature(
+      model.temperature !== null ? String(model.temperature) : ""
+    );
+    setModelMaxTokens(
+      model.max_output_tokens !== null ? String(model.max_output_tokens) : ""
+    );
+    setModelActive(model.is_active);
+    setModelError(null);
+  }
+
+  async function saveModel() {
+    if (!modelEditing || savingModel) return;
+    setModelError(null);
+    if (!modelProvider.trim() || !modelName.trim()) {
+      setModelError("Provider and model are required.");
+      return;
+    }
+    let temperature: number | null = null;
+    if (modelTemperature.trim() !== "") {
+      temperature = Number(modelTemperature);
+      if (!Number.isFinite(temperature) || temperature < 0 || temperature > 2) {
+        setModelError("Temperature must be between 0 and 2, or left blank.");
+        return;
+      }
+    }
+    let maxTokens: number | null = null;
+    if (modelMaxTokens.trim() !== "") {
+      maxTokens = Number(modelMaxTokens);
+      if (!Number.isInteger(maxTokens) || maxTokens < 1 || maxTokens > 32768) {
+        setModelError(
+          "Max output tokens must be a whole number between 1 and 32768, or left blank."
+        );
+        return;
+      }
+    }
+    setSavingModel(true);
+    try {
+      const updated = await adminApi<SettingsPayload>("/settings/models", {
+        method: "PUT",
+        csrfToken: csrfToken ?? undefined,
+        body: {
+          task_type: modelEditing.task_type,
+          provider: modelProvider.trim(),
+          model: modelName.trim(),
+          temperature,
+          max_output_tokens: maxTokens,
+          is_active: modelActive,
+        },
+      });
+      setData(updated);
+      setModelEditing(null);
+      flash(
+        `Model routing for ${humanize(modelEditing.task_type)} updated to ${modelProvider.trim()}/${modelName.trim()}.`
+      );
+    } catch (err) {
+      setModelError(
+        err instanceof AdminApiError ? err.detail : "Unable to update model routing."
+      );
+    } finally {
+      setSavingModel(false);
+    }
+  }
+
+  function openPrompt(prompt: SettingsPrompt) {
+    setPromptEditing(prompt);
+    setPromptText(prompt.prompt_text);
+    setPromptError(null);
+  }
+
+  async function savePrompt() {
+    if (!promptEditing || savingPrompt) return;
+    setPromptError(null);
+    if (promptText.trim().length < 20) {
+      setPromptError("Prompt text must be at least 20 characters.");
+      return;
+    }
+    setSavingPrompt(true);
+    try {
+      const updated = await adminApi<SettingsPayload>("/settings/prompts", {
+        method: "POST",
+        csrfToken: csrfToken ?? undefined,
+        body: {
+          agent_name: promptEditing.agent_name,
+          prompt_text: promptText,
+        },
+      });
+      setData(updated);
+      const newPrompt = updated.prompts.find(
+        (item) => item.agent_name === promptEditing.agent_name
+      );
+      setPromptEditing(null);
+      flash(
+        `New active prompt version created for ${humanize(promptEditing.agent_name)}${newPrompt ? ` (v${newPrompt.prompt_version})` : ""}.`
+      );
+    } catch (err) {
+      setPromptError(
+        err instanceof AdminApiError ? err.detail : "Unable to create prompt version."
+      );
+    } finally {
+      setSavingPrompt(false);
+    }
+  }
+
+  async function savePassword(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (savingPassword) return;
+    setPasswordError(null);
+    setPasswordNotice(null);
+    if (newPassword.length < 8) {
+      setPasswordError("New password must be at least 8 characters.");
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setPasswordError("New password and confirmation do not match.");
+      return;
+    }
+    setSavingPassword(true);
+    try {
+      await adminApi("/auth/change-password", {
+        method: "POST",
+        csrfToken: csrfToken ?? undefined,
+        body: {
+          current_password: currentPassword,
+          new_password: newPassword,
+        },
+      });
+      setCurrentPassword("");
+      setNewPassword("");
+      setConfirmPassword("");
+      setPasswordNotice(
+        "Password changed. Other active admin sessions were revoked."
+      );
+    } catch (err) {
+      setPasswordError(
+        err instanceof AdminApiError ? err.detail : "Unable to change password."
+      );
+    } finally {
+      setSavingPassword(false);
+    }
+  }
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        eyebrow="Configuration"
+        title="Settings"
+        description="Tune runtime limits and budgets, adjust model routing, manage active prompt versions, and change your admin password."
+        actions={
+          <AdminButton variant="outline" size="sm" onClick={reload}>
+            <RefreshCw className="h-3.5 w-3.5" />
+            Reload
+          </AdminButton>
+        }
+      />
+
+      {notice ? (
+        <Notice tone="success" title="Saved">
+          {notice}
+        </Notice>
+      ) : null}
+      {pageError ? <ErrorBanner message={pageError} /> : null}
+
+      {error && !data ? <ErrorBanner message={error} onRetry={reload} /> : null}
+      {loading && !data ? <LoadingState label="Loading settings…" /> : null}
+
+      {data ? (
+        <>
+          {error ? <ErrorBanner message={error} onRetry={reload} /> : null}
+
+          <div className="flex flex-wrap gap-1.5 border-b border-slate-800 pb-2">
+            {TABS.map((item) => {
+              const Icon = item.icon;
+              return (
+                <button
+                  key={item.key}
+                  type="button"
+                  onClick={() => setTab(item.key)}
+                  className={cn(
+                    "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors",
+                    tab === item.key
+                      ? "bg-blue-600/20 text-blue-200 ring-1 ring-inset ring-blue-500/30"
+                      : "text-slate-400 hover:bg-slate-800/60 hover:text-slate-200"
+                  )}
+                >
+                  <Icon className="h-3.5 w-3.5" />
+                  {item.label}
+                  {item.key === "models" ? (
+                    <span className="font-mono text-[10px] opacity-70">
+                      {data.models.length}
+                    </span>
+                  ) : null}
+                  {item.key === "prompts" ? (
+                    <span className="font-mono text-[10px] opacity-70">
+                      {data.prompts.length}
+                    </span>
+                  ) : null}
+                </button>
+              );
+            })}
+          </div>
+
+          {tab === "runtime" ? (
+            <Panel className="p-5">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <h2 className="flex items-center gap-2 text-sm font-semibold text-white">
+                    <SlidersHorizontal className="h-4 w-4 text-blue-400" />
+                    Runtime limits
+                  </h2>
+                  <p className="mt-0.5 text-xs text-slate-500">
+                    Database-backed settings override environment defaults and take
+                    effect on the next agent or scheduler check.
+                  </p>
+                </div>
+                <AdminButton
+                  variant="outline"
+                  size="sm"
+                  onClick={loadRuntimeDefaults}
+                  disabled={savingRuntime}
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                  Load env defaults
+                </AdminButton>
+              </div>
+
+              {runtimeError ? (
+                <div className="mt-4">
+                  <ErrorBanner message={runtimeError} />
+                </div>
+              ) : null}
+
+              <div className="mt-5 grid gap-4 md:grid-cols-2">
+                {RUNTIME_FIELDS.map((field) => {
+                  const defaultVal = data.runtime_defaults[field.key];
+                  return (
+                    <div
+                      key={field.key}
+                      className="rounded-lg border border-slate-800 bg-slate-950/40 p-3.5"
+                    >
+                      <label htmlFor={`runtime-${field.key}`} className={LABEL_CLASS}>
+                        {field.label}
+                      </label>
+                      <input
+                        id={`runtime-${field.key}`}
+                        type="number"
+                        min={field.min}
+                        max={field.max}
+                        step={field.step}
+                        value={runtimeForm[field.key] ?? ""}
+                        onChange={(event) =>
+                          setRuntimeDraft({
+                            ...runtimeForm,
+                            [field.key]: event.target.value,
+                          })
+                        }
+                        className={INPUT_CLASS}
+                      />
+                      <div className="mt-1.5 text-[11px] leading-relaxed text-slate-500">
+                        {field.description} Allowed: {field.min}–{field.max}.
+                        {defaultVal !== undefined ? (
+                          <>
+                            {" "}
+                            Env default:{" "}
+                            <span className="font-mono text-slate-400">
+                              {field.key.endsWith("_usd")
+                                ? formatUsd(Number(defaultVal))
+                                : String(defaultVal)}
+                            </span>
+                            .
+                          </>
+                        ) : null}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="mt-5 flex flex-wrap items-center justify-end gap-2 border-t border-slate-800 pt-4">
+                <AdminButton
+                  variant="ghost"
+                  onClick={() => {
+                    setRuntimeDraft(null);
+                    setRuntimeError(null);
+                  }}
+                  disabled={savingRuntime}
+                >
+                  Revert edits
+                </AdminButton>
+                <AdminButton loading={savingRuntime} onClick={saveRuntime}>
+                  <Save className="h-3.5 w-3.5" />
+                  Save runtime settings
+                </AdminButton>
+              </div>
+            </Panel>
+          ) : null}
+
+          {tab === "models" ? (
+            <div className="space-y-4">
+              <Panel className="p-4">
+                <h2 className="flex items-center gap-2 text-sm font-semibold text-white">
+                  <Cpu className="h-4 w-4 text-blue-400" />
+                  Task model routing
+                </h2>
+                <p className="mt-0.5 text-xs text-slate-500">
+                  Each task type resolves to a provider and model. Changes affect
+                  future LLM requests; in-flight requests keep their current model.
+                </p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {data.system.providers.map((provider) => (
+                    <span
+                      key={provider.id}
+                      className={cn(
+                        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium",
+                        provider.configured
+                          ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-200"
+                          : "border-red-500/30 bg-red-500/10 text-red-200"
+                      )}
+                      title={provider.base_url}
+                    >
+                      {provider.configured ? (
+                        <CheckCircle2 className="h-3 w-3" />
+                      ) : (
+                        <AlertTriangle className="h-3 w-3" />
+                      )}
+                      {provider.label}
+                      {provider.configured ? " · key configured" : " · key missing"}
+                    </span>
+                  ))}
+                </div>
+              </Panel>
+              <div className="grid gap-4 xl:grid-cols-2">
+                {data.models.map((model) => (
+                  <Panel key={model.task_type} className="p-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h3 className="text-sm font-semibold text-white">
+                            {humanize(model.task_type)}
+                          </h3>
+                          <span
+                            className={cn(
+                              "rounded-full border px-2 py-0.5 text-[10px] font-medium",
+                              model.source === "database"
+                                ? "border-blue-500/30 bg-blue-500/10 text-blue-200"
+                                : "border-slate-700 bg-slate-800 text-slate-300"
+                            )}
+                          >
+                            {model.source === "database"
+                              ? "Database override"
+                              : "Env default"}
+                          </span>
+                          {!model.is_active ? (
+                            <StatusPill status="disabled" label="Inactive" />
+                          ) : null}
+                        </div>
+                        <div className="mt-2 font-mono text-sm text-slate-200">
+                          {model.provider} / {model.model}
+                        </div>
+                        <div className="mt-1 text-[11px] text-slate-500">
+                          Env default:{" "}
+                          <span className="font-mono">{model.env_default_model}</span>
+                        </div>
+                      </div>
+                      <AdminButton
+                        variant="outline"
+                        size="sm"
+                        onClick={() => openModel(model)}
+                      >
+                        <Pencil className="h-3.5 w-3.5" />
+                        Edit
+                      </AdminButton>
+                    </div>
+                    <div className="mt-3 grid grid-cols-2 gap-2 border-t border-slate-800 pt-3 text-[11px] text-slate-400 sm:grid-cols-4">
+                      <div>
+                        <div className="text-slate-500">Provider</div>
+                        <div className="mt-0.5 text-slate-200">{model.provider}</div>
+                      </div>
+                      <div>
+                        <div className="text-slate-500">Temperature</div>
+                        <div className="mt-0.5 font-mono text-slate-200">
+                          {model.temperature !== null ? model.temperature : "default"}
+                        </div>
+                      </div>
+                      <div>
+                        <div className="text-slate-500">Max output</div>
+                        <div className="mt-0.5 font-mono text-slate-200">
+                          {model.max_output_tokens !== null
+                            ? model.max_output_tokens
+                            : "default"}
+                        </div>
+                      </div>
+                      <div>
+                        <div className="text-slate-500">Updated</div>
+                        <div className="mt-0.5 text-slate-200">
+                          {model.updated_at
+                            ? formatRelativeTime(model.updated_at)
+                            : "—"}
+                        </div>
+                      </div>
+                    </div>
+                  </Panel>
+                ))}
+              </div>
+            </div>
+          ) : null}
+
+          {tab === "prompts" ? (
+            <div className="space-y-4">
+              <Notice tone="info">
+                Prompt files are the default. Creating a database prompt version
+                immediately makes it the active prompt for that agent on future
+                runs. Previous versions remain stored but inactive.
+              </Notice>
+              {data.prompts.length === 0 ? (
+                <EmptyState title="No prompts configured" icon={FileText} />
+              ) : (
+                <div className="space-y-4">
+                  {data.prompts.map((prompt) => (
+                    <Panel key={prompt.agent_name} className="p-4">
+                      <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <h3 className="text-sm font-semibold text-white">
+                              {humanize(prompt.agent_name)}
+                            </h3>
+                            <span className="rounded-full border border-slate-700 bg-slate-800 px-2 py-0.5 text-[10px] text-slate-300">
+                              {humanize(prompt.role)}
+                            </span>
+                            <span
+                              className={cn(
+                                "rounded-full border px-2 py-0.5 text-[10px] font-medium",
+                                prompt.prompt_source === "database"
+                                  ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-200"
+                                  : "border-slate-700 bg-slate-800 text-slate-300"
+                              )}
+                            >
+                              {prompt.prompt_source === "database"
+                                ? `Database · v${prompt.prompt_version}`
+                                : "Prompt file"}
+                            </span>
+                            <span className="rounded-full border border-slate-700 bg-slate-800 px-2 py-0.5 font-mono text-[10px] text-slate-300">
+                              {prompt.resolved_model}
+                            </span>
+                          </div>
+                          {prompt.description ? (
+                            <p className="mt-1 text-xs text-slate-400">
+                              {prompt.description}
+                            </p>
+                          ) : null}
+                          <div className="mt-1 flex flex-wrap gap-x-3 text-[10px] text-slate-500">
+                            <span>Task: {humanize(prompt.task_type)}</span>
+                            {prompt.prompt_created_by ? (
+                              <span>Created by {prompt.prompt_created_by}</span>
+                            ) : null}
+                            {prompt.prompt_created_at ? (
+                              <span>{formatDateTime(prompt.prompt_created_at)}</span>
+                            ) : null}
+                          </div>
+                        </div>
+                        <AdminButton
+                          variant="outline"
+                          size="sm"
+                          onClick={() => openPrompt(prompt)}
+                        >
+                          <Plus className="h-3.5 w-3.5" />
+                          New version
+                        </AdminButton>
+                      </div>
+                      <details className="mt-3 rounded-lg border border-slate-800 bg-slate-950/50 px-3 py-2 text-xs">
+                        <summary className="cursor-pointer select-none text-slate-400 hover:text-slate-200">
+                          View active prompt text
+                        </summary>
+                        <pre className="mt-2 max-h-80 overflow-auto whitespace-pre-wrap rounded border border-slate-800 bg-slate-950/70 p-3 font-mono text-[11px] leading-relaxed text-slate-300">
+                          {prompt.prompt_text || "(empty prompt)"}
+                        </pre>
+                      </details>
+                    </Panel>
+                  ))}
+                </div>
+              )}
+            </div>
+          ) : null}
+
+          {tab === "system" ? (
+            <div className="grid gap-6 xl:grid-cols-2">
+              <div className="space-y-6">
+                <Panel className="p-5">
+                  <h2 className="flex items-center gap-2 text-sm font-semibold text-white">
+                    <Settings className="h-4 w-4 text-slate-400" />
+                    System information
+                  </h2>
+                  <dl className="mt-3 space-y-2.5 text-xs">
+                    <div className="flex justify-between gap-3">
+                      <dt className="text-slate-500">Environment</dt>
+                      <dd className="text-slate-200">{data.system.environment}</dd>
+                    </div>
+                    <div className="flex justify-between gap-3">
+                      <dt className="text-slate-500">LLM providers</dt>
+                      <dd>
+                        {data.system.api_key_configured ? (
+                          <span className="inline-flex items-center gap-1 text-emerald-300">
+                            <CheckCircle2 className="h-3.5 w-3.5" />
+                            {data.system.providers.filter((p) => p.configured).length}{" "}
+                            configured
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 text-red-300">
+                            <AlertTriangle className="h-3.5 w-3.5" />
+                            None configured
+                          </span>
+                        )}
+                      </dd>
+                    </div>
+                    {data.system.providers.map((provider) => (
+                      <div
+                        key={provider.id}
+                        className="flex items-start justify-between gap-3 rounded-lg border border-slate-800 bg-slate-950/40 px-3 py-2"
+                      >
+                        <div className="min-w-0">
+                          <div className="font-medium text-slate-200">
+                            {provider.label}
+                          </div>
+                          <div className="mt-0.5 truncate font-mono text-[10px] text-slate-500">
+                            {provider.base_url}
+                          </div>
+                        </div>
+                        {provider.configured ? (
+                          <span className="inline-flex shrink-0 items-center gap-1 text-emerald-300">
+                            <CheckCircle2 className="h-3.5 w-3.5" />
+                            Configured
+                          </span>
+                        ) : (
+                          <span className="inline-flex shrink-0 items-center gap-1 text-red-300">
+                            <AlertTriangle className="h-3.5 w-3.5" />
+                            Missing key
+                          </span>
+                        )}
+                      </div>
+                    ))}
+                    <div className="flex justify-between gap-3">
+                      <dt className="text-slate-500">Signed in as</dt>
+                      <dd className="text-slate-200">
+                        {user?.email} ({humanize(user?.role)})
+                      </dd>
+                    </div>
+                  </dl>
+                </Panel>
+
+                <Panel className="p-5">
+                  <h2 className="flex items-center gap-2 text-sm font-semibold text-white">
+                    <Cpu className="h-4 w-4 text-slate-400" />
+                    Default task routing
+                  </h2>
+                  <p className="mt-0.5 text-xs text-slate-500">
+                    Environment-level task model mapping used when no database
+                    override exists.
+                  </p>
+                  <div className="mt-3 space-y-1.5">
+                    {Object.entries(data.default_routing).map(([task, model]) => (
+                      <div
+                        key={task}
+                        className="flex items-center justify-between gap-3 rounded border border-slate-800 bg-slate-950/40 px-2.5 py-1.5 text-xs"
+                      >
+                        <span className="text-slate-400">{humanize(task)}</span>
+                        <span className="font-mono text-[11px] text-slate-200">
+                          {model}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </Panel>
+              </div>
+
+              <Panel className="p-5">
+                <h2 className="flex items-center gap-2 text-sm font-semibold text-white">
+                  <KeyRound className="h-4 w-4 text-amber-400" />
+                  Change admin password
+                </h2>
+                <p className="mt-0.5 text-xs text-slate-500">
+                  Changing your password revokes other active sessions. Your
+                  current session stays signed in.
+                </p>
+                {passwordError ? (
+                  <div className="mt-4">
+                    <ErrorBanner message={passwordError} />
+                  </div>
+                ) : null}
+                {passwordNotice ? (
+                  <div className="mt-4">
+                    <Notice tone="success">{passwordNotice}</Notice>
+                  </div>
+                ) : null}
+                <form onSubmit={savePassword} className="mt-4 space-y-3">
+                  <div>
+                    <label htmlFor="current-password" className={LABEL_CLASS}>
+                      Current password
+                    </label>
+                    <input
+                      id="current-password"
+                      type="password"
+                      autoComplete="current-password"
+                      required
+                      value={currentPassword}
+                      onChange={(event) => setCurrentPassword(event.target.value)}
+                      className={INPUT_CLASS}
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="new-password" className={LABEL_CLASS}>
+                      New password
+                    </label>
+                    <input
+                      id="new-password"
+                      type="password"
+                      autoComplete="new-password"
+                      required
+                      minLength={8}
+                      value={newPassword}
+                      onChange={(event) => setNewPassword(event.target.value)}
+                      className={INPUT_CLASS}
+                    />
+                    <p className="mt-1 text-[11px] text-slate-500">
+                      Minimum 8 characters.
+                    </p>
+                  </div>
+                  <div>
+                    <label htmlFor="confirm-password" className={LABEL_CLASS}>
+                      Confirm new password
+                    </label>
+                    <input
+                      id="confirm-password"
+                      type="password"
+                      autoComplete="new-password"
+                      required
+                      minLength={8}
+                      value={confirmPassword}
+                      onChange={(event) => setConfirmPassword(event.target.value)}
+                      className={INPUT_CLASS}
+                    />
+                  </div>
+                  <div className="flex justify-end pt-1">
+                    <AdminButton type="submit" loading={savingPassword}>
+                      <Lock className="h-3.5 w-3.5" />
+                      Update password
+                    </AdminButton>
+                  </div>
+                </form>
+              </Panel>
+            </div>
+          ) : null}
+        </>
+      ) : null}
+
+      <Modal
+        open={modelEditing !== null}
+        onClose={() => {
+          if (!savingModel) setModelEditing(null);
+        }}
+        title={modelEditing ? `Edit model routing: ${humanize(modelEditing.task_type)}` : "Edit model"}
+        description="Override the environment default for this task type. Environment defaults remain visible for reference."
+        footer={
+          <>
+            <AdminButton
+              variant="ghost"
+              onClick={() => setModelEditing(null)}
+              disabled={savingModel}
+            >
+              Cancel
+            </AdminButton>
+            <AdminButton loading={savingModel} onClick={saveModel}>
+              Save model
+            </AdminButton>
+          </>
+        }
+      >
+        {modelEditing ? (
+          <div className="space-y-4">
+            {modelError ? <ErrorBanner message={modelError} /> : null}
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label htmlFor="model-provider" className={LABEL_CLASS}>
+                  Provider
+                </label>
+                <select
+                  id="model-provider"
+                  value={modelProvider}
+                  onChange={(event) => setModelProvider(event.target.value)}
+                  className={INPUT_CLASS}
+                >
+                  {data?.system.providers.some((p) => p.id === modelProvider) ? null : (
+                    <option value={modelProvider}>{modelProvider}</option>
+                  )}
+                  {data?.system.providers.map((provider) => (
+                    <option key={provider.id} value={provider.id}>
+                      {provider.label}
+                      {provider.configured ? "" : " (key missing)"}
+                    </option>
+                  ))}
+                </select>
+                {data?.system.providers.find((p) => p.id === modelProvider) ? (
+                  <p className="mt-1 truncate font-mono text-[10px] text-slate-500">
+                    {data.system.providers.find((p) => p.id === modelProvider)?.base_url}
+                  </p>
+                ) : null}
+              </div>
+              <div>
+                <label htmlFor="model-name" className={LABEL_CLASS}>
+                  Model
+                </label>
+                <input
+                  id="model-name"
+                  type="text"
+                  maxLength={150}
+                  value={modelName}
+                  onChange={(event) => setModelName(event.target.value)}
+                  className={INPUT_CLASS}
+                />
+                <p className="mt-1 text-[10px] text-slate-500">
+                  Env default: {modelEditing.env_default_model}
+                </p>
+              </div>
+              <div>
+                <label htmlFor="model-temperature" className={LABEL_CLASS}>
+                  Temperature (optional)
+                </label>
+                <input
+                  id="model-temperature"
+                  type="number"
+                  min={0}
+                  max={2}
+                  step={0.1}
+                  value={modelTemperature}
+                  onChange={(event) => setModelTemperature(event.target.value)}
+                  placeholder="Provider default"
+                  className={INPUT_CLASS}
+                />
+              </div>
+              <div>
+                <label htmlFor="model-tokens" className={LABEL_CLASS}>
+                  Max output tokens (optional)
+                </label>
+                <input
+                  id="model-tokens"
+                  type="number"
+                  min={1}
+                  max={32768}
+                  step={1}
+                  value={modelMaxTokens}
+                  onChange={(event) => setModelMaxTokens(event.target.value)}
+                  placeholder="Provider default"
+                  className={INPUT_CLASS}
+                />
+              </div>
+            </div>
+            <label className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-slate-800 bg-slate-950/50 px-3 py-2.5 text-xs text-slate-300">
+              <input
+                type="checkbox"
+                checked={modelActive}
+                onChange={(event) => setModelActive(event.target.checked)}
+                className="mt-0.5 h-4 w-4 rounded border-slate-600 bg-slate-900 text-blue-500 focus:ring-blue-500/30"
+              />
+              <span>
+                <span className="block font-medium text-slate-200">
+                  Routing active
+                </span>
+                Inactive routing is stored but ignored when resolving the model for
+                this task.
+              </span>
+            </label>
+          </div>
+        ) : null}
+      </Modal>
+
+      <Modal
+        open={promptEditing !== null}
+        onClose={() => {
+          if (!savingPrompt) setPromptEditing(null);
+        }}
+        title={
+          promptEditing
+            ? `New prompt version: ${humanize(promptEditing.agent_name)}`
+            : "New prompt version"
+        }
+        description="Saving creates a new active prompt version and deactivates the previous database version. The prompt file on disk is not modified."
+        width="max-w-3xl"
+        footer={
+          <>
+            <AdminButton
+              variant="ghost"
+              onClick={() => setPromptEditing(null)}
+              disabled={savingPrompt}
+            >
+              Cancel
+            </AdminButton>
+            <AdminButton loading={savingPrompt} onClick={savePrompt}>
+              Create version
+            </AdminButton>
+          </>
+        }
+      >
+        {promptEditing ? (
+          <div className="space-y-4">
+            {promptError ? <ErrorBanner message={promptError} /> : null}
+            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
+              <span className="rounded-full border border-slate-700 bg-slate-800 px-2 py-0.5 text-[10px]">
+                Current:{" "}
+                {promptEditing.prompt_source === "database"
+                  ? `Database v${promptEditing.prompt_version}`
+                  : "Prompt file"}
+              </span>
+              <span className="rounded-full border border-slate-700 bg-slate-800 px-2 py-0.5 font-mono text-[10px]">
+                {promptEditing.resolved_model}
+              </span>
+              <span className="text-[10px] text-slate-500">
+                {promptText.length} characters
+              </span>
+            </div>
+            <div>
+              <label htmlFor="prompt-text" className={LABEL_CLASS}>
+                Prompt text
+              </label>
+              <textarea
+                id="prompt-text"
+                rows={18}
+                maxLength={50000}
+                value={promptText}
+                onChange={(event) => setPromptText(event.target.value)}
+                className={cn(TEXTAREA_CLASS, "font-mono text-xs leading-relaxed")}
+              />
+              <p className="mt-1 text-[11px] text-slate-500">
+                Minimum 20 characters, maximum 50,000. Changes apply to future
+                runs only.
+              </p>
+            </div>
+          </div>
+        ) : null}
+      </Modal>
+    </div>
+  );
+}

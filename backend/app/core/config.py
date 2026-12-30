@@ -1,0 +1,28 @@
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+class Settings(BaseSettings):
+    app_name: str = "NewsForge AI"
+    app_env: str = "development"
+    app_debug: bool = True
+
+    database_url: str
+    redis_url: str
+
+    public_site_url: str = "http://localhost:3000"
+    frontend_internal_url: str = "http://frontend:3000"
+
+    admin_email: str = "admin@newsforge.local"
+    admin_name: str = "NewsForge Administrator"
+    admin_session_ttl_hours: int = 24
+    admin_cookie_name: str = "nf_admin_session"
+    admin_csrf_cookie_name: str = "nf_csrf_token"
+    admin_secure_cookies: bool = False
+    admin_login_max_attempts: int = 10
+    admin_login_window_minutes: int = 15
+
+    model_config = SettingsConfigDict(
+        case_sensitive=False,
+        extra="ignore",
+    )
+
+settings = Settings()

@@ -1,0 +1,112 @@
+from typing import Any
+
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.core.llm_config import llm_settings
+from app.models import SystemSetting
+
+RUNTIME_SETTING_RULES: dict[str, dict[str, Any]] = {
+    "max_daily_llm_budget_usd": {"type": float, "min": 0.01, "max": 10000.0},
+    "max_monthly_llm_budget_usd": {"type": float, "min": 0.01, "max": 100000.0},
+    "max_concurrent_agent_runs": {"type": int, "min": 1, "max": 20},
+    "max_agent_retries": {"type": int, "min": 0, "max": 10},
+    "max_articles_per_day": {"type": int, "min": 1, "max": 100},
+    "max_research_sources": {"type": int, "min": 1, "max": 20},
+}
+
+
+def env_default_settings() -> dict[str, Any]:
+    return {
+        "max_daily_llm_budget_usd": float(llm_settings.max_daily_llm_budget_usd),
+        "max_monthly_llm_budget_usd": float(llm_settings.max_monthly_llm_budget_usd),
+        "max_concurrent_agent_runs": int(llm_settings.max_concurrent_agent_runs),
+        "max_agent_retries": int(llm_settings.max_agent_retries),
+        "max_articles_per_day": int(llm_settings.max_articles_per_day),
+        "max_research_sources": int(llm_settings.max_research_sources),
+    }
+
+
+def validate_runtime_value(key: str, value: Any) -> Any:
+    rule = RUNTIME_SETTING_RULES.get(key)
+    if rule is None:
+        raise ValueError(f"Unknown setting: {key}")
+    expected_type = rule["type"]
+    try:
+        if expected_type is int:
+            if isinstance(value, bool):
+                raise ValueError
+            coerced = int(value)
+        else:
+            coerced = float(value)
+    except (TypeError, ValueError) as exc:
+        raise ValueError(f"Invalid value for {key}: expected {expected_type.__name__}") from exc
+    if coerced < rule["min"] or coerced > rule["max"]:
+        raise ValueError(
+            f"{key} must be between {rule['min']} and {rule['max']}"
+        )
+    return coerced
+
+
+async def get_effective_settings(session: AsyncSession) -> dict[str, Any]:
+    values = env_default_settings()
+    rows = (
+        await session.execute(
+            select(SystemSetting).where(SystemSetting.key.in_(RUNTIME_SETTING_RULES))
+        )
+    ).scalars().all()
+    for row in rows:
+        if row.key not in RUNTIME_SETTING_RULES:
+            continue
+        try:
+            values[row.key] = validate_runtime_value(row.key, row.value)
+        except ValueError:
+            continue
+    return values
+
+
+async def get_runtime_limits() -> dict[str, Any]:
+    from app.db.session import AsyncSessionLocal
+
+    async with AsyncSessionLocal() as session:
+        return await get_effective_settings(session)
+
+
+async def update_runtime_settings(
+    session: AsyncSession,
+    *,
+    updates: dict[str, Any],
+    actor: str | None = None,
+) -> dict[str, Any]:
+    validated: dict[str, Any] = {}
+    for key, value in updates.items():
+        if value is None:
+            continue
+        if key not in RUNTIME_SETTING_RULES:
+            raise ValueError(f"Unknown setting: {key}")
+        validated[key] = validate_runtime_value(key, value)
+
+    if not validated:
+        raise ValueError("No valid setting values supplied")
+
+    existing = {
+        row.key: row
+        for row in (
+            await session.execute(
+                select(SystemSetting).where(SystemSetting.key.in_(validated))
+            )
+        )
+        .scalars()
+        .all()
+    }
+    for key, value in validated.items():
+        row = existing.get(key)
+        if row is None:
+            session.add(
+                SystemSetting(key=key, value=value, updated_by=actor)
+            )
+        else:
+            row.value = value
+            row.updated_by = actor
+    await session.flush()
+    return await get_effective_settings(session)
