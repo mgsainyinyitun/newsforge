@@ -32,7 +32,7 @@ export function FeaturedStory({ article, secondary = [] }: FeaturedStoryProps) {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-5">
-        <article className="group flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm lg:col-span-3">
+        <article className="group flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition-shadow duration-200 hover:shadow-md lg:col-span-3">
           <Link href={articleHref(article.slug)} tabIndex={-1} aria-hidden="true">
             <ArticleImage
               src={article.featured_image_url}
@@ -80,7 +80,7 @@ export function FeaturedStory({ article, secondary = [] }: FeaturedStoryProps) {
           {secondary.slice(0, 2).map((item) => (
             <article
               key={item.id}
-              className="group flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm"
+              className="group flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md"
             >
               <Link href={articleHref(item.slug)} tabIndex={-1} aria-hidden="true">
                 <ArticleImage

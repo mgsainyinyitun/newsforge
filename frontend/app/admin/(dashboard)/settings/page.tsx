@@ -137,6 +137,7 @@ export default function SettingsPage() {
   const [runtimeDraft, setRuntimeDraft] = useState<Record<string, string> | null>(
     null
   );
+  const [autoPublishDraft, setAutoPublishDraft] = useState<boolean | null>(null);
   const [runtimeError, setRuntimeError] = useState<string | null>(null);
   const [savingRuntime, setSavingRuntime] = useState(false);
 
@@ -168,6 +169,9 @@ export default function SettingsPage() {
         runtimeDraft?.[field.key] ?? String(data.runtime[field.key] ?? "");
     }
   }
+  const autoPublishValue =
+    autoPublishDraft ??
+    Boolean(data?.runtime.auto_publish_after_approval ?? false);
 
   function flash(message: string) {
     setNotice(message);
@@ -193,7 +197,7 @@ export default function SettingsPage() {
   async function saveRuntime() {
     if (savingRuntime) return;
     setRuntimeError(null);
-    const payload: Record<string, number> = {};
+    const payload: Record<string, number | boolean> = {};
     for (const field of RUNTIME_FIELDS) {
       const raw = runtimeForm[field.key] ?? "";
       const value = Number(raw);
@@ -213,6 +217,7 @@ export default function SettingsPage() {
       }
       payload[field.key] = value;
     }
+    payload.auto_publish_after_approval = autoPublishValue;
     setSavingRuntime(true);
     try {
       const updated = await adminApi<SettingsPayload>("/settings", {
@@ -222,6 +227,7 @@ export default function SettingsPage() {
       });
       setData(updated);
       setRuntimeDraft(null);
+      setAutoPublishDraft(null);
       flash("Runtime settings updated and recorded in the audit log.");
     } catch (err) {
       setRuntimeError(
@@ -239,6 +245,7 @@ export default function SettingsPage() {
       next[field.key] = String(data.runtime_defaults[field.key] ?? "");
     }
     setRuntimeDraft(next);
+    setAutoPublishDraft(Boolean(data.runtime_defaults.auto_publish_after_approval));
     setRuntimeError(null);
     setNotice("Environment defaults loaded into the form. Save to apply them.");
   }
@@ -478,7 +485,49 @@ export default function SettingsPage() {
                 </div>
               ) : null}
 
-              <div className="mt-5 grid gap-4 md:grid-cols-2">
+              <div className="mt-5 rounded-lg border border-slate-800 bg-slate-950/40 p-4">
+                <label className="flex cursor-pointer items-start gap-3">
+                  <input
+                    id="runtime-auto-publish"
+                    type="checkbox"
+                    checked={autoPublishValue}
+                    onChange={(event) => setAutoPublishDraft(event.target.checked)}
+                    className="mt-0.5 h-4 w-4 rounded border-slate-600 bg-slate-900 text-blue-500 focus:ring-blue-500/30"
+                  />
+                  <span className="min-w-0">
+                    <span className="flex flex-wrap items-center gap-2 text-sm font-medium text-white">
+                      Auto-publish after human approval
+                      <span
+                        className={cn(
+                          "rounded-full border px-2 py-0.5 text-[10px] font-medium",
+                          autoPublishValue
+                            ? "border-amber-500/30 bg-amber-500/10 text-amber-200"
+                            : "border-slate-700 bg-slate-800 text-slate-300"
+                        )}
+                      >
+                        {autoPublishValue ? "On" : "Off"}
+                      </span>
+                    </span>
+                    <span className="mt-1 block text-xs leading-relaxed text-slate-400">
+                      When enabled, approving a pending article immediately runs the
+                      publish action and makes it visible on the public site. This
+                      does not require AI agents to approve anything—a human still
+                      clicks Approve, but no separate Publish click is needed.
+                    </span>
+                    <span className="mt-1 block text-[11px] text-slate-500">
+                      Env default:{" "}
+                      <span className="font-mono text-slate-400">
+                        {data.runtime_defaults.auto_publish_after_approval
+                          ? "On"
+                          : "Off"}
+                      </span>
+                      . Existing approved articles are not published retroactively.
+                    </span>
+                  </span>
+                </label>
+              </div>
+
+              <div className="mt-4 grid gap-4 md:grid-cols-2">
                 {RUNTIME_FIELDS.map((field) => {
                   const defaultVal = data.runtime_defaults[field.key];
                   return (
@@ -529,6 +578,7 @@ export default function SettingsPage() {
                   variant="ghost"
                   onClick={() => {
                     setRuntimeDraft(null);
+                    setAutoPublishDraft(null);
                     setRuntimeError(null);
                   }}
                   disabled={savingRuntime}

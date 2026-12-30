@@ -13,6 +13,7 @@ RUNTIME_SETTING_RULES: dict[str, dict[str, Any]] = {
     "max_agent_retries": {"type": int, "min": 0, "max": 10},
     "max_articles_per_day": {"type": int, "min": 1, "max": 100},
     "max_research_sources": {"type": int, "min": 1, "max": 20},
+    "auto_publish_after_approval": {"type": bool},
 }
 
 
@@ -24,6 +25,7 @@ def env_default_settings() -> dict[str, Any]:
         "max_agent_retries": int(llm_settings.max_agent_retries),
         "max_articles_per_day": int(llm_settings.max_articles_per_day),
         "max_research_sources": int(llm_settings.max_research_sources),
+        "auto_publish_after_approval": bool(llm_settings.auto_publish_after_approval),
     }
 
 
@@ -33,6 +35,16 @@ def validate_runtime_value(key: str, value: Any) -> Any:
         raise ValueError(f"Unknown setting: {key}")
     expected_type = rule["type"]
     try:
+        if expected_type is bool:
+            if isinstance(value, bool):
+                return value
+            if isinstance(value, str):
+                lowered = value.strip().lower()
+                if lowered in {"true", "1", "yes", "on"}:
+                    return True
+                if lowered in {"false", "0", "no", "off"}:
+                    return False
+            raise ValueError
         if expected_type is int:
             if isinstance(value, bool):
                 raise ValueError
@@ -40,8 +52,12 @@ def validate_runtime_value(key: str, value: Any) -> Any:
         else:
             coerced = float(value)
     except (TypeError, ValueError) as exc:
-        raise ValueError(f"Invalid value for {key}: expected {expected_type.__name__}") from exc
-    if coerced < rule["min"] or coerced > rule["max"]:
+        raise ValueError(
+            f"Invalid value for {key}: expected {expected_type.__name__}"
+        ) from exc
+    if expected_type is not bool and (
+        coerced < rule["min"] or coerced > rule["max"]
+    ):
         raise ValueError(
             f"{key} must be between {rule['min']} and {rule['max']}"
         )

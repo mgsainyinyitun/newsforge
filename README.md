@@ -2,7 +2,7 @@
 
 NewsForge AI is a full-stack, autonomous newsroom and publishing platform. It collects news from RSS/Atom feeds, clusters related items into candidate stories, runs those stories through a multi-agent editorial pipeline, records verifiable evidence, and delivers review-ready drafts to a human-controlled Mission Control dashboard.
 
-The core editorial rule is deliberate and non-negotiable: **AI agents never publish**. Every article must pass through a human approval step, and publishing is a separate action available only after approval.
+The core editorial rule is deliberate and non-negotiable: **AI agents never approve or publish**. Every article must pass through a human approval step. By default, publishing is a separate human action available only after approval; an optional `auto_publish_after_approval` setting can publish immediately after a human approval, and it is **off by default**.
 
 ---
 
@@ -45,13 +45,13 @@ The core editorial rule is deliberate and non-negotiable: **AI agents never publ
 5. **Validates evidence** before accepting research claims, including public-URL and SSRF checks.
 6. **Produces article drafts and revisions** with structured research/fact-check/QA records.
 7. **Presents the package for human review** in Mission Control.
-8. **Publishes only after explicit human approval** and a separate publish action.
+8. **Publishes only after explicit human approval**—by default through a separate publish action, or through the opt-in auto-publish setting (default off).
 9. **Serves the public news site** with article pages, categories, search, RSS, sitemaps, structured data and editorial policy pages.
 10. **Tracks all LLM usage**, estimated costs, agent runs, workflow transitions, audit logs and system events.
 
 ### Design principles
 
-- **Human approval is mandatory.** The AI pipeline can prepare a package for review but cannot approve, reject or publish it.
+- **Human approval is mandatory.** The AI pipeline can prepare a package for review but cannot approve, reject or publish it. Auto-publish after approval is an explicit opt-in runtime setting, default off, and still requires a human to approve.
 - **Evidence before prose.** Research claims are stored with claim/evidence records; fact-check decisions gate progression.
 - **No silent provider fallback.** Each task type resolves to a configured provider and model. A missing provider key fails clearly instead of silently switching providers.
 - **Auditable operations.** Admin logins, settings changes, model routing changes, prompt versions, approvals, edits, workflow transitions and scheduler actions create audit/event records.
@@ -303,6 +303,7 @@ Mission Control approval endpoints implement the human gate:
 - **Request revision:** allowed from `pending_approval`, `approved` or `on_hold`; records reviewer feedback and moves to `needs_revision`.
 - **Place on hold:** moves a non-terminal article/story to `on_hold` with a reason.
 - **Publish:** separate action; only allowed when story and article are both `approved`. Sets `published_at`, transitions to `published`, and writes audit/event records.
+- **Auto-publish after approval (optional, default off):** when runtime setting `auto_publish_after_approval` is enabled, a human `approve` decision immediately runs the same publish step and records `article.auto_published`. Existing approved articles are not published retroactively, and AI agents still cannot approve or publish on their own.
 - **Edit article:** editors can update title, summary, content, category, SEO fields, featured image URL and source URLs in editable states. Each edit creates a new `ArticleRevision` and audit record.
 
 Approval detail payloads combine the article, story, original sources, research report, fact-check report, claims and evidence, editorial reviews, agent runs, workflow transitions, revisions and human approvals.
@@ -359,7 +360,7 @@ Limits and safeguards:
 - `max_sources` comes from runtime `max_research_sources` (default 5).
 - Web search calls are bounded by `max(4, max_research_sources)`.
 - Page reads are bounded by `max_sources + 2` (cached URLs do not count again).
-- Research agent `max_turns = 14`; fact-checker `max_turns = 6`; writing/QA/SEO/EIC use `max_turns = 4`.
+- Research agent `max_turns = 20`; fact-checker `max_turns = 12`; writing/QA/SEO/EIC use `max_turns = 4`.
 - `fetch_page` allows at most 3 redirects, 2 MB response size, 12-second timeout, and only HTML/XHTML/text/JSON/XML/RSS/Atom content types.
 - Every URL (including redirect targets) is validated before fetching:
   - only `http`/`https`;
@@ -415,6 +416,7 @@ Mission Control → Settings → Models shows: task type, active provider/model,
   - `max_agent_retries`
   - `max_articles_per_day`
   - `max_research_sources`
+  - `auto_publish_after_approval` (boolean, default `false`)
 
 ---
 
@@ -715,6 +717,7 @@ These set defaults; admins can override them in Mission Control → Settings.
 | `MAX_RESEARCH_SOURCES` | `5` | Research source/page budget. |
 | `MAX_ARTICLES_PER_DAY` | `5` | Daily pipeline article capacity. |
 | `MAX_CONCURRENT_AGENT_RUNS` | `2` | Concurrent agent run cap. |
+| `AUTO_PUBLISH_AFTER_APPROVAL` | `false` | Optional opt-in: publish immediately after a human approves. Default off. |
 
 ### Site and admin settings
 
@@ -926,7 +929,7 @@ Overall status is derived from component statuses (`healthy`, `warning`, `error`
 | Story stuck in `on_hold` or `failed` | Open workflow detail, inspect stage error/events, fix configuration/provider/data, then retry from Mission Control. Active runs older than 2 hours are flagged as stuck. |
 | Search research tool errors frequently | The DuckDuckGo provider can rate-limit or return no results. Research continues with available tools/pages; try again or reduce concurrency. |
 | Some publisher pages fail to fetch | Sites may return 403/robots/paywall responses or unsupported content types; the fetcher only reads permitted public pages and does not bypass access controls. |
-| Public site shows no articles | Only `published` articles with `published_at` set are public. Approve and then explicitly publish an article; verify category and API connectivity. |
+| Public site shows no articles | Only `published` articles with `published_at` set are public. Approve and then explicitly publish an article (or enable `auto_publish_after_approval` before approving new articles); verify category and API connectivity. |
 | Frontend admin changes not visible | Admin frontend is a production build; rebuild/restart `frontend` after code changes. API/worker are bind-mounted but env changes require recreate. |
 | `docker compose` cannot read env or DB auth fails | Ensure `POSTGRES_PASSWORD` and `DATABASE_URL` agree, `.env` is present, and recreate relevant containers after changing `.env`. |
 
@@ -934,7 +937,7 @@ Overall status is derived from component statuses (`healthy`, `warning`, `error`
 
 ## Current Constraints and Notes
 
-- **No automatic publishing.** This is intentional. AI can only prepare content for human review.
+- **No AI automatic publishing.** AI can only prepare content for human review. Publishing after approval is manual by default; `auto_publish_after_approval` is an explicit opt-in runtime setting, default off, and still requires a human approval action.
 - **No backend test suite files are currently checked in under `backend/tests/`.** Use compile/import checks, frontend typecheck/lint/build and end-to-end workflow verification; add tests as the project evolves.
 - **Ingestion is RSS/Atom-focused.** `source_type` supports additional labels, but the current fetcher requires a feed URL and collects feeds.
 - **Classification is rule-based** during ingestion; the `classification` model route is reserved in settings but not currently used for feed categorization.

@@ -284,6 +284,7 @@ export default function ApprovalDetailPage() {
   if (!data) return null;
 
   const { article, story, actions } = data;
+  const autoPublish = data.auto_publish_after_approval === true;
   const contentSections = normalizeSections(article.content);
   const sectionData = Array.isArray(article.content?.sections)
     ? serializeSections(contentSections)
@@ -317,7 +318,9 @@ export default function ApprovalDetailPage() {
             : { comments: comments.trim() || undefined },
       });
       const doneNotice: Record<ActionType, string> = {
-        approve: "Article approved. Use Publish when you are ready to make it public.",
+        approve: autoPublish
+          ? "Article approved and automatically published to the public site."
+          : "Article approved. Use Publish when you are ready to make it public.",
         reject: "Article rejected.",
         revision: "Revision requested from the writing agent.",
         hold: "Article placed on hold.",
@@ -1477,7 +1480,13 @@ export default function ApprovalDetailPage() {
           if (!submitting) setModal(null);
         }}
         title={modalConfig?.title ?? ""}
-        description={modalConfig?.description}
+        description={
+          modalConfig
+            ? modal === "approve" && autoPublish
+              ? "Auto-publish after approval is enabled. Approving this article immediately publishes it to the public site."
+              : modalConfig.description
+            : undefined
+        }
         footer={
           <>
             <AdminButton
@@ -1508,6 +1517,12 @@ export default function ApprovalDetailPage() {
                 <span className="text-slate-200">{humanize(data.current_state)}</span>
               </div>
             </div>
+            {modal === "approve" && autoPublish ? (
+              <Notice tone="warning">
+                Auto-publish is enabled. Approving will immediately publish this
+                article to the public site.
+              </Notice>
+            ) : null}
             {modal !== "publish" ? (
               <div>
                 <label htmlFor="action-comments" className={LABEL_CLASS}>

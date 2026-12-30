@@ -211,6 +211,12 @@ def article_detail(article: Article) -> dict:
     data["source_urls"] = [
         str(url) for url in (article.source_urls or []) if isinstance(url, str) and url
     ]
+    seo_metadata = article.seo_metadata if isinstance(article.seo_metadata, dict) else {}
+    data["image_metadata"] = (
+        seo_metadata.get("image_metadata")
+        if isinstance(seo_metadata.get("image_metadata"), dict)
+        else None
+    )
     return data
 
 

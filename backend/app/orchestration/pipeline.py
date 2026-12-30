@@ -49,7 +49,13 @@ from app.schemas.editorial_qa import EditorInChiefReport, QAReport
 from app.schemas.fact_check import FactCheckReport
 from app.schemas.research import ResearchReport
 from app.schemas.seo import SEOResult
-from app.services import agent_service, evidence_service, settings_service, story_service
+from app.services import (
+    agent_service,
+    evidence_service,
+    image_service,
+    settings_service,
+    story_service,
+)
 from app.tools.research_tools import ResearchToolset
 
 logger = logging.getLogger(__name__)
@@ -371,7 +377,7 @@ async def run_research_stage(story_id: UUID) -> dict:
             output_type=ResearchReport,
             agent_factory=build_researcher_agent,
             tools=toolset.build_tools(),
-            max_turns=14,
+            max_turns=20,
         )
 
     try:
@@ -480,7 +486,7 @@ async def run_fact_check_stage(story_id: UUID) -> dict:
             output_type=FactCheckReport,
             agent_factory=build_fact_checker_agent,
             tools=toolset.build_tools(),
-            max_turns=6,
+            max_turns=12,
         )
 
     try:
@@ -991,6 +997,16 @@ async def run_seo_stage(story_id: UUID) -> dict:
             "seo_agent_run_id": str(result.run_id),
             "generated_at": datetime.now(timezone.utc).isoformat(),
         }
+
+        if not article.featured_image_url:
+            try:
+                await image_service.ensure_cover_image(session, article)
+            except Exception as exc:
+                logger.warning(
+                    "Cover image enrichment failed for article %s: %s",
+                    article.id,
+                    exc,
+                )
 
         metadata = dict(story.metadata_json or {})
         metadata["seo_agent_run_id"] = str(result.run_id)

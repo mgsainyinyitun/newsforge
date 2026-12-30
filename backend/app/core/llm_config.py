@@ -34,6 +34,7 @@ class LLMSettings(BaseSettings):
     max_research_sources: int = 5
     max_articles_per_day: int = 5
     max_concurrent_agent_runs: int = 2
+    auto_publish_after_approval: bool = False
 
     llm_request_timeout_seconds: float = 180.0
     llm_default_input_tokens: int = 1500

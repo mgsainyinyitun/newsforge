@@ -36,9 +36,26 @@ export interface ArticleContent {
   [key: string]: unknown;
 }
 
+export interface ImageMetadata {
+  provider?: string;
+  title?: string;
+  creator?: string | null;
+  creator_url?: string | null;
+  license?: string | null;
+  license_version?: string | null;
+  license_url?: string | null;
+  source?: string | null;
+  source_url?: string | null;
+  width?: number | null;
+  height?: number | null;
+  downloaded_at?: string;
+  file?: string;
+}
+
 export interface ArticleDetail extends ArticleSummary {
   content: ArticleContent | ContentBlock[];
   source_urls: string[];
+  image_metadata?: ImageMetadata | null;
 }
 
 export interface ArticleListResponse {

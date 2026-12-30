@@ -320,8 +320,9 @@ export default function ApprovalsPage() {
       <div className="flex items-start gap-2 text-[11px] leading-relaxed text-slate-600">
         <FileCheck2 className="mt-0.5 h-3.5 w-3.5 shrink-0" />
         <span>
-          Approving marks an article ready for publication; publishing is a
-          separate explicit action. Neither happens automatically.
+          {data?.auto_publish_after_approval
+            ? "Auto-publish after approval is enabled: approving a pending article immediately publishes it to the public site."
+            : "Approving marks an article ready for publication; publishing is a separate explicit action. Neither happens automatically."}
         </span>
       </div>
     </div>

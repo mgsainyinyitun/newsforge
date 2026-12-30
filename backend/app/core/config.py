@@ -1,4 +1,7 @@
+from pathlib import Path
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
 
 class Settings(BaseSettings):
     app_name: str = "NewsForge AI"
@@ -24,5 +27,10 @@ class Settings(BaseSettings):
         case_sensitive=False,
         extra="ignore",
     )
+
+    @property
+    def media_root(self) -> Path:
+        return Path(__file__).resolve().parents[2] / "media"
+
 
 settings = Settings()

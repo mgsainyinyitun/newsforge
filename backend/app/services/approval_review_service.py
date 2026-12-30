@@ -30,6 +30,7 @@ from app.services.approval_service import (
     publish_article,
     record_human_decision,
 )
+from app.services.settings_service import get_effective_settings
 
 EDITABLE_STATES = {
     "draft",
@@ -336,8 +337,12 @@ async def get_review_payload(session: AsyncSession, article_id: UUID) -> dict | 
         (t for t in reversed(transitions) if t.to_state == "pending_approval"), None
     )
     warnings = _risk_warnings(story=story, fact_check=fact_check_row, reviews=review_rows)
+    runtime = await get_effective_settings(session)
 
     return {
+        "auto_publish_after_approval": bool(
+            runtime.get("auto_publish_after_approval")
+        ),
         "article": {
             "id": str(article.id),
             "story_id": str(article.story_id) if article.story_id else None,
@@ -523,7 +528,16 @@ async def list_approval_items(
                 "updated_at": _iso(article.updated_at),
             }
         )
-    return {"total": total, "limit": limit, "offset": offset, "items": items}
+    runtime = await get_effective_settings(session)
+    return {
+        "total": total,
+        "limit": limit,
+        "offset": offset,
+        "items": items,
+        "auto_publish_after_approval": bool(
+            runtime.get("auto_publish_after_approval")
+        ),
+    }
 
 
 async def update_article_content(
@@ -591,8 +605,14 @@ async def update_article_content(
         featured = clean_text(
             payload["featured_image_url"], field="featured_image_url", max_len=2000
         )
-        if featured and not featured.startswith(("http://", "https://")):
-            raise ApprovalError("featured_image_url must start with http:// or https://")
+        if featured and not (
+            featured.startswith("http://")
+            or featured.startswith("https://")
+            or featured.startswith("/media/")
+        ):
+            raise ApprovalError(
+                "featured_image_url must start with http://, https:// or /media/"
+            )
         if featured != article.featured_image_url:
             updates["featured_image_url"] = featured
     if "source_urls" in payload and payload["source_urls"] is not None:

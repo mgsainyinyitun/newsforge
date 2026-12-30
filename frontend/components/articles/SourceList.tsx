@@ -6,7 +6,7 @@ export function SourceList({ sources }: { sources: string[] }) {
   if (!sources || sources.length === 0) return null;
 
   return (
-    <section aria-labelledby="sources-heading" className="mt-10 rounded-lg border border-slate-200 bg-white p-6">
+    <section aria-labelledby="sources-heading" className="mt-10 rounded-xl border border-slate-200 bg-white p-5 sm:p-6">
       <div className="flex items-center gap-2">
         <ExternalLink className="h-4 w-4 text-blue-700" aria-hidden="true" />
         <h2 id="sources-heading" className="text-base font-semibold text-slate-900">

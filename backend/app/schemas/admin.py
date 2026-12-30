@@ -41,6 +41,7 @@ class RuntimeSettingsUpdateRequest(BaseModel):
     max_agent_retries: int | None = Field(default=None, ge=0, le=10)
     max_articles_per_day: int | None = Field(default=None, ge=1, le=100)
     max_research_sources: int | None = Field(default=None, ge=1, le=20)
+    auto_publish_after_approval: bool | None = None
 
 
 class ModelConfigUpsertRequest(BaseModel):

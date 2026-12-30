@@ -417,6 +417,7 @@ export interface ReviewActions {
 }
 
 export interface ArticleReviewPayload {
+  auto_publish_after_approval: boolean;
   article: ArticlePayload;
   story: StoryPayload | null;
   current_state: string;
@@ -461,6 +462,7 @@ export interface PaginatedApprovals {
   limit: number;
   offset: number;
   items: ApprovalListItem[];
+  auto_publish_after_approval: boolean;
 }
 
 export interface WorkflowItem {
@@ -729,8 +731,8 @@ export interface SettingsProvider {
 }
 
 export interface SettingsPayload {
-  runtime: Record<string, number>;
-  runtime_defaults: Record<string, number>;
+  runtime: Record<string, number | boolean>;
+  runtime_defaults: Record<string, number | boolean>;
   models: SettingsModel[];
   default_routing: Record<string, string>;
   prompts: SettingsPrompt[];

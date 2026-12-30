@@ -25,6 +25,7 @@ class PublicArticleSummary(BaseModel):
 class PublicArticleDetail(PublicArticleSummary):
     content: dict[str, Any] = Field(default_factory=dict)
     source_urls: list[str] = Field(default_factory=list)
+    image_metadata: dict[str, Any] | None = None
 
 
 class PublicArticleList(BaseModel):

@@ -1,3 +1,5 @@
+import { Search } from "lucide-react";
+
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
@@ -18,15 +20,16 @@ export function SearchForm({ initialQuery = "", className, inputClassName }: Sea
         name="q"
         type="search"
         defaultValue={initialQuery}
-        placeholder="Search articles, topics and keywords"
+        placeholder="Search articles..."
         maxLength={100}
         required
         className={cn("flex-1", inputClassName)}
       />
       <button
         type="submit"
-        className="inline-flex h-10 items-center justify-center rounded-md bg-blue-700 px-4 text-sm font-medium text-white transition-colors hover:bg-blue-800"
+        className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-md bg-blue-700 px-4 text-sm font-medium text-white transition-colors hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
       >
+        <Search className="h-4 w-4" aria-hidden="true" />
         Search
       </button>
     </form>

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Newspaper, Rss, Search } from "lucide-react";
+import { ArrowRight, CheckCircle2, Newspaper, Rss, Search } from "lucide-react";
 
 import { ArticleCard } from "@/components/articles/ArticleCard";
 import { EmptyState } from "@/components/articles/EmptyState";
@@ -35,15 +35,16 @@ export default async function HomePage() {
 
   return (
     <div>
-      <section className="relative overflow-hidden bg-slate-950 text-white">
+      <section className="relative overflow-hidden border-b border-white/10 bg-slate-950 text-white">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(37,99,235,0.35),transparent_45%),radial-gradient(circle_at_85%_60%,rgba(99,102,241,0.22),transparent_45%)]" />
-        <div className="relative mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
+        <div className="absolute inset-0 opacity-40 [background-image:linear-gradient(to_right,rgba(148,163,184,0.08)_1px,transparent_1px),linear-gradient(to_bottom,rgba(148,163,184,0.08)_1px,transparent_1px)] [background-size:52px_52px]" />
+        <div className="relative mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-20 lg:px-8">
           <div className="max-w-3xl">
             <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-blue-300">
               <Newspaper className="h-4 w-4" />
               The Daily Briefing
             </p>
-            <h1 className="mt-4 text-balance font-serif text-4xl font-bold leading-tight tracking-tight sm:text-5xl lg:text-6xl">
+            <h1 className="mt-4 text-balance font-serif text-[2.35rem] font-bold leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">
               Understand the world. Stay ahead.
             </h1>
             <p className="mt-5 max-w-2xl text-base leading-7 text-slate-300 sm:text-lg">
@@ -51,16 +52,30 @@ export default async function HomePage() {
               fact-checked and explained. Every article is reviewed by a human
               editor before it is published.
             </p>
+            <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-xs font-medium text-slate-300 sm:text-sm">
+              <span className="inline-flex items-center gap-1.5">
+                <CheckCircle2 className="h-3.5 w-3.5 text-blue-300" aria-hidden="true" />
+                Human-edited before publishing
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <CheckCircle2 className="h-3.5 w-3.5 text-blue-300" aria-hidden="true" />
+                Claims checked against sources
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <CheckCircle2 className="h-3.5 w-3.5 text-blue-300" aria-hidden="true" />
+                Corrections handled openly
+              </span>
+            </div>
             <div className="mt-7 flex flex-wrap gap-3">
               <Link
                 href="/latest"
-                className="inline-flex h-11 items-center gap-2 rounded-md bg-blue-600 px-5 text-sm font-semibold text-white transition-colors hover:bg-blue-500"
+                className="inline-flex h-11 items-center gap-2 rounded-md bg-blue-600 px-5 text-sm font-semibold text-white transition-colors hover:bg-blue-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
               >
                 Read the latest <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
                 href="/rss.xml"
-                className="inline-flex h-11 items-center gap-2 rounded-md border border-slate-700 bg-slate-900/60 px-5 text-sm font-semibold text-slate-100 transition-colors hover:bg-slate-800"
+                className="inline-flex h-11 items-center gap-2 rounded-md border border-slate-700 bg-slate-900/60 px-5 text-sm font-semibold text-slate-100 transition-colors hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
               >
                 <Rss className="h-4 w-4" /> RSS feed
               </Link>
@@ -74,7 +89,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <div className="mx-auto max-w-7xl space-y-14 px-4 py-10 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl space-y-12 px-4 py-10 sm:space-y-16 sm:px-6 lg:px-8">
         {featured.length > 0 ? (
           <FeaturedStory article={featured[0]} secondary={secondary} />
         ) : (
@@ -106,7 +121,7 @@ export default async function HomePage() {
             </div>
 
             {latestItems.length > 0 ? (
-              <div className="mt-6 space-y-6">
+              <div className="mt-6 space-y-5 sm:space-y-6">
                 {latestItems.map((article) => (
                   <ArticleCard
                     key={article.id}

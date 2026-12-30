@@ -5,8 +5,16 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.exceptions import ApprovalError
-from app.models import Article, AuditLog, HumanApproval, Story, WorkflowTransition
+from app.models import (
+    Article,
+    AuditLog,
+    HumanApproval,
+    Story,
+    SystemEvent,
+    WorkflowTransition,
+)
 from app.orchestration.transitions import transition_story
+from app.services.settings_service import get_effective_settings
 
 
 async def _load_article(session: AsyncSession, article_id: UUID) -> tuple[Article, Story | None]:
@@ -124,6 +132,32 @@ async def record_human_decision(
     )
     await session.flush()
 
+    auto_published = False
+    if decision == "approved":
+        runtime = await get_effective_settings(session)
+        if runtime.get("auto_publish_after_approval"):
+            await publish_article(session, article_id=article.id)
+            auto_published = True
+            session.add(
+                SystemEvent(
+                    event_type="article.auto_published",
+                    severity="info",
+                    source="publishing",
+                    message=(
+                        f"{reviewer_id or 'reviewer'} approved article "
+                        f"'{article.title}'; auto-published immediately"
+                    ),
+                    details={
+                        "article_id": str(article.id),
+                        "approval_id": str(approval.id),
+                        "approved_by": reviewer_id,
+                    },
+                    entity_type="article",
+                    entity_id=str(article.id),
+                )
+            )
+            await session.flush()
+
     return {
         "approval_id": str(approval.id),
         "article_id": str(article.id),
@@ -131,6 +165,8 @@ async def record_human_decision(
         "decision": decision,
         "article_status": article.status,
         "story_status": story.status if story is not None else None,
+        "auto_published": auto_published,
+        "published_at": article.published_at.isoformat() if article.published_at else None,
         "created_at": approval.created_at.isoformat() if approval.created_at else None,
     }
 

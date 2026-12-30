@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { Newspaper } from "lucide-react";
 
-import { cn } from "@/lib/utils";
+import { categoryLabel, cn } from "@/lib/utils";
 
 interface ArticleImageProps {
   src: string | null | undefined;
@@ -34,7 +34,12 @@ export function ArticleImage({
 
   if (src) {
     return (
-      <div className={cn("relative overflow-hidden bg-slate-100", className)}>
+      <div
+        className={cn(
+          "relative overflow-hidden bg-slate-100 transition-transform duration-500 ease-out motion-safe:group-hover:scale-[1.03]",
+          className
+        )}
+      >
         <Image
           src={src}
           alt={alt}
@@ -51,7 +56,7 @@ export function ArticleImage({
   return (
     <div
       className={cn(
-        "relative flex items-center justify-center overflow-hidden bg-gradient-to-br",
+        "relative flex items-center justify-center overflow-hidden bg-gradient-to-br transition-transform duration-500 ease-out motion-safe:group-hover:scale-[1.03]",
         gradient,
         className
       )}
@@ -63,6 +68,11 @@ export function ArticleImage({
         <span className="text-[10px] font-semibold uppercase tracking-[0.22em] text-blue-100/80">
           NewsForge
         </span>
+        {category ? (
+          <span className="hidden max-w-full truncate rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.16em] text-blue-100/70 sm:inline-block">
+            {categoryLabel(category)}
+          </span>
+        ) : null}
       </div>
     </div>
   );

@@ -63,7 +63,10 @@ export function buildArticleJsonLd(article: ArticleDetail, url: string) {
   };
 
   if (article.featured_image_url) {
-    data.image = [article.featured_image_url];
+    const image = article.featured_image_url;
+    data.image = [
+      /^https?:\/\//i.test(image) ? image : new URL(image, url).toString(),
+    ];
   }
 
   return data;

@@ -59,14 +59,19 @@ export function ArticleCard({
 
   if (variant === "horizontal") {
     return (
-      <article className={cn("group flex gap-4", className)}>
-        <Link href={href} className="block w-28 shrink-0 sm:w-36" tabIndex={-1} aria-hidden="true">
+      <article className={cn("group flex gap-3 sm:gap-4", className)}>
+        <Link
+          href={href}
+          className="block w-24 shrink-0 overflow-hidden rounded-md sm:w-36"
+          tabIndex={-1}
+          aria-hidden="true"
+        >
           <ArticleImage
             src={article.featured_image_url}
             alt={article.title}
             category={article.category}
             className="aspect-[4/3] rounded-md"
-            sizes="144px"
+            sizes="(max-width: 640px) 96px, 144px"
           />
         </Link>
         <div className="min-w-0 flex-1">
@@ -103,7 +108,7 @@ export function ArticleCard({
   return (
     <article
       className={cn(
-        "group flex flex-col overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm transition-shadow hover:shadow-md",
+        "group flex flex-col overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md",
         className
       )}
     >
@@ -123,7 +128,7 @@ export function ArticleCard({
           label={article.category_label}
           className="mb-2"
         />
-        <h3 className="text-lg font-semibold leading-snug text-slate-900">
+        <h3 className="text-pretty text-lg font-semibold leading-snug text-slate-900">
           <Link href={href} className="transition-colors group-hover:text-blue-700">
             {article.title}
           </Link>
