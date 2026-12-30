@@ -23,6 +23,10 @@ class Settings(BaseSettings):
     admin_login_max_attempts: int = 10
     admin_login_window_minutes: int = 15
 
+    video_tts_voice: str = "en-US-AriaNeural"
+    video_renderer_url: str = "http://video-renderer:3900"
+    video_render_timeout_seconds: int = 900
+
     model_config = SettingsConfigDict(
         case_sensitive=False,
         extra="ignore",

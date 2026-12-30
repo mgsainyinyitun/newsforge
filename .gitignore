@@ -21,3 +21,4 @@ out/
 *.tsbuildinfo
 celerybeat-schedule*
 *.log
+backend/media/videos/

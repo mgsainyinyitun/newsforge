@@ -26,6 +26,12 @@ from app.models.entities import (
     StorySource,
     SystemEvent,
     SystemSetting,
+    Video,
+    VideoApproval,
+    VideoAsset,
+    VideoRender,
+    VideoScript,
+    VideoStoryboard,
     WorkflowTransition,
 )
 
@@ -57,5 +63,11 @@ __all__ = [
     "StorySource",
     "SystemEvent",
     "SystemSetting",
+    "Video",
+    "VideoApproval",
+    "VideoAsset",
+    "VideoRender",
+    "VideoScript",
+    "VideoStoryboard",
     "WorkflowTransition",
 ]

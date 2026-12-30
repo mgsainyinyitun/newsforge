@@ -46,6 +46,13 @@ export function MobileNav() {
               </Link>
             ))}
             <Link
+              href="/videos"
+              onClick={() => setOpen(false)}
+              className="border-b border-slate-800 py-3.5 text-[15px] font-medium text-slate-100 transition-colors hover:text-blue-300"
+            >
+              Videos
+            </Link>
+            <Link
               href="/latest"
               onClick={() => setOpen(false)}
               className="border-b border-slate-800 py-3.5 text-[15px] font-medium text-slate-100 transition-colors hover:text-blue-300"

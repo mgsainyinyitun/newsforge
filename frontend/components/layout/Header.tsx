@@ -35,6 +35,12 @@ export function Header() {
             </Link>
           ))}
           <Link
+            href="/videos"
+            className="rounded-sm text-sm font-medium text-slate-300 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-4 focus-visible:ring-offset-slate-950"
+          >
+            Videos
+          </Link>
+          <Link
             href="/latest"
             className="rounded-sm text-sm font-medium text-slate-300 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-4 focus-visible:ring-offset-slate-950"
           >

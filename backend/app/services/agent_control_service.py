@@ -15,6 +15,8 @@ AGENT_SEEDS: list[tuple[str, str, str]] = [
     ("editorial_qa", "Editorial QA Reviewer", "editorial_qa"),
     ("seo", "SEO Agent", "seo"),
     ("editor_in_chief", "Editor-in-Chief / Orchestrator", "editor_in_chief"),
+    ("video_scriptwriter", "Video Scriptwriter", "video_script"),
+    ("storyboard_director", "Storyboard Director", "video_storyboard"),
 ]
 
 AGENT_TASK_TYPES = {name: task for name, _role, task in AGENT_SEEDS}

@@ -4,6 +4,8 @@ import type {
   ArticleSummary,
   CategoryArticlesResponse,
   CategoryListResponse,
+  PublicVideo,
+  PublicVideoList,
 } from "@/types";
 
 export function getApiUrl(): string {
@@ -112,6 +114,22 @@ export async function getRelated(articleId: string, limit = 3): Promise<ArticleS
     `/api/v1/public/related/${encodeURIComponent(articleId)}?limit=${limit}`
   );
   return data ?? [];
+}
+
+export async function getVideos(format?: "SHORT" | "LONG"): Promise<PublicVideoList> {
+  const query = format ? `?format=${format}` : "";
+  const data = await request<PublicVideoList>(
+    `/api/v1/public/videos${query}`,
+    { noStore: true }
+  );
+  return data ?? { items: [], total: 0 };
+}
+
+export async function getVideo(slug: string): Promise<PublicVideo | null> {
+  return request<PublicVideo>(
+    `/api/v1/public/videos/${encodeURIComponent(slug)}`,
+    { noStore: true }
+  );
 }
 
 export async function getAllPublishedForSitemap(maxPages = 10): Promise<ArticleSummary[]> {

@@ -24,6 +24,8 @@ TASK_MODEL_ATTR = {
     "editorial_qa": "model_editorial_qa",
     "seo": "model_seo",
     "editor_in_chief": "model_editor_in_chief",
+    "video_script": "model_video_script",
+    "video_storyboard": "model_video_storyboard",
 }
 
 TASK_DEFAULTS = {
@@ -34,6 +36,8 @@ TASK_DEFAULTS = {
     "editorial_qa": "deepseek-v4-pro",
     "seo": "deepseek-flash",
     "editor_in_chief": "deepseek-v4-pro",
+    "video_script": "deepseek-flash",
+    "video_storyboard": "deepseek-flash",
 }
 
 AGENT_DESCRIPTIONS = {
@@ -43,6 +47,8 @@ AGENT_DESCRIPTIONS = {
     "editorial_qa": "Reviews drafts for accuracy, quality and policy risks",
     "seo": "Prepares search and social metadata without changing facts",
     "editor_in_chief": "Coordinates the editorial workflow and reviews results",
+    "video_scriptwriter": "Converts verified articles into short and long video narration scripts",
+    "storyboard_director": "Converts video scripts into timed animated scene storyboards",
 }
 
 

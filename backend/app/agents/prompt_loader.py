@@ -9,6 +9,8 @@ PROMPT_FILES = {
     "editorial_qa": "editorial_qa.md",
     "seo": "seo.md",
     "editor_in_chief": "editor_in_chief.md",
+    "video_scriptwriter": "video_scriptwriter.md",
+    "storyboard_director": "storyboard_director.md",
 }
 
 

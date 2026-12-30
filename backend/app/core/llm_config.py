@@ -27,6 +27,8 @@ class LLMSettings(BaseSettings):
     model_editorial_qa: str = "deepseek-v4-pro"
     model_seo: str = "deepseek-flash"
     model_editor_in_chief: str = "deepseek-v4-pro"
+    model_video_script: str = "deepseek-flash"
+    model_video_storyboard: str = "deepseek-flash"
 
     max_daily_llm_budget_usd: float = 2.0
     max_monthly_llm_budget_usd: float = 30.0

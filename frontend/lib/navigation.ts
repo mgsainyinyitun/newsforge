@@ -16,6 +16,7 @@ export const NAV_CATEGORIES: NavItem[] = [
 export const FOOTER_SECTIONS: NavItem[] = [
   ...NAV_CATEGORIES,
   { label: "Latest", href: "/latest" },
+  { label: "Videos", href: "/videos" },
 ];
 
 export const FOOTER_COMPANY: NavItem[] = [

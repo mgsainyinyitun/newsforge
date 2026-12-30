@@ -467,7 +467,7 @@ export default function AdminOverviewPage() {
                       </div>
                     </div>
                     <div className="rounded-md bg-slate-950/50 px-2 py-1.5">
-                      <div className="text-slate-500">Articles/day</div>
+                      <div className="text-slate-500">Published/day</div>
                       <div className="font-mono text-slate-200">
                         {data.budget.max_articles_per_day}
                       </div>

@@ -82,3 +82,28 @@ export interface CategoryListResponse {
 export interface CategoryArticlesResponse extends ArticleListResponse {
   category: Category;
 }
+
+export interface PublicVideo {
+  id: string;
+  title: string;
+  slug: string;
+  format: "SHORT" | "LONG" | string;
+  width: number;
+  height: number;
+  fps: number;
+  published_at: string | null;
+  video_url: string | null;
+  duration_seconds: number | null;
+  checksum: string | null;
+  poster_url: string | null;
+  article: { id: string; title: string; slug: string } | null;
+  transcript: string;
+  subtitle_url: string | null;
+  scenes: number;
+  sources: string[];
+}
+
+export interface PublicVideoList {
+  items: PublicVideo[];
+  total: number;
+}

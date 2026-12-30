@@ -14,6 +14,7 @@ The core editorial rule is deliberate and non-negotiable: **AI agents never appr
 - [Repository Layout](#repository-layout)
 - [Editorial Pipeline](#editorial-pipeline)
 - [AI Agents, Tools and LLM Routing](#ai-agents-tools-and-llm-routing)
+- [Phase 8: Animated Video Production](#phase-8-animated-video-production)
 - [Data Model](#data-model)
 - [API Reference](#api-reference)
 - [Frontend](#frontend)
@@ -73,7 +74,7 @@ flowchart LR
     Web --> API
     API --> PG[(PostgreSQL 17)]
     API --> Redis[(Redis 7)]
-    Redis --> Worker[Celery Worker<br/>concurrency 2]
+    Redis --> Worker[Celery Worker<br/>concurrency 4]
     Redis --> Beat[Celery Beat]
     Worker --> PG
     Beat --> Redis
@@ -91,6 +92,7 @@ flowchart LR
 | REST API | `api` (`newsforge-api`) | FastAPI application; public, ingestion, editorial and admin APIs; auth, settings, health, SSE. |
 | Background worker | `celery-worker` (`newsforge-worker`) | Runs ingestion, story discovery, selection and editorial pipeline tasks. |
 | Scheduler | `celery-beat` (`newsforge-beat`) | Emits heartbeat and scheduler tick tasks; the tick dispatches due jobs from `scheduled_job_configs`. |
+| Video renderer (optional) | `video-renderer` (`newsforge-renderer`) | Remotion/Chromium/FFmpeg render service on port 3900; Compose profile `render`; started locally or on a dedicated render host. |
 | Database | `postgres` (`newsforge-postgres`) | PostgreSQL 17; primary store for content, agents, workflow, auth, usage and audit data. |
 | Broker / cache | `redis` (`newsforge-redis`) | Celery broker/results, public and admin rate limits, scheduler heartbeat, transient lock/rate-limit keys. |
 | External services | Internet | RSS feeds, public web pages, search provider (`ddgs`), and the configured LLM provider (DeepSeek and/or OpenCode). |
@@ -124,6 +126,10 @@ flowchart LR
 | HTML parsing | BeautifulSoup |
 | Web search | `ddgs` |
 | AI SDK | `openai` Python client + OpenAI Agents SDK (`openai-agents`) |
+| Video narration | Edge TTS (`edge-tts`) |
+| Video processing | FFmpeg / ffprobe |
+| Video renderer | Remotion (`video-renderer/`, React + Node) |
+| Image research | Openverse API + Wikimedia Commons API |
 | Caching/rate limits | Redis async client |
 
 ### Frontend
@@ -154,19 +160,20 @@ newsforge-ai/
 ├── backend/
 │   ├── app/
 │   │   ├── agents/              # Agent builders, prompt loader, prompt markdown files
+│   │   │   └── video/           # Video Scriptwriter + Storyboard Director builders
 │   │   ├── api/
-│   │   │   ├── admin/           # Mission Control API, auth, deps, schemas
-│   │   │   └── v1/              # Public, ingestion, editorial, health APIs
+│   │   │   ├── admin/           # Mission Control API, auth, deps, videos router
+│   │   │   └── v1/              # Public, ingestion, editorial, media, health APIs
 │   │   ├── core/                # Config, LLM settings, Celery, exceptions
 │   │   ├── db/                  # SQLAlchemy engine/session/base
 │   │   ├── ingestion/           # Feed fetch, normalization, categorization
 │   │   ├── models/              # All database ORM entities
 │   │   ├── orchestration/       # Pipeline stages, state machine, retries, transitions
-│   │   ├── schemas/             # Pydantic request/response and agent output schemas
-│   │   ├── scripts/             # Admin/agent/job bootstrap script
-│   │   ├── services/            # Business logic: auth, workflow, budget, evidence, etc.
-│   │   ├── tasks/               # Celery ingestion, editorial and scheduler tasks
-│   │   └── tools/               # Research search, page fetch, extraction, validation
+│   │   ├── schemas/             # Pydantic request/response and agent output schemas (incl. video/)
+│   │   ├── scripts/             # Admin/job bootstrap and cover-image backfill scripts
+│   │   ├── services/            # Business logic: auth, workflow, budget, evidence, video/
+│   │   ├── tasks/               # Celery ingestion, editorial, scheduler and video tasks
+│   │   └── tools/               # Research search, image search, page fetch, extraction, validation
 │   ├── media/                   # Runtime media directories (.gitkeep placeholders)
 │   ├── migrations/              # Alembic environment and schema revisions
 │   ├── requirements.txt
@@ -182,13 +189,21 @@ newsforge-ai/
 │   ├── package.json
 │   ├── next.config.ts
 │   └── Dockerfile
+├── video-renderer/              # Remotion compositions, vector character/prop library, HTTP render service
+│   ├── src/                     # Root, Video, illustrations, compositions, scenes, types
+│   ├── render.mjs               # Standalone CLI renderer
+│   ├── server.mjs               # HTTP render service (port 3900)
+│   ├── package.json / package-lock.json
+│   ├── tsconfig.json
+│   └── Dockerfile
+├── plan.md                      # Marketing/Growth agent plan (not yet implemented)
 ├── docker-compose.yml
 ├── .env.example                 # Documented configuration template (no real secrets)
 ├── .gitignore
 └── README.md
 ```
 
-Generated artifacts such as `.env`, `node_modules/`, `.next/`, `__pycache__/`, `celerybeat-schedule*`, logs and TypeScript build info are ignored by Git.
+Generated artifacts such as `.env`, `node_modules/`, `.next/`, `__pycache__/`, `celerybeat-schedule*`, logs, TypeScript build info and generated video media under `backend/media/videos/` are ignored by Git.
 
 ---
 
@@ -235,7 +250,7 @@ The current collector is sequential across active sources. `source_type` is reta
 - daily/monthly budget limits are not exceeded;
 - running agent count is below `max_concurrent_agent_runs`;
 - active pipeline count leaves capacity;
-- today's article count is below `max_articles_per_day`.
+- today's **published** article count is below `max_articles_per_day`.
 
 Eligible stories are ordered by priority and discovery recency, marked with `metadata_json.queued_at`, and queued as `run_story_pipeline` Celery tasks.
 
@@ -332,8 +347,10 @@ Approval detail payloads combine the article, story, original sources, research 
 | Editorial QA Reviewer | `editorial_qa` | Check accuracy, citations, originality, structure, legal/privacy/advertising policy and readability. | `QAReport` |
 | SEO Specialist | `seo` | Produce discoverability metadata without altering factual claims. | `SEOResult` |
 | Editor-in-Chief | `editor_in_chief` | Review the complete package and recommend human review or revision; cannot publish. | `EditorInChiefReport` |
+| Video Scriptwriter | `video_script` (`video_scriptwriter`) | Convert approved articles + verified research into SHORT/LONG narration scripts with claim references. | `VideoScript` |
+| Storyboard Director | `video_storyboard` (`storyboard_director`) | Convert scripts into timed animated scenes with validated illustration characters/props/settings. | `Storyboard` |
 
-The `classification` task slot exists in model routing; current ingestion categorization is deterministic keyword-based rather than an LLM call.
+The `classification` task slot exists in model routing; current ingestion categorization is deterministic keyword-based rather than an LLM call. Video agents are implemented in `backend/app/agents/video/`.
 
 ### Prompts and structured output
 
@@ -373,6 +390,16 @@ Limits and safeguards:
 - `validate_evidence` checks claim length, public URL syntax, DNS/IP safety, excerpt/source metadata and confidence normalization.
 - Rejected evidence is recorded in the research report's `validation` payload; accepted facts become `StoryClaim` rows with `ClaimEvidence` rows.
 - Fact-check outputs update claim statuses (`verified`, `unsupported`, `contradicted`, `needs_revision`, `unverified`) and add supporting/contradicting/contextual evidence entries where valid URLs are supplied.
+
+### Cover image enrichment
+
+Cover images are handled by a **deterministic service, not an AI agent**:
+
+- `image_service.ensure_cover_image()` searches **Openverse** (license-safe filter) with a **Wikimedia Commons** fallback, downloads a permissible image to `backend/media/articles/`, sets `article.featured_image_url` and records creator/license/source under `seo_metadata.image_metadata`.
+- It runs at the end of the **SEO stage** (`run_seo_stage`) when an article has no cover.
+- `approval_service.publish_article()` runs the same guard again before publishing, so legacy/approved articles without a cover get one when published.
+- Backfill all missing covers: `docker compose exec api python -m app.scripts.backfill_cover_images` (covers all non-rejected/archived articles).
+- If no license-safe image is available, the pipeline logs a warning and continues without blocking; cover metadata remains in the static files and `seo_metadata`.
 
 ### LLM providers
 
@@ -420,9 +447,79 @@ Mission Control → Settings → Models shows: task type, active provider/model,
 
 ---
 
+## Phase 8: Animated Video Production
+
+NewsForge can turn approved or published articles into animated news videos in two independent formats:
+
+| Format | Dimensions | Target duration | Composition |
+|---|---|---|---|
+| `SHORT` | 1080×1920 (9:16) | 30–60 seconds | `NewsShort` |
+| `LONG` | 1920×1080 (16:9) | 3–5 minutes | `NewsExplainer` |
+
+### Pipeline
+
+1. Create video projects for an approved/published article (SHORT and/or LONG).
+2. **Video Scriptwriter** agent (`video_scriptwriter` / `video_script`) turns verified research, claims and article content into a structured narration script.
+3. **Storyboard Director** agent (`storyboard_director` / `video_storyboard`) converts the script into timed scenes (`headline`, `illustration`, `timeline`, `chart`, `map`, `quote`, `text`, `closing`).
+4. **Edge TTS** narration is generated per scene with word-boundary timing; SRT/VTT captions and combined narration audio are stored as assets.
+5. **Remotion** renders animated React compositions using the deterministic storyboard JSON and optional article cover image (sent as a data URI; no arbitrary AI-generated React code is executed).
+6. **FFmpeg** muxes the narration audio into the video (H.264 + AAC, faststart) and **technical QA** probes duration, dimensions, audio and file integrity.
+7. A **final render** moves the video to `PENDING_APPROVAL`. Approval is tied to the exact render ID/checksum; publishing is a separate human action.
+
+### Workflow states
+
+`PLANNED → SCRIPTING → SCRIPT_READY → STORYBOARDING → STORYBOARD_READY → NARRATION → ASSET_PREPARATION → RENDERING → QA → PENDING_APPROVAL → APPROVED → PUBLISHED`
+
+Side states: `NEEDS_REVISION`, `REJECTED`, `FAILED`, `ON_HOLD`. Preview renders stop at `QA`; only final renders can be approved and published.
+
+### Storage and renderer service
+
+- Generated media is stored locally under `backend/media/videos/<video_id>/` (`narration/`, `subtitles/`, `renders/`) and served through `/api/v1/media/videos/...` + the frontend `/media/...` proxy.
+- `video-renderer/` is a standalone Node project with Remotion compositions and an HTTP render service on port `3900`. It is behind the Compose profile `render`:
+  - Start it locally/dedicated: `docker compose --profile render up -d video-renderer`
+  - Render output is written into the shared `/media/videos/...` volume; the backend then runs FFmpeg and QA.
+- The backend worker calls `VIDEO_RENDERER_URL` (default `http://video-renderer:3900`). If the renderer service is not running, render jobs fail with a clear error. The 1 GB Oracle server is suitable for API/DB/UI and previews, not long-form final rendering; use a local or dedicated render worker for production renders.
+- Remotion Free License applies for the confirmed individual / ≤3-person team use case; no Remotion account or API key is required.
+- TTS defaults to `en-US-AriaNeural` via Edge TTS (`VIDEO_TTS_VOICE`); no TTS account/key is required for this prototype, and the service interface is isolated for swapping to a licensed provider later.
+- Visuals use the article cover image plus deterministic animated typography, timelines, charts, maps, quote/text scenes and a built-in **vector character/prop library** (presenter, reporter, engineer, voter, official, scientist, analyst, robot; laptop, desktop, server, phone, ballot box, chart, document, microphone, camera, globe, shield, chip, cloud/storm, money, court, building, magnifying glass). The Storyboard Director selects from validated `illustration_key`, `characters`, `props`, `setting` and `mood` allowlists—never arbitrary code. Charts remain illustrative; sourced figures stay in the article.
+
+### Video models
+
+Six Phase 8 tables extend the existing schema (`4d4e1f9fd24a_add_video_production_models.py`):
+
+| Table | Purpose |
+|---|---|
+| `videos` | One project per article/format, dimensions, status, current script/storyboard/render pointers and publish timestamp. |
+| `video_scripts` | Versioned narration scripts with hook, segments, claim references and model metadata. |
+| `video_storyboards` | Versioned storyboard JSON, including scene timings, captions and narration asset metadata. |
+| `video_assets` | Audio, subtitle and other assets with storage keys, checksums, license and attribution metadata. |
+| `video_renders` | Immutable render versions (preview/final), dimensions, duration, file size, checksum, status and errors. |
+| `video_approvals` | Human decisions tied to a specific render ID. |
+
+### Video API and UI
+
+Admin endpoints under `/api/v1/admin/videos`:
+
+- `GET /videos`, `GET /videos/eligible-articles`, `GET /videos/{id}`, `GET /videos/{id}/jobs`
+- `POST /videos` (create projects), `POST /videos/{id}/generate-script`, `/generate-storyboard`, `/generate-narration`, `/render-preview`, `/render`
+- `POST /videos/{id}/approve`, `/request-revision`, `/reject`, `/publish`
+
+Mission Control pages:
+
+- `/admin/videos` — Video Studio queue, create project from approved/published article, status counters.
+- `/admin/videos/[id]` — production actions, video preview, render history, script, storyboard, approvals and human decision modals.
+
+Public endpoints/pages:
+
+- `GET /api/v1/public/videos`, `GET /api/v1/public/videos/{slug}`
+- `/videos` — published video listing
+- `/videos/[slug]` — video player, source article link, transcript and sources
+
+All video actions use the existing admin authentication/CSRF/roles and record `SystemEvent`/audit entries; publishing requires the exact approved final render and records the render checksum.
+
 ## Data Model
 
-PostgreSQL stores 28 tables using UUID primary keys (where applicable), timezone-aware timestamps and JSONB for flexible structured payloads. Schema revisions live under `backend/migrations/versions/`.
+PostgreSQL stores 34 tables using UUID primary keys (where applicable), timezone-aware timestamps and JSONB for flexible structured payloads. Schema revisions live under `backend/migrations/versions/`.
 
 ### Ingestion
 
@@ -511,6 +608,7 @@ All routes below are under `/api/v1/admin` and require authentication.
 | Review decisions | `POST /approvals/{article_id}/approve`, `/reject`, `/revision`, `/hold`, `/publish` |
 | Articles | `GET /articles`, `GET /articles/{article_id}`, `PATCH /articles/{article_id}` |
 | Workflows | `GET /workflows`, `GET /workflows/{story_id}`, `POST /workflows/{story_id}/retry` |
+| Video Studio | `GET/POST /videos`, `GET /videos/{id}`, `GET /videos/eligible-articles`, `GET /videos/{id}/jobs`; `POST /videos/{id}/generate-script`, `/generate-storyboard`, `/generate-narration`, `/render-preview`, `/render`, `/approve`, `/request-revision`, `/reject`, `/publish` |
 | Research feed | `GET /research` |
 | Usage | `GET /usage` |
 | Scheduler jobs | `GET /jobs`, `GET /jobs/executions`, `PUT /jobs/{job_name}` (admin), `POST /jobs/{job_name}/run` (admin) |
@@ -542,6 +640,8 @@ Located under `/api/v1/public`:
 | `GET` | `/search` | Published full-text-like search across title/summary/SEO/content/metadata. |
 | `GET` | `/related/{article_id}` | Related published articles (same category, fallback recent). |
 | `GET` | `/rss.xml` | RSS 2.0 feed of the latest 30 published articles. |
+| `GET` | `/videos` | Published videos (optional `format=SHORT` or `format=LONG`). |
+| `GET` | `/videos/{slug}` | Published video detail with media URL, poster, transcript, sources. |
 
 ### Ingestion API
 
@@ -593,6 +693,8 @@ These lower-level endpoints remain available for scripts/operators; normal Missi
 | `/editorial-policy` | Editorial/AI policy page. |
 | `/privacy`, `/terms` | Legal/policy pages. |
 | `/rss.xml` | Frontend RSS route backed by public API data. |
+| `/videos` | Published video listing (Shorts and Explainers). |
+| `/videos/[slug]` | Video player, transcript, source article link and sources. |
 | `/sitemap.xml`, `/news-sitemap.xml`, `/robots.txt` | SEO discovery endpoints. |
 
 Public site uses `lib/api.ts` for server-side API calls and includes `AppChrome`, responsive navigation, category badges, article cards/images, pagination and JSON-LD helpers.
@@ -605,6 +707,8 @@ Public site uses `lib/api.ts` for server-side API calls and includes `AppChrome`
 | `/admin` | Overview dashboard (workflow counts, budget, recent activity, health summaries). |
 | `/admin/workflows` | Workflow board by status with search and stuck indicators. |
 | `/admin/workflows/[story_id]` | Story workflow detail, transitions, agent runs, research/fact-check/QA context and retry controls. |
+| `/admin/videos` | Video Studio: create projects from approved/published articles, queue and status counters. |
+| `/admin/videos/[id]` | Script/storyboard review, narration/render actions, video preview, render history and human approval/publish. |
 | `/admin/approvals` | Human approval queue. |
 | `/admin/approvals/[article_id]` | Review workspace: article preview/edit, sources, claims/evidence, research, fact-check, QA/EIC reports, decisions, publish. |
 | `/admin/articles` | All article listings/filters. |
@@ -616,7 +720,7 @@ Public site uses `lib/api.ts` for server-side API calls and includes `AppChrome`
 | `/admin/health` | System component health details. |
 | `/admin/usage` | LLM usage analytics, per-agent/provider/model costs and budgets. |
 | `/admin/audit` | Audit log filters and entity links (admin only). |
-| `/admin/settings` | Runtime limits, task model routing/providers, prompt versions and system information. |
+| `/admin/settings` | Runtime limits (including published/day limit + auto-publish toggle), task model routing/providers, prompt versions and system information. |
 
 ### Admin client behavior
 
@@ -694,6 +798,8 @@ Copy `.env.example` to `.env` and fill in real values. Never commit `.env`.
 | `MODEL_EDITORIAL_QA` | `deepseek-v4-pro` | Env default QA model. |
 | `MODEL_SEO` | `deepseek-flash` | Env default SEO model. |
 | `MODEL_EDITOR_IN_CHIEF` | `deepseek-v4-pro` | Env default Editor-in-Chief model. |
+| `MODEL_VIDEO_SCRIPT` | `deepseek-flash` | Env default Video Scriptwriter model. |
+| `MODEL_VIDEO_STORYBOARD` | `deepseek-flash` | Env default Storyboard Director model. |
 | `DEEPSEEK_FLASH_INPUT_COST_PER_MILLION_USD` | `0.28` | Estimated DeepSeek flash input pricing. |
 | `DEEPSEEK_FLASH_OUTPUT_COST_PER_MILLION_USD` | `0.42` | Estimated DeepSeek flash output pricing. |
 | `DEEPSEEK_V4_PRO_INPUT_COST_PER_MILLION_USD` | `0.56` | Estimated DeepSeek pro input pricing. |
@@ -703,7 +809,7 @@ Copy `.env.example` to `.env` and fill in real values. Never commit `.env`.
 | `OPENCODE_PRO_INPUT_COST_PER_MILLION_USD` | `0.66` | Estimated OpenCode pro input pricing. |
 | `OPENCODE_PRO_OUTPUT_COST_PER_MILLION_USD` | `1.98` | Estimated OpenCode pro output pricing. |
 
-Environment model defaults are only fallbacks. Per-task database overrides from Mission Control take precedence.
+Environment model defaults are only fallbacks. Per-task database overrides from Mission Control take precedence. For testing, all tasks can be routed to one model (for example OpenCode `deepseek-v4.1-flash`) via Settings → Models; running tasks keep their previous model and new runs pick up the override.
 
 ### Runtime limits
 
@@ -715,9 +821,11 @@ These set defaults; admins can override them in Mission Control → Settings.
 | `MAX_MONTHLY_LLM_BUDGET_USD` | `30.0` | Monthly LLM spend cap. |
 | `MAX_AGENT_RETRIES` | `2` | Retries per agent stage attempt. |
 | `MAX_RESEARCH_SOURCES` | `5` | Research source/page budget. |
-| `MAX_ARTICLES_PER_DAY` | `5` | Daily pipeline article capacity. |
+| `MAX_ARTICLES_PER_DAY` | `5` | Maximum articles **published** per UTC day (draft/pending/revision articles do not consume it). |
 | `MAX_CONCURRENT_AGENT_RUNS` | `2` | Concurrent agent run cap. |
 | `AUTO_PUBLISH_AFTER_APPROVAL` | `false` | Optional opt-in: publish immediately after a human approves. Default off. |
+| `VIDEO_TTS_VOICE` | `en-US-AriaNeural` | Edge TTS voice used for video narration. |
+| `VIDEO_RENDERER_URL` | `http://video-renderer:3900` | Internal URL of the optional Remotion render service. |
 
 ### Site and admin settings
 
@@ -834,7 +942,7 @@ Celery configuration (`backend/app/core/celery_app.py`):
 - broker: Redis DB 0;
 - result backend: Redis DB 1;
 - JSON serialization, UTC, late acknowledgements, prefetch multiplier 1;
-- worker concurrency `2` in Compose;
+- worker concurrency `4` in Compose;
 - beat schedule:
   - `scheduler_heartbeat` every 30 seconds;
   - `scheduler_tick` every 60 seconds.

@@ -338,12 +338,21 @@ async def select_stories_for_pipeline(
         return {"selected": [], "reason": "concurrency_limit_reached"}
 
     day_start = now.replace(hour=0, minute=0, second=0, microsecond=0)
-    articles_today = await session.scalar(
-        select(func.count(Article.id)).where(Article.created_at >= day_start)
+    published_today = await session.scalar(
+        select(func.count(Article.id)).where(
+            Article.status == "published",
+            Article.published_at.is_not(None),
+            Article.published_at >= day_start,
+        )
     )
-    slots = max(0, max_articles_per_day - int(articles_today or 0))
+    slots = max(0, max_articles_per_day - int(published_today or 0))
     if slots <= 0:
-        return {"selected": [], "reason": "max_articles_per_day_reached"}
+        return {
+            "selected": [],
+            "reason": "max_articles_per_day_reached",
+            "published_today": int(published_today or 0),
+            "max_articles_per_day": max_articles_per_day,
+        }
 
     active_pipelines = await session.scalar(
         select(func.count(Story.id)).where(Story.status.in_(ACTIVE_PIPELINE_STATES))
@@ -382,7 +391,7 @@ async def select_stories_for_pipeline(
     return {
         "selected": [str(story_id) for story_id in selected],
         "reason": None,
-        "articles_today": int(articles_today or 0),
+        "published_today": int(published_today or 0),
         "slots_remaining_before_run": slots,
     }
 

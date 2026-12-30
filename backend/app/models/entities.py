@@ -4,6 +4,7 @@ from datetime import datetime
 from typing import Any
 
 from sqlalchemy import (
+    BigInteger,
     Boolean,
     CheckConstraint,
     DateTime,
@@ -1243,3 +1244,288 @@ class SystemSetting(Base):
     created_at: Mapped[datetime] = created_at_column()
 
     updated_at: Mapped[datetime] = updated_at_column()
+
+
+# --------------------------------------------------
+# 29. VIDEO PROJECTS (PHASE 8)
+# --------------------------------------------------
+
+VIDEO_STATUSES = (
+    "PLANNED",
+    "SCRIPTING",
+    "SCRIPT_READY",
+    "STORYBOARDING",
+    "STORYBOARD_READY",
+    "ASSET_PREPARATION",
+    "NARRATION",
+    "RENDERING",
+    "QA",
+    "PENDING_APPROVAL",
+    "APPROVED",
+    "PUBLISHING",
+    "PUBLISHED",
+    "NEEDS_REVISION",
+    "REJECTED",
+    "FAILED",
+    "ON_HOLD",
+)
+
+
+class Video(Base):
+    __tablename__ = "videos"
+
+    id: Mapped[uuid.UUID] = uuid_pk()
+
+    article_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("articles.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+
+    title: Mapped[str] = mapped_column(String(300), nullable=False)
+
+    slug: Mapped[str] = mapped_column(String(350), unique=True, nullable=False)
+
+    format: Mapped[str] = mapped_column(
+        String(20),
+        nullable=False,
+        default="SHORT",
+        server_default="SHORT",
+    )
+
+    status: Mapped[str] = mapped_column(
+        String(40),
+        nullable=False,
+        default="PLANNED",
+        server_default="PLANNED",
+    )
+
+    width: Mapped[int] = mapped_column(Integer, nullable=False)
+    height: Mapped[int] = mapped_column(Integer, nullable=False)
+
+    fps: Mapped[int] = mapped_column(
+        Integer,
+        nullable=False,
+        default=30,
+        server_default="30",
+    )
+
+    target_duration_seconds: Mapped[int] = mapped_column(Integer, nullable=False)
+
+    current_script_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
+    current_storyboard_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
+    current_render_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
+    published_render_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
+
+    published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+    created_at: Mapped[datetime] = created_at_column()
+    updated_at: Mapped[datetime] = updated_at_column()
+
+    __table_args__ = (
+        CheckConstraint(
+            "format IN ('SHORT', 'LONG')",
+            name="ck_videos_format",
+        ),
+        CheckConstraint(
+            "status IN (" + ", ".join(f"'{s}'" for s in VIDEO_STATUSES) + ")",
+            name="ck_videos_status",
+        ),
+        CheckConstraint(
+            "width > 0 AND height > 0 AND fps > 0",
+            name="ck_videos_dimensions",
+        ),
+        CheckConstraint(
+            "target_duration_seconds > 0",
+            name="ck_videos_target_duration",
+        ),
+        Index("ix_videos_article_id", "article_id"),
+        Index("ix_videos_status", "status"),
+        Index("ix_videos_format", "format"),
+    )
+
+
+class VideoScript(Base):
+    __tablename__ = "video_scripts"
+
+    id: Mapped[uuid.UUID] = uuid_pk()
+
+    video_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("videos.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+
+    version: Mapped[int] = mapped_column(Integer, nullable=False)
+
+    title: Mapped[str] = mapped_column(String(300), nullable=False)
+    language: Mapped[str] = mapped_column(
+        String(10),
+        nullable=False,
+        default="en",
+        server_default="en",
+    )
+
+    hook: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    segments: Mapped[list[Any]] = mapped_column(
+        JSONB,
+        nullable=False,
+        default=list,
+        server_default=text("'[]'::jsonb"),
+    )
+    closing_text: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    source_urls: Mapped[list[Any]] = mapped_column(
+        JSONB,
+        nullable=False,
+        default=list,
+        server_default=text("'[]'::jsonb"),
+    )
+
+    target_duration_seconds: Mapped[int] = mapped_column(Integer, nullable=False)
+    model_name: Mapped[str | None] = mapped_column(String(150))
+    provider: Mapped[str | None] = mapped_column(String(50))
+    prompt_version: Mapped[int | None] = mapped_column(Integer)
+
+    created_at: Mapped[datetime] = created_at_column()
+
+    __table_args__ = (
+        UniqueConstraint("video_id", "version", name="uq_video_scripts_video_version"),
+        CheckConstraint("version > 0", name="ck_video_scripts_version"),
+        CheckConstraint(
+            "target_duration_seconds > 0",
+            name="ck_video_scripts_target_duration",
+        ),
+        Index("ix_video_scripts_video_id", "video_id"),
+    )
+
+
+class VideoStoryboard(Base):
+    __tablename__ = "video_storyboards"
+
+    id: Mapped[uuid.UUID] = uuid_pk()
+
+    video_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("videos.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+
+    version: Mapped[int] = mapped_column(Integer, nullable=False)
+    storyboard_data: Mapped[dict[str, Any]] = mapped_column(
+        JSONB,
+        nullable=False,
+        default=dict,
+        server_default=text("'{}'::jsonb"),
+    )
+    created_at: Mapped[datetime] = created_at_column()
+
+    __table_args__ = (
+        UniqueConstraint("video_id", "version", name="uq_video_storyboards_video_version"),
+        CheckConstraint("version > 0", name="ck_video_storyboards_version"),
+        Index("ix_video_storyboards_video_id", "video_id"),
+    )
+
+
+class VideoAsset(Base):
+    __tablename__ = "video_assets"
+
+    id: Mapped[uuid.UUID] = uuid_pk()
+
+    video_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("videos.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+
+    asset_type: Mapped[str] = mapped_column(String(40), nullable=False)
+    storage_key: Mapped[str] = mapped_column(String(500), nullable=False)
+    source_url: Mapped[str | None] = mapped_column(String(2000))
+    provider: Mapped[str | None] = mapped_column(String(100))
+    license_type: Mapped[str | None] = mapped_column(String(100))
+    license_url: Mapped[str | None] = mapped_column(String(2000))
+    attribution: Mapped[str | None] = mapped_column(Text)
+    checksum: Mapped[str | None] = mapped_column(String(64))
+    created_at: Mapped[datetime] = created_at_column()
+
+    __table_args__ = (
+        CheckConstraint(
+            "asset_type IN ('image', 'background', 'illustration', 'audio', 'subtitle', 'video', 'music', 'other')",
+            name="ck_video_assets_type",
+        ),
+        Index("ix_video_assets_video_id", "video_id"),
+        Index("ix_video_assets_type", "asset_type"),
+    )
+
+
+class VideoRender(Base):
+    __tablename__ = "video_renders"
+
+    id: Mapped[uuid.UUID] = uuid_pk()
+
+    video_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("videos.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+
+    version: Mapped[int] = mapped_column(Integer, nullable=False)
+    render_type: Mapped[str] = mapped_column(
+        String(20),
+        nullable=False,
+        default="final",
+        server_default="final",
+    )
+    status: Mapped[str] = mapped_column(
+        String(30),
+        nullable=False,
+        default="queued",
+        server_default="queued",
+    )
+    storage_key: Mapped[str | None] = mapped_column(String(500))
+    checksum: Mapped[str | None] = mapped_column(String(64))
+    width: Mapped[int | None] = mapped_column(Integer)
+    height: Mapped[int | None] = mapped_column(Integer)
+    duration_seconds: Mapped[float | None] = mapped_column()
+    file_size_bytes: Mapped[int | None] = mapped_column(BigInteger)
+    error_message: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = created_at_column()
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+    __table_args__ = (
+        UniqueConstraint("video_id", "version", name="uq_video_renders_video_version"),
+        CheckConstraint("version > 0", name="ck_video_renders_version"),
+        CheckConstraint(
+            "render_type IN ('preview', 'final')",
+            name="ck_video_renders_type",
+        ),
+        CheckConstraint(
+            "status IN ('queued', 'rendering', 'completed', 'failed', 'cancelled')",
+            name="ck_video_renders_status",
+        ),
+        Index("ix_video_renders_video_id", "video_id"),
+        Index("ix_video_renders_status", "status"),
+    )
+
+
+class VideoApproval(Base):
+    __tablename__ = "video_approvals"
+
+    id: Mapped[uuid.UUID] = uuid_pk()
+
+    video_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("videos.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    render_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("video_renders.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+
+    reviewer_id: Mapped[str | None] = mapped_column(String(255))
+    decision: Mapped[str] = mapped_column(String(30), nullable=False)
+    comments: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = created_at_column()
+
+    __table_args__ = (
+        CheckConstraint(
+            "decision IN ('approved', 'needs_revision', 'rejected')",
+            name="ck_video_approvals_decision",
+        ),
+        Index("ix_video_approvals_video_id", "video_id"),
+        Index("ix_video_approvals_render_id", "render_id"),
+    )

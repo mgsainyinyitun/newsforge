@@ -805,3 +805,189 @@ export interface AgentControlResponse {
   action: string;
   agent: AgentDetail;
 }
+
+export interface VideoSummary {
+  id: string;
+  article_id: string;
+  title: string;
+  slug: string;
+  format: "SHORT" | "LONG" | string;
+  status: string;
+  width: number;
+  height: number;
+  fps: number;
+  target_duration_seconds: number;
+  current_script_id: string | null;
+  current_storyboard_id: string | null;
+  current_render_id: string | null;
+  published_at: string | null;
+  created_at: string | null;
+  updated_at: string | null;
+  article: {
+    id: string;
+    title: string;
+    slug: string;
+    status: string;
+    featured_image_url?: string | null;
+  } | null;
+}
+
+export interface VideoScriptSegment {
+  segment_number: number;
+  narration: string;
+  estimated_duration_seconds: number;
+  source_claim_ids: string[];
+}
+
+export interface VideoScriptData {
+  id: string;
+  version: number;
+  title: string;
+  language: string;
+  hook: string;
+  segments: VideoScriptSegment[];
+  closing_text: string;
+  source_urls: string[];
+  target_duration_seconds: number;
+  model_name: string | null;
+  provider: string | null;
+  created_at: string | null;
+}
+
+export interface VideoCaption {
+  start: number;
+  end: number;
+  text: string;
+}
+
+export interface VideoSceneData {
+  scene_number: number;
+  duration_seconds: number;
+  start_seconds?: number;
+  visual_type: string;
+  illustration_key?: string;
+  characters?: string[];
+  props?: string[];
+  setting?: string;
+  mood?: string;
+  narration: string;
+  on_screen_text?: string | null;
+  visual_instructions?: string;
+  transition?: string;
+  source_claim_ids?: string[];
+  audio_file?: string;
+  audio_storage_key?: string;
+  captions?: VideoCaption[];
+}
+
+export interface VideoStoryboardData {
+  id: string;
+  version: number;
+  storyboard_data: JsonObject;
+  format: string | null;
+  width: number | null;
+  height: number | null;
+  fps: number | null;
+  scenes: VideoSceneData[];
+  created_at: string | null;
+}
+
+export interface VideoRenderData {
+  id: string;
+  version: number;
+  render_type: "preview" | "final" | string;
+  status: string;
+  storage_key: string | null;
+  url: string | null;
+  checksum: string | null;
+  width: number | null;
+  height: number | null;
+  duration_seconds: number | null;
+  file_size_bytes: number | null;
+  error_message: string | null;
+  created_at: string | null;
+  completed_at: string | null;
+}
+
+export interface VideoAssetData {
+  id: string;
+  asset_type: string;
+  storage_key: string;
+  url: string;
+  source_url: string | null;
+  provider: string | null;
+  license_type: string | null;
+  license_url: string | null;
+  attribution: string | null;
+  checksum: string | null;
+  created_at: string | null;
+}
+
+export interface VideoApprovalData {
+  id: string;
+  render_id: string;
+  reviewer_id: string | null;
+  decision: string;
+  comments: string | null;
+  created_at: string | null;
+}
+
+export interface VideoDetail extends Omit<VideoSummary, "article"> {
+  article: {
+    id: string;
+    title: string;
+    slug: string;
+    summary?: string | null;
+    status: string;
+    category?: string | null;
+    featured_image_url?: string | null;
+    published_at?: string | null;
+  } | null;
+  script: VideoScriptData | null;
+  storyboard: VideoStoryboardData | null;
+  renders: VideoRenderData[];
+  current_render: VideoRenderData | null;
+  latest_render: VideoRenderData | null;
+  assets: VideoAssetData[];
+  approvals: VideoApprovalData[];
+  current_approval: VideoApprovalData | null;
+  statuses: {
+    has_script: boolean;
+    has_storyboard: boolean;
+    has_renders: boolean;
+    current_render_approved: boolean;
+    can_publish: boolean;
+  };
+}
+
+export interface VideoListResponse {
+  items: VideoSummary[];
+  total: number;
+}
+
+export interface EligibleArticle {
+  id: string;
+  title: string;
+  slug: string;
+  status: string;
+  category: string | null;
+  featured_image_url: string | null;
+}
+
+export interface EligibleArticlesResponse {
+  items: EligibleArticle[];
+}
+
+export interface VideoEventItem {
+  id: string;
+  event_type: string;
+  severity: string;
+  message: string;
+  details: JsonObject;
+  created_at: string | null;
+}
+
+export interface VideoJobsResponse {
+  video: VideoDetail | null;
+  events: VideoEventItem[];
+}

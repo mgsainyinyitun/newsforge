@@ -12,6 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.config import settings
 from app.db.session import AsyncSessionLocal
 from app.models import Article
+from app.services.video import video_service
 from app.schemas.public import (
     PublicArticleDetail,
     PublicArticleList,
@@ -527,3 +528,90 @@ async def rss_feed(response: Response):
         media_type="application/rss+xml; charset=utf-8",
         headers={"Cache-Control": FEED_CACHE_CONTROL},
     )
+
+
+def _public_video_payload(detail: dict) -> dict:
+    current = detail.get("current_render") or detail.get("latest_render") or {}
+    article = detail.get("article") or {}
+    script = detail.get("script") or {}
+    storyboard = detail.get("storyboard") or {}
+    scenes = storyboard.get("scenes") or []
+    transcript_parts: list[str] = []
+    if script:
+        if script.get("hook"):
+            transcript_parts.append(str(script["hook"]))
+        for segment in script.get("segments") or []:
+            narration = segment.get("narration") if isinstance(segment, dict) else None
+            if narration:
+                transcript_parts.append(str(narration))
+        if script.get("closing_text"):
+            transcript_parts.append(str(script["closing_text"]))
+    if not transcript_parts:
+        transcript_parts = [
+            str(scene.get("narration"))
+            for scene in scenes
+            if isinstance(scene, dict) and scene.get("narration")
+        ]
+    assets = detail.get("assets") or []
+    subtitle = next(
+        (
+            asset
+            for asset in assets
+            if asset.get("asset_type") == "subtitle"
+            and str(asset.get("storage_key") or "").endswith(".vtt")
+        ),
+        None,
+    )
+    return {
+        "id": detail.get("id"),
+        "title": detail.get("title"),
+        "slug": detail.get("slug"),
+        "format": detail.get("format"),
+        "width": detail.get("width"),
+        "height": detail.get("height"),
+        "fps": detail.get("fps"),
+        "published_at": detail.get("published_at"),
+        "video_url": current.get("url"),
+        "duration_seconds": current.get("duration_seconds"),
+        "checksum": current.get("checksum"),
+        "poster_url": article.get("featured_image_url"),
+        "article": (
+            {
+                "id": article.get("id"),
+                "title": article.get("title"),
+                "slug": article.get("slug"),
+            }
+            if article
+            else None
+        ),
+        "transcript": "\n\n".join(transcript_parts),
+        "subtitle_url": subtitle.get("url") if subtitle else None,
+        "scenes": len(scenes),
+        "sources": script.get("source_urls") or [],
+    }
+
+
+@router.get("/videos")
+async def public_videos(
+    response: Response,
+    format: str | None = Query(default=None, max_length=20),
+    limit: int = Query(default=24, ge=1, le=50),
+    offset: int = Query(default=0, ge=0),
+):
+    async with AsyncSessionLocal() as session:
+        details = await video_service.list_published_videos(
+            session, format_filter=format, limit=limit, offset=offset
+        )
+    payload = [_public_video_payload(item) for item in details]
+    _set_cache(response)
+    return {"items": payload, "total": len(payload)}
+
+
+@router.get("/videos/{slug}")
+async def public_video_detail(slug: str, response: Response):
+    async with AsyncSessionLocal() as session:
+        detail = await video_service.get_video_by_slug(session, slug)
+    if detail is None:
+        raise HTTPException(status_code=404, detail="Video not found")
+    _set_cache(response)
+    return _public_video_payload(detail)

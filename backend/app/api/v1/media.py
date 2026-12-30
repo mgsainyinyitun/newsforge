@@ -37,3 +37,22 @@ async def article_media(filename: str):
         media_type=media_type,
         headers={"Cache-Control": "public, max-age=86400"},
     )
+
+
+@router.get("/videos/{video_id}/{filename:path}")
+async def video_media(video_id: str, filename: str):
+    if not video_id or "/" in video_id or "\\" in video_id or ".." in video_id:
+        raise HTTPException(status_code=404, detail="Media not found")
+    if not filename or filename.startswith("/") or ".." in filename or "\\" in filename:
+        raise HTTPException(status_code=404, detail="Media not found")
+    root = (Path(settings.media_root) / "videos" / video_id).resolve()
+    path = (root / filename).resolve()
+    if not str(path).startswith(str(root) + "/") or not path.is_file():
+        raise HTTPException(status_code=404, detail="Media not found")
+    media_type = mimetypes.guess_type(filename)[0] or "application/octet-stream"
+    cache = "public, max-age=3600" if path.suffix.lower() in {".mp4", ".webm"} else "public, max-age=300"
+    return FileResponse(
+        path,
+        media_type=media_type,
+        headers={"Cache-Control": cache},
+    )

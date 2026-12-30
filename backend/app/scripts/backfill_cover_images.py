@@ -13,16 +13,16 @@ async def backfill(limit: int | None = None) -> None:
         statement = (
             select(Article)
             .where(
-                Article.status == "published",
                 Article.featured_image_url.is_(None),
+                Article.status.notin_(["rejected", "archived"]),
             )
-            .order_by(Article.published_at.asc())
+            .order_by(Article.created_at.desc())
         )
         if limit:
             statement = statement.limit(limit)
         articles = list((await session.execute(statement)).scalars().all())
 
-    print(f"Found {len(articles)} published article(s) without a cover image.")
+    print(f"Found {len(articles)} article(s) without a cover image.")
     for article in articles:
         async with AsyncSessionLocal() as session:
             target = await session.get(Article, article.id)
@@ -41,7 +41,7 @@ async def backfill(limit: int | None = None) -> None:
 
 async def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Assign reusable cover images to published articles missing one."
+        description="Assign reusable cover images to articles missing one."
     )
     parser.add_argument("--limit", type=int, default=None)
     args = parser.parse_args()

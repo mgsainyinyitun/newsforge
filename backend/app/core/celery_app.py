@@ -11,6 +11,7 @@ celery_app = Celery(
         "app.tasks.ingestion_tasks",
         "app.tasks.editorial_tasks",
         "app.tasks.system_tasks",
+        "app.tasks.video_tasks",
     ],
 )
 

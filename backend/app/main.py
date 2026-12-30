@@ -5,6 +5,7 @@ from redis.asyncio import Redis
 
 from app.api.admin.deps import get_current_admin
 from app.api.admin.router import router as admin_router
+from app.api.admin.videos import router as admin_videos_router
 from app.api.v1.editorial import router as editorial_router
 from app.api.v1.health import router as health_router
 from app.api.v1.ingestion import router as ingestion_router
@@ -45,6 +46,11 @@ app.include_router(
 app.include_router(
     admin_router,
     prefix="/api/v1",
+)
+
+app.include_router(
+    admin_videos_router,
+    prefix="/api/v1/admin",
 )
 
 app.include_router(

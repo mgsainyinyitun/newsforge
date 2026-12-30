@@ -102,7 +102,7 @@ const RUNTIME_FIELDS: {
     max: 100,
     step: "1",
     integer: true,
-    description: "Editorial output ceiling per UTC day.",
+    description: "Maximum articles published per UTC day. Pending/revision drafts do not count.",
   },
   {
     key: "max_research_sources",

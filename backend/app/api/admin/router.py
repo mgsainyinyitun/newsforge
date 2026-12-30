@@ -98,7 +98,7 @@ from app.services.workflow_service import (
 router = APIRouter(prefix="/admin", tags=["Mission Control"])
 router.include_router(auth_router)
 
-EVENT_SOURCES = {"system", "agent", "workflow", "admin", "ingestion"}
+EVENT_SOURCES = {"system", "agent", "workflow", "admin", "ingestion", "video"}
 EVENT_SEVERITIES = {"debug", "info", "warning", "error", "critical"}
 
 

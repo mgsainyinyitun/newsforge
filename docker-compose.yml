@@ -6,6 +6,9 @@ services:
     restart: unless-stopped
     env_file:
       - .env
+    environment:
+      VIDEO_RENDERER_URL: ${VIDEO_RENDERER_URL:-http://video-renderer:3900}
+      VIDEO_TTS_VOICE: ${VIDEO_TTS_VOICE:-en-US-AriaNeural}
     ports:
       - "127.0.0.1:8000:8000"
     volumes:
@@ -28,6 +31,9 @@ services:
     restart: unless-stopped
     env_file:
       - .env
+    environment:
+      VIDEO_RENDERER_URL: ${VIDEO_RENDERER_URL:-http://video-renderer:3900}
+      VIDEO_TTS_VOICE: ${VIDEO_TTS_VOICE:-en-US-AriaNeural}
     volumes:
       - ./backend:/app
     depends_on:
@@ -39,7 +45,7 @@ services:
       celery -A app.core.celery_app:celery_app
       worker
       --loglevel=info
-      --concurrency=2
+      --concurrency=4
 
   celery-beat:
     build:
@@ -57,6 +63,17 @@ services:
       celery -A app.core.celery_app:celery_app
       beat
       --loglevel=info
+
+  video-renderer:
+    build:
+      context: ./video-renderer
+    container_name: newsforge-renderer
+    restart: unless-stopped
+    profiles: ["render"]
+    environment:
+      REMOTION_BROWSER_EXECUTABLE: /usr/bin/chromium
+    volumes:
+      - ./backend/media:/media
 
   frontend:
     build:

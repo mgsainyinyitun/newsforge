@@ -1,3 +1,4 @@
+import logging
 from datetime import datetime, timezone
 from uuid import UUID
 
@@ -14,7 +15,10 @@ from app.models import (
     WorkflowTransition,
 )
 from app.orchestration.transitions import transition_story
+from app.services.image_service import ensure_cover_image
 from app.services.settings_service import get_effective_settings
+
+logger = logging.getLogger(__name__)
 
 
 async def _load_article(session: AsyncSession, article_id: UUID) -> tuple[Article, Story | None]:
@@ -179,6 +183,16 @@ async def publish_article(session: AsyncSession, *, article_id: UUID) -> dict:
         raise ApprovalError(
             f"Article must be approved before publishing (current: {current_state})"
         )
+
+    if not article.featured_image_url:
+        try:
+            await ensure_cover_image(session, article)
+        except Exception as exc:
+            logger.warning(
+                "Cover image enrichment failed before publishing article %s: %s",
+                article.id,
+                exc,
+            )
 
     if article.published_at is None:
         article.published_at = datetime.now(timezone.utc)
