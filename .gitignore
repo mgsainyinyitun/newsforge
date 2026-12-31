@@ -22,3 +22,4 @@ out/
 celerybeat-schedule*
 *.log
 backend/media/videos/
+secrets/

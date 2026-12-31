@@ -5,15 +5,15 @@ import { PolicyPage } from "@/components/content/PolicyPage";
 export const metadata: Metadata = {
   title: "About",
   description:
-    "Learn how NewsForge AI researches, fact-checks, writes and reviews independent technology, science and world news.",
+    "Learn how Grey Box researches, fact-checks, writes and reviews independent technology, science and world news.",
   alternates: { canonical: "/about" },
 };
 
 const sections = [
   {
-    heading: "What NewsForge is",
+    heading: "What Grey Box is",
     paragraphs: [
-      "NewsForge AI is an independent news publication covering technology, artificial intelligence, business, science, health and world affairs. Our goal is to help readers understand what happened, why it matters and what remains uncertain — without hype or sensationalism.",
+      "Grey Box is an independent news publication covering technology, artificial intelligence, business, science, health and world affairs. Our goal is to help readers understand what happened, why it matters and what remains uncertain — without hype or sensationalism.",
       "We combine structured research tools with a multi-stage editorial workflow. Every story is built from primary documents and credible reporting, checked against its sources, and reviewed by human editors before it is published.",
     ],
   },
@@ -49,9 +49,9 @@ const sections = [
 export default function AboutPage() {
   return (
     <PolicyPage
-      eyebrow="About NewsForge AI"
+      eyebrow="About Grey Box"
       title="Independent news, researched and explained"
-      intro="NewsForge AI is built around a simple idea: readers deserve clear, verified reporting that separates what is known from what is claimed."
+      intro="Grey Box is built around a simple idea: readers deserve clear, verified reporting that separates what is known from what is claimed."
       sections={sections}
     />
   );

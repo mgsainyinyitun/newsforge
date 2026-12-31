@@ -102,7 +102,7 @@ export default function WorkflowDetailPage() {
       <div>
         <Link
           href="/admin/workflows"
-          className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-slate-200"
+          className="inline-flex items-center gap-1.5 text-xs text-zinc-400 hover:text-zinc-200"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           Back to workflows
@@ -135,7 +135,7 @@ export default function WorkflowDetailPage() {
                 {data.article ? (
                   <Link
                     href={`/admin/approvals/${data.article.id}`}
-                    className="inline-flex h-8 items-center gap-1.5 rounded-md border border-slate-700 bg-slate-900 px-2.5 text-xs font-medium text-slate-200 hover:bg-slate-800"
+                    className="inline-flex h-8 items-center gap-1.5 rounded-md border border-zinc-700 bg-zinc-900 px-2.5 text-xs font-medium text-zinc-200 hover:bg-zinc-800"
                   >
                     <ClipboardCheck className="h-3.5 w-3.5" />
                     Review article
@@ -206,20 +206,20 @@ export default function WorkflowDetailPage() {
           <div className="flex flex-wrap items-center gap-2">
             <StatusPill status={data.workflow.current_state} />
             {data.story.priority !== undefined ? (
-              <span className="rounded-md border border-slate-800 bg-slate-900 px-2 py-1 text-[11px] text-slate-300">
+              <span className="rounded-md border border-zinc-800 bg-zinc-900 px-2 py-1 text-[11px] text-zinc-300">
                 Priority {data.story.priority}
               </span>
             ) : null}
             {data.article ? (
-              <span className="rounded-md border border-slate-800 bg-slate-900 px-2 py-1 text-[11px] text-slate-300">
+              <span className="rounded-md border border-zinc-800 bg-zinc-900 px-2 py-1 text-[11px] text-zinc-300">
                 Article: {humanize(data.article.status)}
               </span>
             ) : (
-              <span className="rounded-md border border-slate-800 bg-slate-900 px-2 py-1 text-[11px] text-slate-400">
+              <span className="rounded-md border border-zinc-800 bg-zinc-900 px-2 py-1 text-[11px] text-zinc-400">
                 No article generated yet
               </span>
             )}
-            <span className="text-[11px] text-slate-500">
+            <span className="text-[11px] text-zinc-500">
               Discovered {formatRelativeTime(data.story.discovered_at)} · Updated{" "}
               {formatRelativeTime(data.story.updated_at)}
             </span>
@@ -267,12 +267,12 @@ export default function WorkflowDetailPage() {
           <div className="grid gap-6 xl:grid-cols-3">
             <div className="space-y-6 xl:col-span-2">
               <Panel>
-                <div className="border-b border-slate-800 px-4 py-3.5">
+                <div className="border-b border-zinc-800 px-4 py-3.5">
                   <h2 className="flex items-center gap-2 text-sm font-semibold text-white">
-                    <Timer className="h-4 w-4 text-slate-400" />
+                    <Timer className="h-4 w-4 text-zinc-400" />
                     Stage durations
                   </h2>
-                  <p className="mt-0.5 text-[11px] text-slate-500">
+                  <p className="mt-0.5 text-[11px] text-zinc-500">
                     Time spent in each workflow state, derived from transition
                     history.
                   </p>
@@ -294,24 +294,24 @@ export default function WorkflowDetailPage() {
                             <StatusPill status={stage.state} />
                             {stage.next_state ? (
                               <>
-                                <span className="text-slate-600">→</span>
-                                <span className="text-[11px] text-slate-400">
+                                <span className="text-zinc-400">→</span>
+                                <span className="text-[11px] text-zinc-400">
                                   {humanize(stage.next_state)}
                                 </span>
                               </>
                             ) : (
-                              <span className="text-[10px] text-slate-600">
+                              <span className="text-[10px] text-zinc-400">
                                 current
                               </span>
                             )}
                           </div>
-                          <span className="font-mono text-[11px] text-slate-300">
+                          <span className="font-mono text-[11px] text-zinc-300">
                             {formatDurationMs(stage.duration_ms)}
                           </span>
                         </div>
-                        <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-slate-800">
+                        <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-zinc-800">
                           <div
-                            className="h-full rounded-full bg-blue-500"
+                            className="h-full rounded-full bg-zinc-500"
                             style={{
                               width: `${Math.max(
                                 2,
@@ -320,7 +320,7 @@ export default function WorkflowDetailPage() {
                             }}
                           />
                         </div>
-                        <div className="mt-1 flex flex-wrap justify-between gap-x-3 text-[10px] text-slate-500">
+                        <div className="mt-1 flex flex-wrap justify-between gap-x-3 text-[10px] text-zinc-500">
                           <span>Entered {formatDateTime(stage.entered_at)}</span>
                           {stage.left_at ? (
                             <span>Left {formatDateTime(stage.left_at)}</span>
@@ -335,26 +335,26 @@ export default function WorkflowDetailPage() {
               </Panel>
 
               <Panel>
-                <div className="border-b border-slate-800 px-4 py-3.5">
+                <div className="border-b border-zinc-800 px-4 py-3.5">
                   <h2 className="flex items-center gap-2 text-sm font-semibold text-white">
                     <AlertTriangle className="h-4 w-4 text-amber-400" />
                     Failed agent runs
                   </h2>
                 </div>
                 {data.workflow.failed_runs.length === 0 ? (
-                  <div className="px-4 py-6 text-center text-xs text-slate-500">
+                  <div className="px-4 py-6 text-center text-xs text-zinc-500">
                     No failed agent runs for this story.
                   </div>
                 ) : (
-                  <div className="divide-y divide-slate-800/60">
+                  <div className="divide-y divide-zinc-800/60">
                     {data.workflow.failed_runs.map((run) => (
                       <div key={run.id} className="px-4 py-3">
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <div className="text-xs font-medium text-slate-200">
+                          <div className="text-xs font-medium text-zinc-200">
                             {run.agent_name ?? "Agent"} ·{" "}
                             {humanize(run.task_type)}
                           </div>
-                          <span className="text-[10px] text-slate-500">
+                          <span className="text-[10px] text-zinc-500">
                             {formatDateTime(run.started_at)}
                           </span>
                         </div>
@@ -370,20 +370,20 @@ export default function WorkflowDetailPage() {
               </Panel>
 
               <Panel className="overflow-hidden">
-                <div className="border-b border-slate-800 px-4 py-3.5">
+                <div className="border-b border-zinc-800 px-4 py-3.5">
                   <h2 className="flex items-center gap-2 text-sm font-semibold text-white">
-                    <Bot className="h-4 w-4 text-slate-400" />
+                    <Bot className="h-4 w-4 text-zinc-400" />
                     Agent run history
                   </h2>
                 </div>
                 {data.agent_runs.length === 0 ? (
-                  <div className="px-4 py-6 text-center text-xs text-slate-500">
+                  <div className="px-4 py-6 text-center text-xs text-zinc-500">
                     No agent runs recorded for this story yet.
                   </div>
                 ) : (
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs">
-                      <thead className="border-b border-slate-800 text-[10px] uppercase tracking-wider text-slate-500">
+                      <thead className="border-b border-zinc-800 text-[10px] uppercase tracking-wider text-zinc-500">
                         <tr>
                           <th className="px-4 py-2.5 font-medium">Agent</th>
                           <th className="px-4 py-2.5 font-medium">Task</th>
@@ -393,9 +393,9 @@ export default function WorkflowDetailPage() {
                           <th className="px-4 py-2.5 font-medium">Error</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-800/60">
+                      <tbody className="divide-y divide-zinc-800/60">
                         {data.agent_runs.map((run) => (
-                          <tr key={run.id} className="text-slate-300">
+                          <tr key={run.id} className="text-zinc-300">
                             <td className="whitespace-nowrap px-4 py-2.5">
                               {run.agent_name ?? "—"}
                             </td>
@@ -405,10 +405,10 @@ export default function WorkflowDetailPage() {
                             <td className="whitespace-nowrap px-4 py-2.5">
                               <StatusPill status={run.status} />
                             </td>
-                            <td className="whitespace-nowrap px-4 py-2.5 text-slate-400">
+                            <td className="whitespace-nowrap px-4 py-2.5 text-zinc-400">
                               {formatDateTime(run.started_at)}
                             </td>
-                            <td className="whitespace-nowrap px-4 py-2.5 font-mono text-slate-400">
+                            <td className="whitespace-nowrap px-4 py-2.5 font-mono text-zinc-400">
                               {formatDurationMs(
                                 run.started_at && run.finished_at
                                   ? new Date(run.finished_at).getTime() -
@@ -428,14 +428,14 @@ export default function WorkflowDetailPage() {
               </Panel>
 
               <Panel>
-                <div className="border-b border-slate-800 px-4 py-3.5">
+                <div className="border-b border-zinc-800 px-4 py-3.5">
                   <h2 className="flex items-center gap-2 text-sm font-semibold text-white">
-                    <History className="h-4 w-4 text-slate-400" />
+                    <History className="h-4 w-4 text-zinc-400" />
                     Transition history
                   </h2>
                 </div>
                 {data.transitions.length === 0 ? (
-                  <div className="px-4 py-6 text-center text-xs text-slate-500">
+                  <div className="px-4 py-6 text-center text-xs text-zinc-500">
                     No transitions recorded yet.
                   </div>
                 ) : (
@@ -443,25 +443,25 @@ export default function WorkflowDetailPage() {
                     {data.transitions.map((transition) => (
                       <li
                         key={transition.id}
-                        className="relative border-l border-slate-800 pl-4"
+                        className="relative border-l border-zinc-800 pl-4"
                       >
-                        <span className="absolute -left-[5px] top-1 h-2 w-2 rounded-full bg-blue-500" />
+                        <span className="absolute -left-[5px] top-1 h-2 w-2 rounded-full bg-zinc-500" />
                         <div className="flex flex-wrap items-center gap-2 text-xs">
-                          <span className="text-slate-400">
+                          <span className="text-zinc-400">
                             {transition.from_state
                               ? humanize(transition.from_state)
                               : "Start"}
                           </span>
-                          <span className="text-slate-600">→</span>
+                          <span className="text-zinc-400">→</span>
                           <StatusPill status={transition.to_state} />
                         </div>
-                        <div className="mt-1 text-[11px] text-slate-500">
+                        <div className="mt-1 text-[11px] text-zinc-500">
                           {formatDateTime(transition.created_at)} ·{" "}
                           {humanize(transition.actor_type)}
                           {transition.actor_id ? ` (${transition.actor_id})` : ""}
                         </div>
                         {transition.reason ? (
-                          <p className="mt-1 text-xs leading-relaxed text-slate-300">
+                          <p className="mt-1 text-xs leading-relaxed text-zinc-300">
                             {transition.reason}
                           </p>
                         ) : null}
@@ -475,47 +475,47 @@ export default function WorkflowDetailPage() {
             <div className="space-y-6">
               <Panel className="p-4">
                 <h2 className="flex items-center gap-2 text-sm font-semibold text-white">
-                  <FileText className="h-4 w-4 text-slate-400" />
+                  <FileText className="h-4 w-4 text-zinc-400" />
                   Story details
                 </h2>
                 <dl className="mt-3 space-y-2.5 text-xs">
                   <div className="flex justify-between gap-3">
-                    <dt className="text-slate-500">Story ID</dt>
-                    <dd className="truncate font-mono text-[10px] text-slate-300">
+                    <dt className="text-zinc-500">Story ID</dt>
+                    <dd className="truncate font-mono text-[10px] text-zinc-300">
                       {data.story.id}
                     </dd>
                   </div>
                   <div className="flex justify-between gap-3">
-                    <dt className="text-slate-500">Category</dt>
-                    <dd className="text-slate-300">
+                    <dt className="text-zinc-500">Category</dt>
+                    <dd className="text-zinc-300">
                       {data.story.category ?? "—"}
                     </dd>
                   </div>
                   <div className="flex justify-between gap-3">
-                    <dt className="text-slate-500">Priority</dt>
-                    <dd className="font-mono text-slate-300">
+                    <dt className="text-zinc-500">Priority</dt>
+                    <dd className="font-mono text-zinc-300">
                       {data.story.priority}
                     </dd>
                   </div>
                   <div className="flex justify-between gap-3">
-                    <dt className="text-slate-500">Discovered</dt>
-                    <dd className="text-right text-slate-300">
+                    <dt className="text-zinc-500">Discovered</dt>
+                    <dd className="text-right text-zinc-300">
                       {formatDateTime(data.story.discovered_at)}
                     </dd>
                   </div>
                   <div className="flex justify-between gap-3">
-                    <dt className="text-slate-500">Updated</dt>
-                    <dd className="text-right text-slate-300">
+                    <dt className="text-zinc-500">Updated</dt>
+                    <dd className="text-right text-zinc-300">
                       {formatDateTime(data.story.updated_at)}
                     </dd>
                   </div>
                 </dl>
                 {Object.keys(data.story.metadata).length > 0 ? (
-                  <details className="mt-3 rounded-lg border border-slate-800 bg-slate-950/50 px-3 py-2 text-xs">
-                    <summary className="cursor-pointer select-none text-slate-400 hover:text-slate-200">
+                  <details className="mt-3 rounded-lg border border-zinc-800 bg-zinc-950/50 px-3 py-2 text-xs">
+                    <summary className="cursor-pointer select-none text-zinc-400 hover:text-zinc-200">
                       Story metadata
                     </summary>
-                    <pre className="mt-2 max-h-60 overflow-auto whitespace-pre-wrap break-words font-mono text-[10px] leading-relaxed text-slate-300">
+                    <pre className="mt-2 max-h-60 overflow-auto whitespace-pre-wrap break-words font-mono text-[10px] leading-relaxed text-zinc-300">
                       {JSON.stringify(data.story.metadata, null, 2)}
                     </pre>
                   </details>
@@ -528,7 +528,7 @@ export default function WorkflowDetailPage() {
                   {data.article ? (
                     <Link
                       href={`/admin/approvals/${data.article.id}`}
-                      className="inline-flex items-center gap-1 text-[11px] text-blue-400 hover:text-blue-300"
+                      className="inline-flex items-center gap-1 text-[11px] text-zinc-300 hover:text-white"
                     >
                       Open review
                       <ArrowUpRight className="h-3 w-3" />
@@ -537,29 +537,29 @@ export default function WorkflowDetailPage() {
                 </div>
                 {data.article ? (
                   <div className="mt-2 space-y-2 text-xs">
-                    <div className="font-medium text-slate-100">
+                    <div className="font-medium text-zinc-100">
                       {data.article.title}
                     </div>
                     <div className="flex flex-wrap items-center gap-1.5">
                       <StatusPill status={data.article.status} />
                       {data.article.category ? (
-                        <span className="rounded-full border border-slate-700 bg-slate-800 px-2 py-0.5 text-[10px] text-slate-300">
+                        <span className="rounded-full border border-zinc-700 bg-zinc-800 px-2 py-0.5 text-[10px] text-zinc-300">
                           {humanize(data.article.category)}
                         </span>
                       ) : null}
                     </div>
                     {data.article.summary ? (
-                      <p className="leading-relaxed text-slate-400">
+                      <p className="leading-relaxed text-zinc-400">
                         {truncate(data.article.summary, 220)}
                       </p>
                     ) : null}
-                    <div className="text-[10px] text-slate-500">
+                    <div className="text-[10px] text-zinc-500">
                       Created {formatDateTime(data.article.created_at)} · Updated{" "}
                       {formatDateTime(data.article.updated_at)}
                     </div>
                   </div>
                 ) : (
-                  <p className="mt-2 text-xs text-slate-500">
+                  <p className="mt-2 text-xs text-zinc-500">
                     No article has been generated for this story yet.
                   </p>
                 )}
@@ -567,24 +567,24 @@ export default function WorkflowDetailPage() {
 
               <Panel className="p-4">
                 <h2 className="flex items-center gap-2 text-sm font-semibold text-white">
-                  <SearchCheck className="h-4 w-4 text-sky-400" />
+                  <SearchCheck className="h-4 w-4 text-zinc-400" />
                   Research & checks
                 </h2>
                 <div className="mt-3 space-y-2 text-xs">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-slate-500">Research</span>
+                    <span className="text-zinc-500">Research</span>
                     {data.research ? (
-                      <span className="text-slate-300">
+                      <span className="text-zinc-300">
                         {data.research.confidence_score !== null
                           ? `Confidence ${data.research.confidence_score.toFixed(2)}`
                           : "Available"}
                       </span>
                     ) : (
-                      <span className="text-slate-600">Not available</span>
+                      <span className="text-zinc-400">Not available</span>
                     )}
                   </div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-slate-500">Fact check</span>
+                    <span className="text-zinc-500">Fact check</span>
                     {data.fact_check ? (
                       <span className="flex items-center gap-1.5">
                         <StatusPill status={data.fact_check.decision} />
@@ -597,24 +597,24 @@ export default function WorkflowDetailPage() {
                         ) : null}
                       </span>
                     ) : (
-                      <span className="text-slate-600">Not available</span>
+                      <span className="text-zinc-400">Not available</span>
                     )}
                   </div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-slate-500">Sources / claims</span>
-                    <span className="font-mono text-slate-300">
+                    <span className="text-zinc-500">Sources / claims</span>
+                    <span className="font-mono text-zinc-300">
                       {data.sources.length} / {data.claims.length}
                     </span>
                   </div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-slate-500">Editorial reviews</span>
-                    <span className="font-mono text-slate-300">
+                    <span className="text-zinc-500">Editorial reviews</span>
+                    <span className="font-mono text-zinc-300">
                       {data.reviews.length}
                     </span>
                   </div>
                 </div>
                 {data.research?.findings.summary ? (
-                  <p className="mt-3 border-t border-slate-800 pt-3 text-[11px] leading-relaxed text-slate-400">
+                  <p className="mt-3 border-t border-zinc-800 pt-3 text-[11px] leading-relaxed text-zinc-400">
                     {truncate(data.research.findings.summary, 280)}
                   </p>
                 ) : null}
@@ -652,14 +652,14 @@ export default function WorkflowDetailPage() {
       >
         <div className="space-y-3">
           {retryError ? <ErrorBanner message={retryError} /> : null}
-          <div className="rounded-lg border border-slate-800 bg-slate-950/60 px-3 py-2.5 text-xs text-slate-400">
+          <div className="rounded-lg border border-zinc-800 bg-zinc-950/60 px-3 py-2.5 text-xs text-zinc-400">
             Story:{" "}
-            <span className="font-medium text-slate-100">
+            <span className="font-medium text-zinc-100">
               {data?.story.headline}
             </span>
             <div className="mt-1">
               Current state:{" "}
-              <span className="text-slate-200">
+              <span className="text-zinc-200">
                 {data ? humanize(data.workflow.current_state) : "—"}
               </span>
             </div>

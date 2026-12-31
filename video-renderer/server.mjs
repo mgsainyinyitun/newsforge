@@ -111,5 +111,5 @@ const server = http.createServer(async (request, response) => {
 });
 
 server.listen(PORT, "0.0.0.0", () => {
-  console.log(`NewsForge video renderer listening on :${PORT}`);
+  console.log(`Grey Box Media video renderer listening on :${PORT}`);
 });

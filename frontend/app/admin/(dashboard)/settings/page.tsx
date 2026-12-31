@@ -4,10 +4,12 @@ import { useState } from "react";
 import {
   AlertTriangle,
   CheckCircle2,
+  Clapperboard,
   Cpu,
   FileText,
   KeyRound,
   Lock,
+  Mic,
   Pencil,
   Plus,
   RefreshCw,
@@ -16,6 +18,7 @@ import {
   Settings,
   ShieldCheck,
   SlidersHorizontal,
+  Volume2,
 } from "lucide-react";
 
 import { useAdminAuth } from "@/components/admin/AdminAuthProvider";
@@ -47,10 +50,33 @@ import type {
 
 const TABS = [
   { key: "runtime", label: "Runtime limits", icon: SlidersHorizontal },
+  { key: "tts", label: "Video & automation", icon: Mic },
   { key: "models", label: "Models", icon: Cpu },
   { key: "prompts", label: "Prompts", icon: FileText },
   { key: "system", label: "System & security", icon: ShieldCheck },
 ];
+
+type TtsSettingsDraft = {
+  provider: string;
+  google_voice: string;
+  edge_voice: string;
+  speaking_rate: string;
+  fallback_enabled: boolean;
+  auto_max_per_run: string;
+  auto_max_per_day: string;
+  auto_format: string;
+  auto_publish: boolean;
+};
+
+type TtsPreviewResponse = {
+  url: string;
+  provider: string;
+  model_family: string;
+  voice: string;
+  duration_seconds: number;
+  characters: number;
+  estimated_cost_usd: number;
+};
 
 const RUNTIME_FIELDS: {
   key: string;
@@ -116,13 +142,13 @@ const RUNTIME_FIELDS: {
 ];
 
 const INPUT_CLASS =
-  "h-9 w-full rounded-lg border border-slate-700 bg-slate-950/70 px-3 text-sm text-white placeholder:text-slate-600 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/25";
+  "h-9 w-full rounded-lg border border-zinc-700 bg-zinc-950/70 px-3 text-sm text-white placeholder:text-zinc-400 focus:border-zinc-500 focus:outline-none focus:ring-2 focus:ring-zinc-500/25";
 
 const TEXTAREA_CLASS =
-  "w-full rounded-lg border border-slate-700 bg-slate-950/70 px-3 py-2 text-sm text-white placeholder:text-slate-600 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/25";
+  "w-full rounded-lg border border-zinc-700 bg-zinc-950/70 px-3 py-2 text-sm text-white placeholder:text-zinc-400 focus:border-zinc-500 focus:outline-none focus:ring-2 focus:ring-zinc-500/25";
 
 const LABEL_CLASS =
-  "mb-1.5 block text-xs font-medium uppercase tracking-wider text-slate-400";
+  "mb-1.5 block text-xs font-medium uppercase tracking-wider text-zinc-400";
 
 export default function SettingsPage() {
   const { permissions, csrfToken, user } = useAdminAuth();
@@ -140,6 +166,12 @@ export default function SettingsPage() {
   const [autoPublishDraft, setAutoPublishDraft] = useState<boolean | null>(null);
   const [runtimeError, setRuntimeError] = useState<string | null>(null);
   const [savingRuntime, setSavingRuntime] = useState(false);
+  const [ttsDraft, setTtsDraft] = useState<TtsSettingsDraft | null>(null);
+  const [ttsError, setTtsError] = useState<string | null>(null);
+  const [savingTts, setSavingTts] = useState(false);
+  const [previewing, setPreviewing] = useState(false);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [previewMeta, setPreviewMeta] = useState<TtsPreviewResponse | null>(null);
 
   const [modelEditing, setModelEditing] = useState<SettingsModel | null>(null);
   const [modelProvider, setModelProvider] = useState("deepseek");
@@ -172,6 +204,40 @@ export default function SettingsPage() {
   const autoPublishValue =
     autoPublishDraft ??
     Boolean(data?.runtime.auto_publish_after_approval ?? false);
+  const ttsProvider =
+    ttsDraft?.provider ?? String(data?.runtime.video_tts_provider ?? "google");
+  const ttsGoogleVoice =
+    ttsDraft?.google_voice ??
+    String(data?.runtime.video_tts_google_voice ?? "en-US-Chirp3-HD-Charon");
+  const ttsEdgeVoice =
+    ttsDraft?.edge_voice ??
+    String(data?.runtime.video_tts_edge_voice ?? "en-US-AriaNeural");
+  const ttsRate =
+    ttsDraft?.speaking_rate ??
+    String(data?.runtime.video_tts_speaking_rate ?? "1.0");
+  const ttsFallback =
+    ttsDraft?.fallback_enabled ??
+    Boolean(data?.runtime.video_tts_fallback_enabled ?? true);
+  const videoAutoMaxPerRun =
+    ttsDraft?.auto_max_per_run ??
+    String(data?.runtime.video_auto_max_per_run ?? 1);
+  const videoAutoMaxPerDay =
+    ttsDraft?.auto_max_per_day ??
+    String(data?.runtime.video_auto_max_per_day ?? 3);
+  const videoAutoFormat =
+    ttsDraft?.auto_format ??
+    String(data?.runtime.video_auto_format ?? "auto");
+  const videoAutoPublish =
+    ttsDraft?.auto_publish ??
+    Boolean(data?.runtime.video_auto_publish ?? true);
+  const selectedTtsVoice = ttsProvider === "google" ? ttsGoogleVoice : ttsEdgeVoice;
+  const ttsVoices = data?.video_tts.voices.filter(
+    (voice) => voice.provider === ttsProvider
+  ) ?? [];
+  const selectedVoiceOption = data?.video_tts.voices.find(
+    (voice) => voice.id === selectedTtsVoice
+  );
+  const googleTtsConfigured = Boolean(data?.video_tts.google_configured);
 
   function flash(message: string) {
     setNotice(message);
@@ -248,6 +314,136 @@ export default function SettingsPage() {
     setAutoPublishDraft(Boolean(data.runtime_defaults.auto_publish_after_approval));
     setRuntimeError(null);
     setNotice("Environment defaults loaded into the form. Save to apply them.");
+  }
+
+  function updateTtsDraft(patch: Partial<TtsSettingsDraft>) {
+    setTtsDraft({
+      provider: ttsProvider,
+      google_voice: ttsGoogleVoice,
+      edge_voice: ttsEdgeVoice,
+      speaking_rate: ttsRate,
+      fallback_enabled: ttsFallback,
+      auto_max_per_run: videoAutoMaxPerRun,
+      auto_max_per_day: videoAutoMaxPerDay,
+      auto_format: videoAutoFormat,
+      auto_publish: videoAutoPublish,
+      ...patch,
+    });
+    setTtsError(null);
+  }
+
+  function loadTtsDefaults() {
+    if (!data) return;
+    setTtsDraft({
+      provider: String(data.runtime_defaults.video_tts_provider ?? "google"),
+      google_voice: String(
+        data.runtime_defaults.video_tts_google_voice ?? "en-US-Chirp3-HD-Charon"
+      ),
+      edge_voice: String(
+        data.runtime_defaults.video_tts_edge_voice ?? "en-US-AriaNeural"
+      ),
+      speaking_rate: String(data.runtime_defaults.video_tts_speaking_rate ?? "1.0"),
+      fallback_enabled: Boolean(
+        data.runtime_defaults.video_tts_fallback_enabled ?? true
+      ),
+      auto_max_per_run: String(
+        data.runtime_defaults.video_auto_max_per_run ?? 1
+      ),
+      auto_max_per_day: String(
+        data.runtime_defaults.video_auto_max_per_day ?? 3
+      ),
+      auto_format: String(data.runtime_defaults.video_auto_format ?? "auto"),
+      auto_publish: Boolean(data.runtime_defaults.video_auto_publish ?? true),
+    });
+    setTtsError(null);
+    setPreviewUrl(null);
+    setPreviewMeta(null);
+    setNotice("Video environment defaults loaded. Save to apply them.");
+  }
+
+  async function saveTtsSettings() {
+    if (savingTts) return;
+    setTtsError(null);
+    const rate = Number(ttsRate);
+    if (!Number.isFinite(rate) || rate < 0.75 || rate > 1.3) {
+      setTtsError("Speaking rate must be between 0.75 and 1.30.");
+      return;
+    }
+    const maxPerRun = Number(videoAutoMaxPerRun);
+    if (!Number.isInteger(maxPerRun) || maxPerRun < 1 || maxPerRun > 10) {
+      setTtsError("Videos per run must be a whole number between 1 and 10.");
+      return;
+    }
+    const maxPerDay = Number(videoAutoMaxPerDay);
+    if (!Number.isInteger(maxPerDay) || maxPerDay < 1 || maxPerDay > 50) {
+      setTtsError("Videos per day must be a whole number between 1 and 50.");
+      return;
+    }
+    if (!["auto", "SHORT", "LONG"].includes(videoAutoFormat)) {
+      setTtsError("Format preference must be auto, SHORT or LONG.");
+      return;
+    }
+    setSavingTts(true);
+    try {
+      const updated = await adminApi<SettingsPayload>("/settings", {
+        method: "PUT",
+        csrfToken: csrfToken ?? undefined,
+        body: {
+          video_tts_provider: ttsProvider,
+          video_tts_google_voice: ttsGoogleVoice,
+          video_tts_edge_voice: ttsEdgeVoice,
+          video_tts_speaking_rate: rate,
+          video_tts_fallback_enabled: ttsFallback,
+          video_auto_max_per_run: maxPerRun,
+          video_auto_max_per_day: maxPerDay,
+          video_auto_format: videoAutoFormat,
+          video_auto_publish: videoAutoPublish,
+        },
+      });
+      setData(updated);
+      setTtsDraft(null);
+      flash("Video narration settings updated and recorded in the audit log.");
+    } catch (err) {
+      setTtsError(
+        err instanceof AdminApiError
+          ? err.detail
+          : "Unable to save narration settings."
+      );
+    } finally {
+      setSavingTts(false);
+    }
+  }
+
+  async function testTtsVoice() {
+    if (previewing) return;
+    setTtsError(null);
+    setPreviewUrl(null);
+    setPreviewMeta(null);
+    const rate = Number(ttsRate);
+    if (!Number.isFinite(rate) || rate < 0.75 || rate > 1.3) {
+      setTtsError("Speaking rate must be between 0.75 and 1.30.");
+      return;
+    }
+    setPreviewing(true);
+    try {
+      const result = await adminApi<TtsPreviewResponse>("/videos/tts/preview", {
+        method: "POST",
+        csrfToken: csrfToken ?? undefined,
+        body: {
+          provider: ttsProvider,
+          voice: selectedTtsVoice,
+          speaking_rate: rate,
+        },
+      });
+      setPreviewUrl(result.url);
+      setPreviewMeta(result);
+    } catch (err) {
+      setTtsError(
+        err instanceof AdminApiError ? err.detail : "Voice preview failed."
+      );
+    } finally {
+      setPreviewing(false);
+    }
   }
 
   function openModel(model: SettingsModel) {
@@ -423,7 +619,7 @@ export default function SettingsPage() {
         <>
           {error ? <ErrorBanner message={error} onRetry={reload} /> : null}
 
-          <div className="flex flex-wrap gap-1.5 border-b border-slate-800 pb-2">
+          <div className="flex flex-wrap gap-1.5 border-b border-zinc-800 pb-2">
             {TABS.map((item) => {
               const Icon = item.icon;
               return (
@@ -434,8 +630,8 @@ export default function SettingsPage() {
                   className={cn(
                     "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors",
                     tab === item.key
-                      ? "bg-blue-600/20 text-blue-200 ring-1 ring-inset ring-blue-500/30"
-                      : "text-slate-400 hover:bg-slate-800/60 hover:text-slate-200"
+                      ? "bg-zinc-600/20 text-zinc-300 ring-1 ring-inset ring-zinc-500/30"
+                      : "text-zinc-400 hover:bg-zinc-800/60 hover:text-zinc-200"
                   )}
                 >
                   <Icon className="h-3.5 w-3.5" />
@@ -460,10 +656,10 @@ export default function SettingsPage() {
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <h2 className="flex items-center gap-2 text-sm font-semibold text-white">
-                    <SlidersHorizontal className="h-4 w-4 text-blue-400" />
+                    <SlidersHorizontal className="h-4 w-4 text-zinc-300" />
                     Runtime limits
                   </h2>
-                  <p className="mt-0.5 text-xs text-slate-500">
+                  <p className="mt-0.5 text-xs text-zinc-500">
                     Database-backed settings override environment defaults and take
                     effect on the next agent or scheduler check.
                   </p>
@@ -485,14 +681,14 @@ export default function SettingsPage() {
                 </div>
               ) : null}
 
-              <div className="mt-5 rounded-lg border border-slate-800 bg-slate-950/40 p-4">
+              <div className="mt-5 rounded-lg border border-zinc-800 bg-zinc-950/40 p-4">
                 <label className="flex cursor-pointer items-start gap-3">
                   <input
                     id="runtime-auto-publish"
                     type="checkbox"
                     checked={autoPublishValue}
                     onChange={(event) => setAutoPublishDraft(event.target.checked)}
-                    className="mt-0.5 h-4 w-4 rounded border-slate-600 bg-slate-900 text-blue-500 focus:ring-blue-500/30"
+                    className="mt-0.5 h-4 w-4 rounded border-zinc-600 bg-zinc-900 text-zinc-300 focus:ring-zinc-500/30"
                   />
                   <span className="min-w-0">
                     <span className="flex flex-wrap items-center gap-2 text-sm font-medium text-white">
@@ -502,21 +698,21 @@ export default function SettingsPage() {
                           "rounded-full border px-2 py-0.5 text-[10px] font-medium",
                           autoPublishValue
                             ? "border-amber-500/30 bg-amber-500/10 text-amber-200"
-                            : "border-slate-700 bg-slate-800 text-slate-300"
+                            : "border-zinc-700 bg-zinc-800 text-zinc-300"
                         )}
                       >
                         {autoPublishValue ? "On" : "Off"}
                       </span>
                     </span>
-                    <span className="mt-1 block text-xs leading-relaxed text-slate-400">
+                    <span className="mt-1 block text-xs leading-relaxed text-zinc-400">
                       When enabled, approving a pending article immediately runs the
                       publish action and makes it visible on the public site. This
                       does not require AI agents to approve anything—a human still
                       clicks Approve, but no separate Publish click is needed.
                     </span>
-                    <span className="mt-1 block text-[11px] text-slate-500">
+                    <span className="mt-1 block text-[11px] text-zinc-500">
                       Env default:{" "}
-                      <span className="font-mono text-slate-400">
+                      <span className="font-mono text-zinc-400">
                         {data.runtime_defaults.auto_publish_after_approval
                           ? "On"
                           : "Off"}
@@ -533,7 +729,7 @@ export default function SettingsPage() {
                   return (
                     <div
                       key={field.key}
-                      className="rounded-lg border border-slate-800 bg-slate-950/40 p-3.5"
+                      className="rounded-lg border border-zinc-800 bg-zinc-950/40 p-3.5"
                     >
                       <label htmlFor={`runtime-${field.key}`} className={LABEL_CLASS}>
                         {field.label}
@@ -553,13 +749,13 @@ export default function SettingsPage() {
                         }
                         className={INPUT_CLASS}
                       />
-                      <div className="mt-1.5 text-[11px] leading-relaxed text-slate-500">
+                      <div className="mt-1.5 text-[11px] leading-relaxed text-zinc-500">
                         {field.description} Allowed: {field.min}–{field.max}.
                         {defaultVal !== undefined ? (
                           <>
                             {" "}
                             Env default:{" "}
-                            <span className="font-mono text-slate-400">
+                            <span className="font-mono text-zinc-400">
                               {field.key.endsWith("_usd")
                                 ? formatUsd(Number(defaultVal))
                                 : String(defaultVal)}
@@ -573,7 +769,7 @@ export default function SettingsPage() {
                 })}
               </div>
 
-              <div className="mt-5 flex flex-wrap items-center justify-end gap-2 border-t border-slate-800 pt-4">
+              <div className="mt-5 flex flex-wrap items-center justify-end gap-2 border-t border-zinc-800 pt-4">
                 <AdminButton
                   variant="ghost"
                   onClick={() => {
@@ -593,14 +789,327 @@ export default function SettingsPage() {
             </Panel>
           ) : null}
 
+          {tab === "tts" ? (
+            <Panel className="p-5">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <h2 className="flex items-center gap-2 text-sm font-semibold text-white">
+                    <Mic className="h-4 w-4 text-zinc-300" />
+                    Video narration
+                  </h2>
+                  <p className="mt-0.5 text-xs text-zinc-500">
+                    Choose the default TTS provider, US English voice and speaking
+                    rate for new narration jobs. Edge TTS stays available as a
+                    fallback. Changes affect the next narration run.
+                  </p>
+                </div>
+                <span
+                  className={cn(
+                    "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium",
+                    googleTtsConfigured
+                      ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-200"
+                      : "border-amber-500/30 bg-amber-500/10 text-amber-200"
+                  )}
+                >
+                  {googleTtsConfigured ? (
+                    <CheckCircle2 className="h-3 w-3" />
+                  ) : (
+                    <AlertTriangle className="h-3 w-3" />
+                  )}
+                  Google key {googleTtsConfigured ? "mounted" : "missing"}
+                </span>
+              </div>
+
+              {!googleTtsConfigured && ttsProvider === "google" ? (
+                <div className="mt-4">
+                  <Notice tone="warning" title="Google Cloud TTS credentials not mounted">
+                    Google narration will temporarily fall back to Edge TTS until
+                    the service-account JSON is placed in the mounted secret path.
+                    Edge-only preview still works.
+                  </Notice>
+                </div>
+              ) : null}
+
+              {ttsError ? (
+                <div className="mt-4">
+                  <ErrorBanner message={ttsError} />
+                </div>
+              ) : null}
+
+              <div className="mt-5 grid gap-4 md:grid-cols-2">
+                <div className="rounded-lg border border-zinc-800 bg-zinc-950/40 p-3.5">
+                  <label htmlFor="tts-provider" className={LABEL_CLASS}>
+                    Provider
+                  </label>
+                  <select
+                    id="tts-provider"
+                    value={ttsProvider}
+                    onChange={(event) =>
+                      updateTtsDraft({ provider: event.target.value })
+                    }
+                    className={INPUT_CLASS}
+                  >
+                    {(data.video_tts.providers ?? []).map((provider) => (
+                      <option key={provider.id} value={provider.id}>
+                        {provider.label}
+                        {provider.configured ? "" : " — key missing"}
+                      </option>
+                    ))}
+                  </select>
+                  <p className="mt-1.5 text-[11px] text-zinc-500">
+                    Chirp 3 HD is the default. Studio voices are selectable below
+                    and cost more per character.
+                  </p>
+                </div>
+
+                <div className="rounded-lg border border-zinc-800 bg-zinc-950/40 p-3.5">
+                  <label htmlFor="tts-voice" className={LABEL_CLASS}>
+                    Voice
+                  </label>
+                  <select
+                    id="tts-voice"
+                    value={selectedTtsVoice}
+                    onChange={(event) =>
+                      updateTtsDraft(
+                        ttsProvider === "google"
+                          ? { google_voice: event.target.value }
+                          : { edge_voice: event.target.value }
+                      )
+                    }
+                    className={INPUT_CLASS}
+                  >
+                    {ttsVoices.map((voice) => (
+                      <option key={voice.id} value={voice.id}>
+                        {voice.label}
+                      </option>
+                    ))}
+                  </select>
+                  <p className="mt-1.5 text-[11px] text-zinc-500">
+                    {selectedVoiceOption
+                      ? `${selectedVoiceOption.model_family} · ${selectedVoiceOption.language_code} · ${
+                          selectedVoiceOption.cost_per_million_chars_usd > 0
+                            ? `$${selectedVoiceOption.cost_per_million_chars_usd.toFixed(0)} / 1M chars`
+                            : "no per-character cost"
+                        }`
+                      : "Select a voice to see its details."}
+                  </p>
+                </div>
+
+                <div className="rounded-lg border border-zinc-800 bg-zinc-950/40 p-3.5">
+                  <label htmlFor="tts-rate" className={LABEL_CLASS}>
+                    Base speaking rate
+                  </label>
+                  <input
+                    id="tts-rate"
+                    type="number"
+                    min={0.75}
+                    max={1.3}
+                    step="0.01"
+                    value={ttsRate}
+                    onChange={(event) =>
+                      updateTtsDraft({ speaking_rate: event.target.value })
+                    }
+                    className={INPUT_CLASS}
+                  />
+                  <p className="mt-1.5 text-[11px] text-zinc-500">
+                    1.0 is natural. Allowed: 0.75–1.30. Per-segment pace and
+                    pauses are applied on top of this.
+                  </p>
+                </div>
+
+                <div className="rounded-lg border border-zinc-800 bg-zinc-950/40 p-3.5">
+                  <span className={LABEL_CLASS}>Fallback behaviour</span>
+                  <label className="flex cursor-pointer items-start gap-3">
+                    <input
+                      type="checkbox"
+                      checked={ttsFallback}
+                      onChange={(event) =>
+                        updateTtsDraft({ fallback_enabled: event.target.checked })
+                      }
+                      className="mt-0.5 h-4 w-4 rounded border-zinc-600 bg-zinc-900 text-zinc-300 focus:ring-zinc-500/30"
+                    />
+                    <span className="text-xs leading-relaxed text-zinc-400">
+                      If Google Cloud TTS is unavailable or fails, continue with
+                      Edge TTS and record the fallback reason in the video event
+                      log.
+                    </span>
+                  </label>
+                </div>
+              </div>
+
+              <div className="mt-5 rounded-lg border border-zinc-800 bg-zinc-950/40 p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-zinc-300">
+                      <Volume2 className="h-3.5 w-3.5" />
+                      Voice audition
+                    </h3>
+                    <p className="mt-1 text-[11px] text-zinc-500">
+                      Synthesizes a short Grey Box sample with pauses using the
+                      provider, voice and rate above before saving.
+                    </p>
+                  </div>
+                  <AdminButton
+                    variant="outline"
+                    size="sm"
+                    loading={previewing}
+                    onClick={testTtsVoice}
+                  >
+                    <Volume2 className="h-3.5 w-3.5" />
+                    Test voice
+                  </AdminButton>
+                </div>
+                {previewUrl ? (
+                  <div className="mt-3 space-y-2">
+                    <audio
+                      key={previewUrl}
+                      controls
+                      src={previewUrl}
+                      className="h-10 w-full"
+                    />
+                    {previewMeta ? (
+                      <p className="text-[11px] text-zinc-500">
+                        {previewMeta.provider} · {previewMeta.voice} ·{" "}
+                        {previewMeta.duration_seconds.toFixed(1)}s ·{" "}
+                        {previewMeta.characters} chars · estimated{" "}
+                        {formatUsd(previewMeta.estimated_cost_usd)}
+                      </p>
+                    ) : null}
+                  </div>
+                ) : null}
+              </div>
+
+              <div className="mt-5 rounded-lg border border-zinc-800 bg-zinc-950/40 p-4">
+                <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-zinc-300">
+                  <Clapperboard className="h-3.5 w-3.5" />
+                  Automated video pipeline
+                </h3>
+                <p className="mt-1 text-[11px] leading-relaxed text-zinc-500">
+                  Scheduler job <span className="font-mono text-zinc-400">video_generation</span>{" "}
+                  runs every 3 hours. It selects published articles without a
+                  video project, chooses SHORT or LONG from length/structure,
+                  then runs script → storyboard → Google narration → final
+                  render → publish.
+                </p>
+                <div className="mt-4 grid gap-4 md:grid-cols-2">
+                  <div>
+                    <label htmlFor="video-auto-max-run" className={LABEL_CLASS}>
+                      Videos per run
+                    </label>
+                    <input
+                      id="video-auto-max-run"
+                      type="number"
+                      min={1}
+                      max={10}
+                      step="1"
+                      value={videoAutoMaxPerRun}
+                      onChange={(event) =>
+                        updateTtsDraft({ auto_max_per_run: event.target.value })
+                      }
+                      className={INPUT_CLASS}
+                    />
+                    <p className="mt-1.5 text-[11px] text-zinc-500">
+                      Whole number 1–10. Default 1.
+                    </p>
+                  </div>
+                  <div>
+                    <label htmlFor="video-auto-max-day" className={LABEL_CLASS}>
+                      Videos per day
+                    </label>
+                    <input
+                      id="video-auto-max-day"
+                      type="number"
+                      min={1}
+                      max={50}
+                      step="1"
+                      value={videoAutoMaxPerDay}
+                      onChange={(event) =>
+                        updateTtsDraft({ auto_max_per_day: event.target.value })
+                      }
+                      className={INPUT_CLASS}
+                    />
+                    <p className="mt-1.5 text-[11px] text-zinc-500">
+                      Daily cap across manual and automated projects. Default 3.
+                    </p>
+                  </div>
+                  <div>
+                    <label htmlFor="video-auto-format" className={LABEL_CLASS}>
+                      Format preference
+                    </label>
+                    <select
+                      id="video-auto-format"
+                      value={videoAutoFormat}
+                      onChange={(event) =>
+                        updateTtsDraft({ auto_format: event.target.value })
+                      }
+                      className={INPUT_CLASS}
+                    >
+                      <option value="auto">Auto — decide by article structure</option>
+                      <option value="SHORT">Always SHORT (9:16)</option>
+                      <option value="LONG">Always LONG (16:9)</option>
+                    </select>
+                    <p className="mt-1.5 text-[11px] text-zinc-500">
+                      Auto picks LONG for deeper articles and SHORT for focused
+                      updates.
+                    </p>
+                  </div>
+                  <div>
+                    <span className={LABEL_CLASS}>Publishing</span>
+                    <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-zinc-800 bg-zinc-950/50 p-3">
+                      <input
+                        type="checkbox"
+                        checked={videoAutoPublish}
+                        onChange={(event) =>
+                          updateTtsDraft({ auto_publish: event.target.checked })
+                        }
+                        className="mt-0.5 h-4 w-4 rounded border-zinc-600 bg-zinc-900 text-zinc-300 focus:ring-zinc-500/30"
+                      />
+                      <span className="text-xs leading-relaxed text-zinc-400">
+                        Auto-approve and publish the final render. When off,
+                        videos stop at Pending approval for a human decision.
+                      </span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-5 flex flex-wrap items-center justify-end gap-2 border-t border-zinc-800 pt-4">
+                <AdminButton
+                  variant="ghost"
+                  onClick={loadTtsDefaults}
+                  disabled={savingTts}
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                  Load env defaults
+                </AdminButton>
+                <AdminButton
+                  variant="ghost"
+                  onClick={() => {
+                    setTtsDraft(null);
+                    setTtsError(null);
+                    setPreviewUrl(null);
+                    setPreviewMeta(null);
+                  }}
+                  disabled={savingTts}
+                >
+                  Revert edits
+                </AdminButton>
+                <AdminButton loading={savingTts} onClick={saveTtsSettings}>
+                  <Save className="h-3.5 w-3.5" />
+                  Save narration settings
+                </AdminButton>
+              </div>
+            </Panel>
+          ) : null}
+
           {tab === "models" ? (
             <div className="space-y-4">
               <Panel className="p-4">
                 <h2 className="flex items-center gap-2 text-sm font-semibold text-white">
-                  <Cpu className="h-4 w-4 text-blue-400" />
+                  <Cpu className="h-4 w-4 text-zinc-300" />
                   Task model routing
                 </h2>
-                <p className="mt-0.5 text-xs text-slate-500">
+                <p className="mt-0.5 text-xs text-zinc-500">
                   Each task type resolves to a provider and model. Changes affect
                   future LLM requests; in-flight requests keep their current model.
                 </p>
@@ -640,8 +1149,8 @@ export default function SettingsPage() {
                             className={cn(
                               "rounded-full border px-2 py-0.5 text-[10px] font-medium",
                               model.source === "database"
-                                ? "border-blue-500/30 bg-blue-500/10 text-blue-200"
-                                : "border-slate-700 bg-slate-800 text-slate-300"
+                                ? "border-zinc-500/30 bg-zinc-500/10 text-zinc-300"
+                                : "border-zinc-700 bg-zinc-800 text-zinc-300"
                             )}
                           >
                             {model.source === "database"
@@ -652,10 +1161,10 @@ export default function SettingsPage() {
                             <StatusPill status="disabled" label="Inactive" />
                           ) : null}
                         </div>
-                        <div className="mt-2 font-mono text-sm text-slate-200">
+                        <div className="mt-2 font-mono text-sm text-zinc-200">
                           {model.provider} / {model.model}
                         </div>
-                        <div className="mt-1 text-[11px] text-slate-500">
+                        <div className="mt-1 text-[11px] text-zinc-500">
                           Env default:{" "}
                           <span className="font-mono">{model.env_default_model}</span>
                         </div>
@@ -669,28 +1178,28 @@ export default function SettingsPage() {
                         Edit
                       </AdminButton>
                     </div>
-                    <div className="mt-3 grid grid-cols-2 gap-2 border-t border-slate-800 pt-3 text-[11px] text-slate-400 sm:grid-cols-4">
+                    <div className="mt-3 grid grid-cols-2 gap-2 border-t border-zinc-800 pt-3 text-[11px] text-zinc-400 sm:grid-cols-4">
                       <div>
-                        <div className="text-slate-500">Provider</div>
-                        <div className="mt-0.5 text-slate-200">{model.provider}</div>
+                        <div className="text-zinc-500">Provider</div>
+                        <div className="mt-0.5 text-zinc-200">{model.provider}</div>
                       </div>
                       <div>
-                        <div className="text-slate-500">Temperature</div>
-                        <div className="mt-0.5 font-mono text-slate-200">
+                        <div className="text-zinc-500">Temperature</div>
+                        <div className="mt-0.5 font-mono text-zinc-200">
                           {model.temperature !== null ? model.temperature : "default"}
                         </div>
                       </div>
                       <div>
-                        <div className="text-slate-500">Max output</div>
-                        <div className="mt-0.5 font-mono text-slate-200">
+                        <div className="text-zinc-500">Max output</div>
+                        <div className="mt-0.5 font-mono text-zinc-200">
                           {model.max_output_tokens !== null
                             ? model.max_output_tokens
                             : "default"}
                         </div>
                       </div>
                       <div>
-                        <div className="text-slate-500">Updated</div>
-                        <div className="mt-0.5 text-slate-200">
+                        <div className="text-zinc-500">Updated</div>
+                        <div className="mt-0.5 text-zinc-200">
                           {model.updated_at
                             ? formatRelativeTime(model.updated_at)
                             : "—"}
@@ -722,7 +1231,7 @@ export default function SettingsPage() {
                             <h3 className="text-sm font-semibold text-white">
                               {humanize(prompt.agent_name)}
                             </h3>
-                            <span className="rounded-full border border-slate-700 bg-slate-800 px-2 py-0.5 text-[10px] text-slate-300">
+                            <span className="rounded-full border border-zinc-700 bg-zinc-800 px-2 py-0.5 text-[10px] text-zinc-300">
                               {humanize(prompt.role)}
                             </span>
                             <span
@@ -730,23 +1239,23 @@ export default function SettingsPage() {
                                 "rounded-full border px-2 py-0.5 text-[10px] font-medium",
                                 prompt.prompt_source === "database"
                                   ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-200"
-                                  : "border-slate-700 bg-slate-800 text-slate-300"
+                                  : "border-zinc-700 bg-zinc-800 text-zinc-300"
                               )}
                             >
                               {prompt.prompt_source === "database"
                                 ? `Database · v${prompt.prompt_version}`
                                 : "Prompt file"}
                             </span>
-                            <span className="rounded-full border border-slate-700 bg-slate-800 px-2 py-0.5 font-mono text-[10px] text-slate-300">
+                            <span className="rounded-full border border-zinc-700 bg-zinc-800 px-2 py-0.5 font-mono text-[10px] text-zinc-300">
                               {prompt.resolved_model}
                             </span>
                           </div>
                           {prompt.description ? (
-                            <p className="mt-1 text-xs text-slate-400">
+                            <p className="mt-1 text-xs text-zinc-400">
                               {prompt.description}
                             </p>
                           ) : null}
-                          <div className="mt-1 flex flex-wrap gap-x-3 text-[10px] text-slate-500">
+                          <div className="mt-1 flex flex-wrap gap-x-3 text-[10px] text-zinc-500">
                             <span>Task: {humanize(prompt.task_type)}</span>
                             {prompt.prompt_created_by ? (
                               <span>Created by {prompt.prompt_created_by}</span>
@@ -765,11 +1274,11 @@ export default function SettingsPage() {
                           New version
                         </AdminButton>
                       </div>
-                      <details className="mt-3 rounded-lg border border-slate-800 bg-slate-950/50 px-3 py-2 text-xs">
-                        <summary className="cursor-pointer select-none text-slate-400 hover:text-slate-200">
+                      <details className="mt-3 rounded-lg border border-zinc-800 bg-zinc-950/50 px-3 py-2 text-xs">
+                        <summary className="cursor-pointer select-none text-zinc-400 hover:text-zinc-200">
                           View active prompt text
                         </summary>
-                        <pre className="mt-2 max-h-80 overflow-auto whitespace-pre-wrap rounded border border-slate-800 bg-slate-950/70 p-3 font-mono text-[11px] leading-relaxed text-slate-300">
+                        <pre className="mt-2 max-h-80 overflow-auto whitespace-pre-wrap rounded border border-zinc-800 bg-zinc-950/70 p-3 font-mono text-[11px] leading-relaxed text-zinc-300">
                           {prompt.prompt_text || "(empty prompt)"}
                         </pre>
                       </details>
@@ -785,16 +1294,16 @@ export default function SettingsPage() {
               <div className="space-y-6">
                 <Panel className="p-5">
                   <h2 className="flex items-center gap-2 text-sm font-semibold text-white">
-                    <Settings className="h-4 w-4 text-slate-400" />
+                    <Settings className="h-4 w-4 text-zinc-400" />
                     System information
                   </h2>
                   <dl className="mt-3 space-y-2.5 text-xs">
                     <div className="flex justify-between gap-3">
-                      <dt className="text-slate-500">Environment</dt>
-                      <dd className="text-slate-200">{data.system.environment}</dd>
+                      <dt className="text-zinc-500">Environment</dt>
+                      <dd className="text-zinc-200">{data.system.environment}</dd>
                     </div>
                     <div className="flex justify-between gap-3">
-                      <dt className="text-slate-500">LLM providers</dt>
+                      <dt className="text-zinc-500">LLM providers</dt>
                       <dd>
                         {data.system.api_key_configured ? (
                           <span className="inline-flex items-center gap-1 text-emerald-300">
@@ -813,13 +1322,13 @@ export default function SettingsPage() {
                     {data.system.providers.map((provider) => (
                       <div
                         key={provider.id}
-                        className="flex items-start justify-between gap-3 rounded-lg border border-slate-800 bg-slate-950/40 px-3 py-2"
+                        className="flex items-start justify-between gap-3 rounded-lg border border-zinc-800 bg-zinc-950/40 px-3 py-2"
                       >
                         <div className="min-w-0">
-                          <div className="font-medium text-slate-200">
+                          <div className="font-medium text-zinc-200">
                             {provider.label}
                           </div>
-                          <div className="mt-0.5 truncate font-mono text-[10px] text-slate-500">
+                          <div className="mt-0.5 truncate font-mono text-[10px] text-zinc-500">
                             {provider.base_url}
                           </div>
                         </div>
@@ -837,8 +1346,8 @@ export default function SettingsPage() {
                       </div>
                     ))}
                     <div className="flex justify-between gap-3">
-                      <dt className="text-slate-500">Signed in as</dt>
-                      <dd className="text-slate-200">
+                      <dt className="text-zinc-500">Signed in as</dt>
+                      <dd className="text-zinc-200">
                         {user?.email} ({humanize(user?.role)})
                       </dd>
                     </div>
@@ -847,10 +1356,10 @@ export default function SettingsPage() {
 
                 <Panel className="p-5">
                   <h2 className="flex items-center gap-2 text-sm font-semibold text-white">
-                    <Cpu className="h-4 w-4 text-slate-400" />
+                    <Cpu className="h-4 w-4 text-zinc-400" />
                     Default task routing
                   </h2>
-                  <p className="mt-0.5 text-xs text-slate-500">
+                  <p className="mt-0.5 text-xs text-zinc-500">
                     Environment-level task model mapping used when no database
                     override exists.
                   </p>
@@ -858,10 +1367,10 @@ export default function SettingsPage() {
                     {Object.entries(data.default_routing).map(([task, model]) => (
                       <div
                         key={task}
-                        className="flex items-center justify-between gap-3 rounded border border-slate-800 bg-slate-950/40 px-2.5 py-1.5 text-xs"
+                        className="flex items-center justify-between gap-3 rounded border border-zinc-800 bg-zinc-950/40 px-2.5 py-1.5 text-xs"
                       >
-                        <span className="text-slate-400">{humanize(task)}</span>
-                        <span className="font-mono text-[11px] text-slate-200">
+                        <span className="text-zinc-400">{humanize(task)}</span>
+                        <span className="font-mono text-[11px] text-zinc-200">
                           {model}
                         </span>
                       </div>
@@ -875,7 +1384,7 @@ export default function SettingsPage() {
                   <KeyRound className="h-4 w-4 text-amber-400" />
                   Change admin password
                 </h2>
-                <p className="mt-0.5 text-xs text-slate-500">
+                <p className="mt-0.5 text-xs text-zinc-500">
                   Changing your password revokes other active sessions. Your
                   current session stays signed in.
                 </p>
@@ -918,7 +1427,7 @@ export default function SettingsPage() {
                       onChange={(event) => setNewPassword(event.target.value)}
                       className={INPUT_CLASS}
                     />
-                    <p className="mt-1 text-[11px] text-slate-500">
+                    <p className="mt-1 text-[11px] text-zinc-500">
                       Minimum 8 characters.
                     </p>
                   </div>
@@ -997,7 +1506,7 @@ export default function SettingsPage() {
                   ))}
                 </select>
                 {data?.system.providers.find((p) => p.id === modelProvider) ? (
-                  <p className="mt-1 truncate font-mono text-[10px] text-slate-500">
+                  <p className="mt-1 truncate font-mono text-[10px] text-zinc-500">
                     {data.system.providers.find((p) => p.id === modelProvider)?.base_url}
                   </p>
                 ) : null}
@@ -1014,7 +1523,7 @@ export default function SettingsPage() {
                   onChange={(event) => setModelName(event.target.value)}
                   className={INPUT_CLASS}
                 />
-                <p className="mt-1 text-[10px] text-slate-500">
+                <p className="mt-1 text-[10px] text-zinc-500">
                   Env default: {modelEditing.env_default_model}
                 </p>
               </div>
@@ -1051,15 +1560,15 @@ export default function SettingsPage() {
                 />
               </div>
             </div>
-            <label className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-slate-800 bg-slate-950/50 px-3 py-2.5 text-xs text-slate-300">
+            <label className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-zinc-800 bg-zinc-950/50 px-3 py-2.5 text-xs text-zinc-300">
               <input
                 type="checkbox"
                 checked={modelActive}
                 onChange={(event) => setModelActive(event.target.checked)}
-                className="mt-0.5 h-4 w-4 rounded border-slate-600 bg-slate-900 text-blue-500 focus:ring-blue-500/30"
+                className="mt-0.5 h-4 w-4 rounded border-zinc-600 bg-zinc-900 text-zinc-300 focus:ring-zinc-500/30"
               />
               <span>
-                <span className="block font-medium text-slate-200">
+                <span className="block font-medium text-zinc-200">
                   Routing active
                 </span>
                 Inactive routing is stored but ignored when resolving the model for
@@ -1100,17 +1609,17 @@ export default function SettingsPage() {
         {promptEditing ? (
           <div className="space-y-4">
             {promptError ? <ErrorBanner message={promptError} /> : null}
-            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
-              <span className="rounded-full border border-slate-700 bg-slate-800 px-2 py-0.5 text-[10px]">
+            <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-400">
+              <span className="rounded-full border border-zinc-700 bg-zinc-800 px-2 py-0.5 text-[10px]">
                 Current:{" "}
                 {promptEditing.prompt_source === "database"
                   ? `Database v${promptEditing.prompt_version}`
                   : "Prompt file"}
               </span>
-              <span className="rounded-full border border-slate-700 bg-slate-800 px-2 py-0.5 font-mono text-[10px]">
+              <span className="rounded-full border border-zinc-700 bg-zinc-800 px-2 py-0.5 font-mono text-[10px]">
                 {promptEditing.resolved_model}
               </span>
-              <span className="text-[10px] text-slate-500">
+              <span className="text-[10px] text-zinc-500">
                 {promptText.length} characters
               </span>
             </div>
@@ -1126,7 +1635,7 @@ export default function SettingsPage() {
                 onChange={(event) => setPromptText(event.target.value)}
                 className={cn(TEXTAREA_CLASS, "font-mono text-xs leading-relaxed")}
               />
-              <p className="mt-1 text-[11px] text-slate-500">
+              <p className="mt-1 text-[11px] text-zinc-500">
                 Minimum 20 characters, maximum 50,000. Changes apply to future
                 runs only.
               </p>

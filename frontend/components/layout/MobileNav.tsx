@@ -17,7 +17,7 @@ export function MobileNav() {
         aria-expanded={open}
         aria-controls="mobile-navigation"
         onClick={() => setOpen((value) => !value)}
-        className="inline-flex h-10 w-10 items-center justify-center rounded-md text-slate-200 transition-colors hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
+        className="inline-flex h-10 w-10 items-center justify-center rounded-md text-zinc-200 transition-colors hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"
       >
         {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
       </button>
@@ -25,13 +25,13 @@ export function MobileNav() {
       {open ? (
         <div
           id="mobile-navigation"
-          className="absolute inset-x-0 top-full z-50 max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-t border-slate-800 bg-slate-950 px-4 pb-5 pt-2 shadow-xl"
+          className="absolute inset-x-0 top-full z-50 max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-t border-zinc-800 bg-zinc-950 px-4 pb-5 pt-2 shadow-xl"
         >
           <nav aria-label="Mobile navigation" className="flex flex-col">
             <Link
               href="/"
               onClick={() => setOpen(false)}
-              className="border-b border-slate-800 py-3.5 text-[15px] font-medium text-slate-100 transition-colors hover:text-blue-300"
+              className="border-b border-zinc-800 py-3.5 text-[15px] font-medium text-zinc-100 transition-colors hover:text-white"
             >
               Home
             </Link>
@@ -40,7 +40,7 @@ export function MobileNav() {
                 key={item.href}
                 href={item.href}
                 onClick={() => setOpen(false)}
-                className="border-b border-slate-800 py-3.5 text-[15px] font-medium text-slate-100 transition-colors hover:text-blue-300"
+                className="border-b border-zinc-800 py-3.5 text-[15px] font-medium text-zinc-100 transition-colors hover:text-white"
               >
                 {item.label}
               </Link>
@@ -48,21 +48,21 @@ export function MobileNav() {
             <Link
               href="/videos"
               onClick={() => setOpen(false)}
-              className="border-b border-slate-800 py-3.5 text-[15px] font-medium text-slate-100 transition-colors hover:text-blue-300"
+              className="border-b border-zinc-800 py-3.5 text-[15px] font-medium text-zinc-100 transition-colors hover:text-white"
             >
               Videos
             </Link>
             <Link
               href="/latest"
               onClick={() => setOpen(false)}
-              className="border-b border-slate-800 py-3.5 text-[15px] font-medium text-slate-100 transition-colors hover:text-blue-300"
+              className="border-b border-zinc-800 py-3.5 text-[15px] font-medium text-zinc-100 transition-colors hover:text-white"
             >
               Latest
             </Link>
             <Link
               href="/search"
               onClick={() => setOpen(false)}
-              className="flex items-center gap-2 py-3.5 text-[15px] font-medium text-slate-100 transition-colors hover:text-blue-300"
+              className="flex items-center gap-2 py-3.5 text-[15px] font-medium text-zinc-100 transition-colors hover:text-white"
             >
               <Search className="h-4 w-4" />
               Search

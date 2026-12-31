@@ -35,8 +35,8 @@ export function ShareLinks({ url, title }: ShareLinksProps) {
   ];
 
   return (
-    <div className="flex flex-wrap items-center gap-2.5 border-y border-slate-200 py-4">
-      <span className="mr-1 inline-flex items-center gap-1.5 text-sm font-medium text-slate-700">
+    <div className="flex flex-wrap items-center gap-2.5 border-y border-zinc-800 py-4">
+      <span className="mr-1 inline-flex items-center gap-1.5 text-sm font-medium text-zinc-300">
         <Share2 className="h-4 w-4" />
         Share
       </span>
@@ -46,7 +46,7 @@ export function ShareLinks({ url, title }: ShareLinksProps) {
           href={link.href}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex h-9 items-center rounded-md border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50"
+          className="inline-flex h-9 items-center rounded-md border border-zinc-800 bg-zinc-900 px-3 text-sm font-medium text-zinc-300 transition-colors hover:bg-zinc-800/60"
           aria-label={link.label}
         >
           {link.short}

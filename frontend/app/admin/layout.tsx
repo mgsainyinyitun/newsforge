@@ -4,10 +4,10 @@ import { AdminAuthProvider } from "@/components/admin/AdminAuthProvider";
 
 export const metadata: Metadata = {
   title: {
-    default: "Mission Control · NewsForge AI",
-    template: "%s · NewsForge Mission Control",
+    default: "Mission Control · Grey Box",
+    template: "%s · Grey Box Mission Control",
   },
-  description: "Private editorial operations and agent control for NewsForge AI.",
+  description: "Private editorial operations and agent control for Grey Box.",
   robots: { index: false, follow: false },
 };
 

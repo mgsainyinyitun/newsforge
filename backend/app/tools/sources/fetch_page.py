@@ -44,7 +44,7 @@ async def fetch_page(
 ) -> FetchedPage:
     current_url = url.strip()
     headers = {
-        "User-Agent": "NewsForgeAI/0.1 (editorial research; public pages only)",
+        "User-Agent": "GreyBoxMedia/0.1 (editorial research; public pages only)",
         "Accept": "text/html,application/xhtml+xml,text/plain,application/json;q=0.9,*/*;q=0.1",
     }
     timeout = httpx.Timeout(timeout_seconds, connect=5.0)

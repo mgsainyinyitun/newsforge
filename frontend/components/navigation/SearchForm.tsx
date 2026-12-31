@@ -27,7 +27,7 @@ export function SearchForm({ initialQuery = "", className, inputClassName }: Sea
       />
       <button
         type="submit"
-        className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-md bg-blue-700 px-4 text-sm font-medium text-white transition-colors hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+        className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-md bg-zinc-700 px-4 text-sm font-medium text-white transition-colors hover:bg-zinc-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-500 focus-visible:ring-offset-2"
       >
         <Search className="h-4 w-4" aria-hidden="true" />
         Search

@@ -16,7 +16,7 @@ export function CategoryBadge({ category, label, className, light = false }: Cat
       href={categoryHref(category)}
       className={cn(
         "inline-flex items-center text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors",
-        light ? "text-blue-200 hover:text-white" : "text-blue-700 hover:text-blue-900",
+        light ? "text-zinc-300 hover:text-white" : "text-zinc-300 hover:text-white",
         className
       )}
     >

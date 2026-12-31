@@ -59,14 +59,14 @@ function BudgetMeter({
   return (
     <div>
       <div className="mb-1.5 flex items-baseline justify-between gap-2 text-xs">
-        <span className="text-slate-400">{label}</span>
-        <span className="font-mono text-slate-200">
+        <span className="text-zinc-400">{label}</span>
+        <span className="font-mono text-zinc-200">
           {formatUsd(spent)}
-          <span className="text-slate-500"> / {formatUsd(limit)}</span>
+          <span className="text-zinc-500"> / {formatUsd(limit)}</span>
         </span>
       </div>
       <ProgressBar value={spent} max={limit} tone={tone} />
-      <div className="mt-1 flex justify-between text-[10px] text-slate-500">
+      <div className="mt-1 flex justify-between text-[10px] text-zinc-500">
         <span>{Math.round(Math.max(0, ratio) * 100)}% used</span>
         <span>Remaining {formatUsd(Math.max(0, limit - spent))}</span>
       </div>
@@ -79,7 +79,7 @@ function SpendChart({ daily }: { daily: UsageAnalytics["daily"] }) {
   const hasSpend = daily.some((point) => point.cost_usd > 0);
   if (daily.length === 0) {
     return (
-      <div className="flex h-52 items-center justify-center text-xs text-slate-500">
+      <div className="flex h-52 items-center justify-center text-xs text-zinc-500">
         No daily usage data in this range.
       </div>
     );
@@ -97,15 +97,15 @@ function SpendChart({ daily }: { daily: UsageAnalytics["daily"] }) {
               className="group flex min-w-[16px] flex-1 flex-col items-center justify-end gap-1"
               title={`${point.date}: ${formatUsd(point.cost_usd)} · ${formatNumber(point.requests)} requests · ${formatCompactNumber(point.input_tokens + point.output_tokens)} tokens`}
             >
-              <div className="hidden text-[9px] text-slate-400 group-hover:block">
+              <div className="hidden text-[9px] text-zinc-400 group-hover:block">
                 {formatUsd(point.cost_usd)}
               </div>
               <div
                 className={cn(
                   "w-full max-w-[34px] rounded-t transition-colors",
                   point.cost_usd > 0
-                    ? "bg-blue-500 group-hover:bg-blue-400"
-                    : "bg-slate-800"
+                    ? "bg-zinc-500 group-hover:bg-zinc-500"
+                    : "bg-zinc-800"
                 )}
                 style={{ height: `${height}%` }}
               />
@@ -113,12 +113,12 @@ function SpendChart({ daily }: { daily: UsageAnalytics["daily"] }) {
           );
         })}
       </div>
-      <div className="flex justify-between border-t border-slate-800 pt-2 text-[10px] text-slate-500">
+      <div className="flex justify-between border-t border-zinc-800 pt-2 text-[10px] text-zinc-500">
         <span>{daily[0]?.date}</span>
         <span>{daily[daily.length - 1]?.date}</span>
       </div>
       {!hasSpend ? (
-        <p className="mt-2 text-center text-[11px] text-slate-500">
+        <p className="mt-2 text-center text-[11px] text-zinc-500">
           No LLM spend recorded in this range.
         </p>
       ) : null}
@@ -141,7 +141,7 @@ export default function UsagePage() {
         description="Token usage, spend, failures, and per-agent/model breakdowns across the selected window."
         actions={
           <>
-            <div className="flex rounded-md border border-slate-800 bg-slate-900 p-0.5">
+            <div className="flex rounded-md border border-zinc-800 bg-zinc-900 p-0.5">
               {RANGES.map((item) => (
                 <button
                   key={item.key}
@@ -150,8 +150,8 @@ export default function UsagePage() {
                   className={cn(
                     "rounded px-2.5 py-1.5 text-xs font-medium transition-colors",
                     range === item.key
-                      ? "bg-blue-600 text-white"
-                      : "text-slate-400 hover:text-slate-200"
+                      ? "bg-zinc-600 text-white"
+                      : "text-zinc-400 hover:text-zinc-200"
                   )}
                 >
                   {item.label}
@@ -173,7 +173,7 @@ export default function UsagePage() {
         <>
           {error ? <ErrorBanner message={error} onRetry={reload} /> : null}
 
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-500">
             <div>
               Range: {humanize(data.range.key)} · {formatDateTime(data.range.start)} –{" "}
               {formatDateTime(data.range.end)}
@@ -225,18 +225,18 @@ export default function UsagePage() {
               <div className="flex items-center justify-between gap-2">
                 <div>
                   <h2 className="flex items-center gap-2 text-sm font-semibold text-white">
-                    <TrendingUp className="h-4 w-4 text-blue-400" />
+                    <TrendingUp className="h-4 w-4 text-zinc-300" />
                     Daily spend
                   </h2>
-                  <p className="mt-0.5 text-xs text-slate-500">
+                  <p className="mt-0.5 text-xs text-zinc-500">
                     LLM cost per UTC day in the selected range.
                   </p>
                 </div>
                 <div className="text-right text-xs">
-                  <div className="font-mono text-slate-100">
+                  <div className="font-mono text-zinc-100">
                     {formatUsd(data.totals.cost_usd)}
                   </div>
-                  <div className="text-[10px] text-slate-500">total in range</div>
+                  <div className="text-[10px] text-zinc-500">total in range</div>
                 </div>
               </div>
               <div className="mt-4">
@@ -266,10 +266,10 @@ export default function UsagePage() {
                   limit={data.budget.monthly_limit_usd}
                 />
               </div>
-              <dl className="mt-4 space-y-2 border-t border-slate-800 pt-3 text-xs">
+              <dl className="mt-4 space-y-2 border-t border-zinc-800 pt-3 text-xs">
                 <div className="flex justify-between gap-2">
-                  <dt className="text-slate-500">Provider</dt>
-                  <dd className="text-slate-300">
+                  <dt className="text-zinc-500">Provider</dt>
+                  <dd className="text-zinc-300">
                     {humanize(data.budget.provider)} ·{" "}
                     {data.budget.api_key_configured ? (
                       <span className="text-emerald-400">API key set</span>
@@ -279,15 +279,15 @@ export default function UsagePage() {
                   </dd>
                 </div>
                 <div className="flex justify-between gap-2">
-                  <dt className="text-slate-500">Concurrent runs</dt>
-                  <dd className="font-mono text-slate-300">
+                  <dt className="text-zinc-500">Concurrent runs</dt>
+                  <dd className="font-mono text-zinc-300">
                     {data.budget.running_agent_runs} /{" "}
                     {data.budget.max_concurrent_agent_runs}
                   </dd>
                 </div>
                 <div className="flex justify-between gap-2">
-                  <dt className="text-slate-500">Failed request cost</dt>
-                  <dd className="font-mono text-slate-300">
+                  <dt className="text-zinc-500">Failed request cost</dt>
+                  <dd className="font-mono text-zinc-300">
                     {formatUsd(data.totals.failed_cost_usd)}
                   </dd>
                 </div>
@@ -297,7 +297,7 @@ export default function UsagePage() {
 
           <div className="grid gap-6 xl:grid-cols-2">
             <Panel className="overflow-hidden">
-              <div className="border-b border-slate-800 px-4 py-3.5">
+              <div className="border-b border-zinc-800 px-4 py-3.5">
                 <h2 className="text-sm font-semibold text-white">Usage by agent</h2>
               </div>
               {data.by_agent.length === 0 ? (
@@ -307,7 +307,7 @@ export default function UsagePage() {
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
-                    <thead className="border-b border-slate-800 text-[10px] uppercase tracking-wider text-slate-500">
+                    <thead className="border-b border-zinc-800 text-[10px] uppercase tracking-wider text-zinc-500">
                       <tr>
                         <th className="px-4 py-2.5 font-medium">Agent</th>
                         <th className="px-4 py-2.5 text-right font-medium">Requests</th>
@@ -315,10 +315,10 @@ export default function UsagePage() {
                         <th className="px-4 py-2.5 text-right font-medium">Cost</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-800/60">
+                    <tbody className="divide-y divide-zinc-800/60">
                       {data.by_agent.map((row) => (
-                        <tr key={row.agent_name} className="text-slate-300">
-                          <td className="px-4 py-2.5 font-medium text-slate-100">
+                        <tr key={row.agent_name} className="text-zinc-300">
+                          <td className="px-4 py-2.5 font-medium text-zinc-100">
                             {row.agent_name}
                           </td>
                           <td className="px-4 py-2.5 text-right font-mono">
@@ -339,7 +339,7 @@ export default function UsagePage() {
             </Panel>
 
             <Panel className="overflow-hidden">
-              <div className="border-b border-slate-800 px-4 py-3.5">
+              <div className="border-b border-zinc-800 px-4 py-3.5">
                 <h2 className="text-sm font-semibold text-white">Usage by model</h2>
               </div>
               {data.by_model.length === 0 ? (
@@ -349,7 +349,7 @@ export default function UsagePage() {
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
-                    <thead className="border-b border-slate-800 text-[10px] uppercase tracking-wider text-slate-500">
+                    <thead className="border-b border-zinc-800 text-[10px] uppercase tracking-wider text-zinc-500">
                       <tr>
                         <th className="px-4 py-2.5 font-medium">Model</th>
                         <th className="px-4 py-2.5 text-right font-medium">Requests</th>
@@ -357,17 +357,17 @@ export default function UsagePage() {
                         <th className="px-4 py-2.5 text-right font-medium">Cost</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-800/60">
+                    <tbody className="divide-y divide-zinc-800/60">
                       {data.by_model.map((row) => (
                         <tr
                           key={`${row.provider}-${row.model}`}
-                          className="text-slate-300"
+                          className="text-zinc-300"
                         >
                           <td className="px-4 py-2.5">
-                            <div className="font-mono text-[11px] text-slate-100">
+                            <div className="font-mono text-[11px] text-zinc-100">
                               {row.model}
                             </div>
-                            <div className="text-[10px] text-slate-500">
+                            <div className="text-[10px] text-zinc-500">
                               {row.provider}
                             </div>
                           </td>
@@ -391,7 +391,7 @@ export default function UsagePage() {
           </div>
 
           <Panel className="overflow-hidden">
-            <div className="border-b border-slate-800 px-4 py-3.5">
+            <div className="border-b border-zinc-800 px-4 py-3.5">
               <h2 className="text-sm font-semibold text-white">Spend by article</h2>
             </div>
             {data.by_article.length === 0 ? (
@@ -401,7 +401,7 @@ export default function UsagePage() {
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="border-b border-slate-800 text-[10px] uppercase tracking-wider text-slate-500">
+                  <thead className="border-b border-zinc-800 text-[10px] uppercase tracking-wider text-zinc-500">
                     <tr>
                       <th className="px-4 py-2.5 font-medium">Article / story</th>
                       <th className="px-4 py-2.5 text-right font-medium">Requests</th>
@@ -409,22 +409,22 @@ export default function UsagePage() {
                       <th className="px-4 py-2.5 text-right font-medium">Cost</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-800/60">
+                  <tbody className="divide-y divide-zinc-800/60">
                     {data.by_article.map((row, index) => (
-                      <tr key={`${row.article_id ?? "story"}-${index}`} className="text-slate-300">
+                      <tr key={`${row.article_id ?? "story"}-${index}`} className="text-zinc-300">
                         <td className="max-w-md px-4 py-2.5">
                           {row.article_id ? (
                             <Link
                               href={`/admin/approvals/${row.article_id}`}
-                              className="text-slate-100 hover:text-blue-300"
+                              className="text-zinc-100 hover:text-white"
                             >
                               {row.title}
                             </Link>
                           ) : (
-                            <span className="text-slate-100">{row.title}</span>
+                            <span className="text-zinc-100">{row.title}</span>
                           )}
                           {row.story_headline ? (
-                            <div className="mt-0.5 truncate text-[10px] text-slate-500">
+                            <div className="mt-0.5 truncate text-[10px] text-zinc-500">
                               {row.story_headline}
                             </div>
                           ) : null}
@@ -448,12 +448,12 @@ export default function UsagePage() {
 
           <div className="grid gap-6 xl:grid-cols-2">
             <Panel className="overflow-hidden">
-              <div className="flex items-center justify-between border-b border-slate-800 px-4 py-3.5">
+              <div className="flex items-center justify-between border-b border-zinc-800 px-4 py-3.5">
                 <h2 className="flex items-center gap-2 text-sm font-semibold text-white">
                   <AlertTriangle className="h-4 w-4 text-amber-400" />
                   Failed agent runs
                 </h2>
-                <span className="font-mono text-xs text-slate-500">
+                <span className="font-mono text-xs text-zinc-500">
                   {data.failed_runs.length}
                 </span>
               </div>
@@ -462,19 +462,19 @@ export default function UsagePage() {
                   <EmptyState title="No failed runs in this range" />
                 </div>
               ) : (
-                <div className="max-h-96 divide-y divide-slate-800/60 overflow-y-auto">
+                <div className="max-h-96 divide-y divide-zinc-800/60 overflow-y-auto">
                   {data.failed_runs.map((run) => (
                     <div key={run.id} className="px-4 py-3 text-xs">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="font-medium text-slate-200">
+                        <span className="font-medium text-zinc-200">
                           {run.agent_name ?? "Agent"} · {humanize(run.task_type)}
                         </span>
-                        <span className="text-[10px] text-slate-500">
+                        <span className="text-[10px] text-zinc-500">
                           {formatDateTime(run.started_at)}
                         </span>
                       </div>
                       {run.story_headline ? (
-                        <div className="mt-0.5 truncate text-[11px] text-slate-400">
+                        <div className="mt-0.5 truncate text-[11px] text-zinc-400">
                           {run.story_headline}
                         </div>
                       ) : null}
@@ -490,9 +490,9 @@ export default function UsagePage() {
             </Panel>
 
             <Panel className="overflow-hidden">
-              <div className="border-b border-slate-800 px-4 py-3.5">
+              <div className="border-b border-zinc-800 px-4 py-3.5">
                 <h2 className="flex items-center gap-2 text-sm font-semibold text-white">
-                  <Clock className="h-4 w-4 text-slate-400" />
+                  <Clock className="h-4 w-4 text-zinc-400" />
                   Recent LLM requests
                 </h2>
               </div>
@@ -503,7 +503,7 @@ export default function UsagePage() {
               ) : (
                 <div className="max-h-96 overflow-x-auto overflow-y-auto">
                   <table className="w-full text-left text-xs">
-                    <thead className="sticky top-0 border-b border-slate-800 bg-slate-900 text-[10px] uppercase tracking-wider text-slate-500">
+                    <thead className="sticky top-0 border-b border-zinc-800 bg-zinc-900 text-[10px] uppercase tracking-wider text-zinc-500">
                       <tr>
                         <th className="px-4 py-2 font-medium">Model / agent</th>
                         <th className="px-4 py-2 font-medium">Story</th>
@@ -512,14 +512,14 @@ export default function UsagePage() {
                         <th className="px-4 py-2 text-right font-medium">When</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-800/60">
+                    <tbody className="divide-y divide-zinc-800/60">
                       {data.recent_requests.map((request) => (
-                        <tr key={request.id} className="text-slate-300">
+                        <tr key={request.id} className="text-zinc-300">
                           <td className="whitespace-nowrap px-4 py-2">
-                            <div className="font-mono text-[11px] text-slate-100">
+                            <div className="font-mono text-[11px] text-zinc-100">
                               {request.model}
                             </div>
-                            <div className="text-[10px] text-slate-500">
+                            <div className="text-[10px] text-zinc-500">
                               {request.agent_name ?? "—"} ·{" "}
                               {humanize(request.task_type)}
                             </div>
@@ -541,7 +541,7 @@ export default function UsagePage() {
                             {formatUsd(request.cost_usd)}
                           </td>
                           <td
-                            className="whitespace-nowrap px-4 py-2 text-right text-[10px] text-slate-500"
+                            className="whitespace-nowrap px-4 py-2 text-right text-[10px] text-zinc-500"
                             title={formatDateTime(request.created_at)}
                           >
                             {formatRelativeTime(request.created_at)}

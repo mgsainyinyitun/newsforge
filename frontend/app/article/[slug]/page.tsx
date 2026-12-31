@@ -52,7 +52,7 @@ export async function generateMetadata({ params }: ArticlePageProps): Promise<Me
       url: canonical,
       title: article.title,
       description,
-      siteName: "NewsForge AI",
+      siteName: "Grey Box Media",
       publishedTime: isoDate(article.published_at),
       modifiedTime: isoDate(article.updated_at),
       authors: [article.author],
@@ -92,20 +92,20 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
 
-      <nav aria-label="Breadcrumb" className="mx-auto max-w-4xl text-sm text-slate-500">
-        <Link href="/" className="hover:text-blue-700">
+      <nav aria-label="Breadcrumb" className="mx-auto max-w-4xl text-sm text-zinc-500">
+        <Link href="/" className="hover:text-white">
           Home
         </Link>
         <span className="mx-2" aria-hidden="true">
           /
         </span>
-        <Link href={categoryHref(article.category)} className="hover:text-blue-700">
+        <Link href={categoryHref(article.category)} className="hover:text-white">
           {article.category_label}
         </Link>
         <span className="mx-2" aria-hidden="true">
           /
         </span>
-        <span className="text-slate-700">Article</span>
+        <span className="text-zinc-300">Article</span>
       </nav>
 
       <article className="mx-auto mt-6 max-w-4xl">
@@ -115,33 +115,33 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
             label={article.category_label}
             className="text-xs"
           />
-          <h1 className="mt-3 text-balance font-serif text-3xl font-bold leading-tight tracking-tight text-slate-950 sm:text-4xl lg:text-[2.75rem]">
+          <h1 className="mt-3 text-balance font-serif text-3xl font-bold leading-tight tracking-tight text-zinc-50 sm:text-4xl lg:text-[2.75rem]">
             {article.title}
           </h1>
           {article.summary ? (
             <p className="article-lead mt-4 text-pretty">{article.summary}</p>
           ) : null}
 
-          <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 border-y border-slate-200 py-4 text-sm text-slate-600">
-            <span className="inline-flex items-center gap-1.5 font-medium text-slate-800">
-              <User className="h-4 w-4 text-slate-400" />
+          <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 border-y border-zinc-800 py-4 text-sm text-zinc-400">
+            <span className="inline-flex items-center gap-1.5 font-medium text-zinc-200">
+              <User className="h-4 w-4 text-zinc-400" />
               {article.author}
             </span>
             <time
               dateTime={isoDate(article.published_at)}
               className="inline-flex items-center gap-1.5"
             >
-              <CalendarDays className="h-4 w-4 text-slate-400" />
+              <CalendarDays className="h-4 w-4 text-zinc-400" />
               {formatDate(article.published_at)}
             </time>
             {updatedChanged ? (
               <span className="inline-flex items-center gap-1.5">
-                <RefreshCw className="h-4 w-4 text-slate-400" />
+                <RefreshCw className="h-4 w-4 text-zinc-400" />
                 Updated {formatDateTime(article.updated_at)}
               </span>
             ) : null}
             <span className="inline-flex items-center gap-1.5">
-              <Clock className="h-4 w-4 text-slate-400" />
+              <Clock className="h-4 w-4 text-zinc-400" />
               {article.reading_time_minutes} min read
             </span>
           </div>
@@ -149,7 +149,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
 
         {article.featured_image_url ? (
           <>
-            <div className="mt-7 overflow-hidden rounded-xl border border-slate-200">
+            <div className="mt-7 overflow-hidden rounded-xl border border-zinc-800">
               <ArticleImage
                 src={article.featured_image_url}
                 alt={article.title}
@@ -160,7 +160,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
               />
             </div>
             {article.image_metadata?.creator ? (
-              <p className="mt-2 text-right text-xs text-slate-400">
+              <p className="mt-2 text-right text-xs text-zinc-400">
                 Image: {article.image_metadata.creator}
                 {article.image_metadata.license
                   ? ` · ${article.image_metadata.license.toUpperCase()}`
@@ -173,7 +173,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
                       href={article.image_metadata.license_url}
                       target="_blank"
                       rel="noopener noreferrer nofollow"
-                      className="underline decoration-slate-300 underline-offset-2 hover:text-blue-600"
+                      className="underline decoration-zinc-300 underline-offset-2 hover:text-white"
                     >
                       license
                     </a>
@@ -187,7 +187,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
                       href={article.image_metadata.source_url}
                       target="_blank"
                       rel="noopener noreferrer nofollow"
-                      className="underline decoration-slate-300 underline-offset-2 hover:text-blue-600"
+                      className="underline decoration-zinc-300 underline-offset-2 hover:text-white"
                     >
                       source
                     </a>
@@ -198,12 +198,12 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
           </>
         ) : (
           <div
-            className="mt-7 flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-400"
+            className="mt-7 flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-400"
             aria-hidden="true"
           >
-            <span className="h-px flex-1 bg-slate-200" />
-            NewsForge Report
-            <span className="h-px flex-1 bg-slate-200" />
+            <span className="h-px flex-1 bg-zinc-800" />
+            Grey Box Report
+            <span className="h-px flex-1 bg-zinc-800" />
           </div>
         )}
 
@@ -212,13 +212,13 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
 
           {article.tags.length > 0 ? (
             <div className="mt-8 flex flex-wrap items-center gap-2">
-              <span className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">
+              <span className="text-xs font-semibold uppercase tracking-[0.14em] text-zinc-500">
                 Topics
               </span>
               {article.tags.map((tag) => (
                 <span
                   key={tag}
-                  className="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs text-slate-600"
+                  className="rounded-full border border-zinc-800 bg-zinc-900 px-3 py-1 text-xs text-zinc-400"
                 >
                   {tag}
                 </span>
@@ -232,17 +232,17 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
 
           <SourceList sources={article.source_urls} />
 
-          <div className="mt-8 rounded-xl border border-slate-200 bg-slate-50 p-5 text-sm leading-6 text-slate-600 sm:p-6">
+          <div className="mt-8 rounded-xl border border-zinc-800 bg-zinc-950 p-5 text-sm leading-6 text-zinc-400 sm:p-6">
             <p>
-              <strong className="font-semibold text-slate-800">About this story:</strong>{" "}
+              <strong className="font-semibold text-zinc-200">About this story:</strong>{" "}
               This article was produced with AI-assisted research and drafting
-              and reviewed under NewsForge&apos;s editorial standards. Every
+              and reviewed under Grey Box&apos;s editorial standards. Every
               published story requires human editorial approval. Read our{" "}
-              <Link href="/editorial-policy" className="font-medium text-blue-700 underline underline-offset-2">
+              <Link href="/editorial-policy" className="font-medium text-zinc-300 underline underline-offset-2">
                 editorial policy
               </Link>{" "}
               and{" "}
-              <Link href="/about" className="font-medium text-blue-700 underline underline-offset-2">
+              <Link href="/about" className="font-medium text-zinc-300 underline underline-offset-2">
                 about page
               </Link>
               .

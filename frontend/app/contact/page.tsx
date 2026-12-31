@@ -6,11 +6,11 @@ import { PolicyPage } from "@/components/content/PolicyPage";
 
 export const metadata: Metadata = {
   title: "Contact",
-  description: "Contact the NewsForge AI editorial team.",
+  description: "Contact the Grey Box editorial team.",
   alternates: { canonical: "/contact" },
 };
 
-const contactEmail = process.env.NEXT_PUBLIC_CONTACT_EMAIL || "contact@newsforge.example";
+const contactEmail = process.env.NEXT_PUBLIC_CONTACT_EMAIL || "contact@greybox.example";
 
 const sections = [
   {
@@ -39,43 +39,43 @@ export default function ContactPage() {
     <div>
       <PolicyPage
         eyebrow="Get in touch"
-        title="Contact NewsForge"
+        title="Contact Grey Box"
         intro="Corrections, story tips, feedback and partnership inquiries are handled by our editorial team."
         sections={sections}
       />
       <div className="mx-auto -mt-2 max-w-3xl px-4 pb-10 sm:px-6 lg:px-8">
-        <div className="grid gap-4 rounded-lg border border-slate-200 bg-white p-6 shadow-sm sm:grid-cols-3">
+        <div className="grid gap-4 rounded-lg border border-zinc-800 bg-zinc-900 p-6 shadow-sm sm:grid-cols-3">
           <div className="flex items-start gap-3">
-            <Mail className="mt-0.5 h-5 w-5 shrink-0 text-blue-700" />
+            <Mail className="mt-0.5 h-5 w-5 shrink-0 text-zinc-300" />
             <div>
-              <p className="text-sm font-semibold text-slate-900">Email</p>
+              <p className="text-sm font-semibold text-zinc-100">Email</p>
               <a
                 href={`mailto:${contactEmail}`}
-                className="mt-1 block break-all text-sm text-blue-700 underline underline-offset-2"
+                className="mt-1 block break-all text-sm text-zinc-300 underline underline-offset-2"
               >
                 {contactEmail}
               </a>
             </div>
           </div>
           <div className="flex items-start gap-3">
-            <MessageSquare className="mt-0.5 h-5 w-5 shrink-0 text-blue-700" />
+            <MessageSquare className="mt-0.5 h-5 w-5 shrink-0 text-zinc-300" />
             <div>
-              <p className="text-sm font-semibold text-slate-900">Corrections</p>
+              <p className="text-sm font-semibold text-zinc-100">Corrections</p>
               <a
                 href={`mailto:${contactEmail}?subject=Correction%20request`}
-                className="mt-1 block text-sm text-slate-600 hover:text-blue-700"
+                className="mt-1 block text-sm text-zinc-400 hover:text-white"
               >
                 Send a correction request
               </a>
             </div>
           </div>
           <div className="flex items-start gap-3">
-            <Rss className="mt-0.5 h-5 w-5 shrink-0 text-blue-700" />
+            <Rss className="mt-0.5 h-5 w-5 shrink-0 text-zinc-300" />
             <div>
-              <p className="text-sm font-semibold text-slate-900">Follow updates</p>
+              <p className="text-sm font-semibold text-zinc-100">Follow updates</p>
               <Link
                 href="/rss.xml"
-                className="mt-1 block text-sm text-slate-600 hover:text-blue-700"
+                className="mt-1 block text-sm text-zinc-400 hover:text-white"
               >
                 Subscribe to our RSS feed
               </Link>

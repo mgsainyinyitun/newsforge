@@ -11,7 +11,7 @@ OPENVERSE_ENDPOINT = "https://api.openverse.org/v1/images/"
 # Licenses that generally permit commercial use and modification.
 SAFE_LICENSES = {"by", "by-sa", "cc0", "pdm"}
 
-USER_AGENT = "NewsForgeAI/0.1 (editorial cover-image research)"
+USER_AGENT = "GreyBoxMedia/0.1 (editorial cover-image research)"
 
 WIKIMEDIA_API = "https://commons.wikimedia.org/w/api.php"
 

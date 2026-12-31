@@ -19,7 +19,7 @@ class PublicArticleSummary(BaseModel):
     updated_at: datetime | None = None
     reading_time_minutes: int = Field(ge=1)
     tags: list[str] = Field(default_factory=list)
-    author: str = "NewsForge Editorial Team"
+    author: str = "Grey Box Editorial Team"
 
 
 class PublicArticleDetail(PublicArticleSummary):

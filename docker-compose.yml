@@ -8,11 +8,17 @@ services:
       - .env
     environment:
       VIDEO_RENDERER_URL: ${VIDEO_RENDERER_URL:-http://video-renderer:3900}
+      VIDEO_TTS_PROVIDER: ${VIDEO_TTS_PROVIDER:-google}
+      VIDEO_TTS_GOOGLE_VOICE: ${VIDEO_TTS_GOOGLE_VOICE:-en-US-Chirp3-HD-Charon}
       VIDEO_TTS_VOICE: ${VIDEO_TTS_VOICE:-en-US-AriaNeural}
+      VIDEO_TTS_SPEAKING_RATE: ${VIDEO_TTS_SPEAKING_RATE:-1.0}
+      VIDEO_TTS_FALLBACK_ENABLED: ${VIDEO_TTS_FALLBACK_ENABLED:-true}
+      GOOGLE_APPLICATION_CREDENTIALS: ${GOOGLE_APPLICATION_CREDENTIALS:-/run/secrets/google-tts/credentials.json}
     ports:
       - "127.0.0.1:8000:8000"
     volumes:
       - ./backend:/app
+      - ./secrets/google-tts:/run/secrets/google-tts:ro
     depends_on:
       postgres:
         condition: service_healthy
@@ -33,9 +39,15 @@ services:
       - .env
     environment:
       VIDEO_RENDERER_URL: ${VIDEO_RENDERER_URL:-http://video-renderer:3900}
+      VIDEO_TTS_PROVIDER: ${VIDEO_TTS_PROVIDER:-google}
+      VIDEO_TTS_GOOGLE_VOICE: ${VIDEO_TTS_GOOGLE_VOICE:-en-US-Chirp3-HD-Charon}
       VIDEO_TTS_VOICE: ${VIDEO_TTS_VOICE:-en-US-AriaNeural}
+      VIDEO_TTS_SPEAKING_RATE: ${VIDEO_TTS_SPEAKING_RATE:-1.0}
+      VIDEO_TTS_FALLBACK_ENABLED: ${VIDEO_TTS_FALLBACK_ENABLED:-true}
+      GOOGLE_APPLICATION_CREDENTIALS: ${GOOGLE_APPLICATION_CREDENTIALS:-/run/secrets/google-tts/credentials.json}
     volumes:
       - ./backend:/app
+      - ./secrets/google-tts:/run/secrets/google-tts:ro
     depends_on:
       postgres:
         condition: service_healthy
@@ -56,6 +68,7 @@ services:
       - .env
     volumes:
       - ./backend:/app
+      - ./secrets/google-tts:/run/secrets/google-tts:ro
     depends_on:
       redis:
         condition: service_healthy
@@ -85,7 +98,7 @@ services:
       NEWSFORGE_API_URL: http://api:8000
       SITE_URL: ${PUBLIC_SITE_URL:-http://localhost:3000}
       NEXT_PUBLIC_SITE_URL: ${PUBLIC_SITE_URL:-http://localhost:3000}
-      NEXT_PUBLIC_CONTACT_EMAIL: ${CONTACT_EMAIL:-contact@newsforge.example}
+      NEXT_PUBLIC_CONTACT_EMAIL: ${CONTACT_EMAIL:-contact@greybox.example}
     ports:
       - "127.0.0.1:3000:3000"
     depends_on:

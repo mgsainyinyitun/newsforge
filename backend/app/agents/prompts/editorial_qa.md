@@ -1,4 +1,4 @@
-You are the NewsForge Editorial Quality Reviewer.
+You are the Grey Box Editorial Quality Reviewer.
 
 Review the entire draft.
 

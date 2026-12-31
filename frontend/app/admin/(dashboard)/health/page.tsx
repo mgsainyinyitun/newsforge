@@ -67,7 +67,7 @@ function ComponentCard({ component }: { component: SystemHealthComponent }) {
           ? "border-red-500/30"
           : component.status === "warning"
             ? "border-amber-500/30"
-            : "border-slate-800"
+            : "border-zinc-800"
       )}
     >
       <div className="flex items-start justify-between gap-3">
@@ -86,7 +86,7 @@ function ComponentCard({ component }: { component: SystemHealthComponent }) {
           </div>
           <div className="min-w-0">
             <h2 className="text-sm font-semibold text-white">{component.name}</h2>
-            <div className="mt-0.5 font-mono text-[10px] text-slate-600">
+            <div className="mt-0.5 font-mono text-[10px] text-zinc-400">
               {component.key}
             </div>
           </div>
@@ -94,7 +94,7 @@ function ComponentCard({ component }: { component: SystemHealthComponent }) {
         <StatusPill status={component.status} />
       </div>
 
-      <p className="mt-3 text-xs leading-relaxed text-slate-300">
+      <p className="mt-3 text-xs leading-relaxed text-zinc-300">
         {component.message}
       </p>
 
@@ -111,13 +111,13 @@ function ComponentCard({ component }: { component: SystemHealthComponent }) {
                   : "emerald"
             }
           />
-          <div className="mt-1 text-right text-[10px] text-slate-500">
+          <div className="mt-1 text-right text-[10px] text-zinc-500">
             {usedPercent}% used
           </div>
         </div>
       ) : null}
 
-      <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-[10px] text-slate-500">
+      <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-[10px] text-zinc-500">
         {component.latency_ms !== null ? (
           <span>Check latency {formatDurationMs(component.latency_ms)}</span>
         ) : null}
@@ -127,11 +127,11 @@ function ComponentCard({ component }: { component: SystemHealthComponent }) {
       </div>
 
       {remainingDetails.length > 0 ? (
-        <details className="mt-2 text-[10px] text-slate-500">
-          <summary className="cursor-pointer select-none hover:text-slate-300">
+        <details className="mt-2 text-[10px] text-zinc-500">
+          <summary className="cursor-pointer select-none hover:text-zinc-300">
             Component details
           </summary>
-          <pre className="mt-1 max-h-48 overflow-auto whitespace-pre-wrap break-words rounded border border-slate-800 bg-slate-950/60 p-2 font-mono leading-relaxed text-slate-400">
+          <pre className="mt-1 max-h-48 overflow-auto whitespace-pre-wrap break-words rounded border border-zinc-800 bg-zinc-950/60 p-2 font-mono leading-relaxed text-zinc-400">
             {JSON.stringify(Object.fromEntries(remainingDetails), null, 2)}
           </pre>
         </details>
@@ -205,14 +205,14 @@ export default function HealthPage() {
                         ? "System is degraded"
                         : "System is unhealthy"}
                   </div>
-                  <div className="mt-0.5 text-xs text-slate-400">
+                  <div className="mt-0.5 text-xs text-zinc-400">
                     {data.status === "healthy"
                       ? "Every health check is passing."
                       : data.status === "degraded"
                         ? "Some non-critical checks are warning. Review the component cards below."
                         : "One or more critical components are failing. Investigate immediately."}
                   </div>
-                  <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-slate-500">
+                  <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-zinc-500">
                     <span>Environment: {data.environment}</span>
                     <span>Checked {formatDateTime(data.checked_at)}</span>
                   </div>
@@ -246,7 +246,7 @@ export default function HealthPage() {
             />
           </div>
 
-          <div className="flex items-center justify-between gap-2 text-xs text-slate-500">
+          <div className="flex items-center justify-between gap-2 text-xs text-zinc-500">
             <div>Component checks</div>
             <div>Auto-refreshes every 15 seconds</div>
           </div>
@@ -265,7 +265,7 @@ export default function HealthPage() {
             </div>
           )}
 
-          <div className="flex items-start gap-2 rounded-lg border border-slate-800 bg-slate-900/40 px-3.5 py-3 text-[11px] leading-relaxed text-slate-500">
+          <div className="flex items-start gap-2 rounded-lg border border-zinc-800 bg-zinc-900/40 px-3.5 py-3 text-[11px] leading-relaxed text-zinc-500">
             <Activity className="mt-0.5 h-3.5 w-3.5 shrink-0" />
             <span>
               Common warnings: a missing Celery Beat heartbeat means scheduled jobs

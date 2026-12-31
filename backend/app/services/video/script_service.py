@@ -16,8 +16,13 @@ from app.models import (
     Video,
     VideoScript,
 )
+from app.schemas.video.delivery import DeliveryDirection
 from app.schemas.video.script import VideoScript as VideoScriptSchema
 from app.services import agent_service
+from app.services.video.tts.ssml_builder import (
+    estimated_pause_seconds,
+    sanitize_delivery,
+)
 from app.services.video.video_service import (
     _current_script,
     get_video_detail,
@@ -62,7 +67,27 @@ def _estimate_script_seconds(script: VideoScriptSchema) -> int:
         ]
     )
     words = len(re.findall(r"\b[\w'-]+\b", text))
-    return max(1, round(words / 150 * 60))
+    pause_seconds = sum(
+        estimated_pause_seconds(segment.delivery)
+        for segment in script.segments
+    )
+    return max(1, round(words / 150 * 60 + pause_seconds))
+
+
+def _segment_delivery(
+    segment,
+    script: VideoScriptSchema,
+) -> tuple[DeliveryDirection, list[str]]:
+    sanitized, dropped = sanitize_delivery(segment.delivery, segment.narration)
+    if sanitized is None and script.delivery is not None:
+        sanitized = DeliveryDirection(
+            tone=script.delivery.tone,
+            pace=script.delivery.pace,
+            pause_cues=[],
+        )
+    if sanitized is None:
+        sanitized = DeliveryDirection()
+    return sanitized, dropped
 
 
 async def load_article_context(
@@ -171,9 +196,21 @@ async def generate_script(video_id: UUID, actor: str | None = None) -> dict:
         article: Article = context["article"]
         verified_ids = {item["id"] for item in payload["verified_claims"]}
         input_text = (
-            "Create a spoken narration script for the requested NewsForge video format. "
+            "Create a spoken narration script for the requested Grey Box video format. "
             "Use only the supplied verified research, article material and claims. "
             "Return only the VideoScript structured output. "
+            "Write for a human presenter speaking to one listener, not for a reader: "
+            "use contractions, short sentences, varied rhythm, spoken transitions "
+            "and natural punctuation. Avoid written-news phrasing, parentheticals, "
+            "URLs, citation markers, markdown and tongue-twisters. Spell out numbers, "
+            "dates and abbreviations the way they should be spoken. "
+            "Fill delivery tone and pace for the script and every segment. "
+            "Add zero to three meaningful pause_cues per segment: each cue.after must "
+            "be an exact phrase copied verbatim from that segment's narration, including "
+            "punctuation, and cues must appear in narration order. Do not pause at every "
+            "comma or sentence; use short, medium, long or breath only where a presenter "
+            "would naturally pause or take a breath. Keep narration plain text with no "
+            "SSML or pause tags. Estimated durations should include natural pauses. "
             "Every factual segment must reference only IDs from verified_claims; "
             "use an empty list when no claim ID applies. Do not invent claim IDs or sources.\n\n"
             + json.dumps(payload, ensure_ascii=False, indent=2, default=str)
@@ -224,6 +261,7 @@ async def generate_script(video_id: UUID, actor: str | None = None) -> dict:
             )
         allowed_claim_ids = set(verified_ids)
         unknown_ids: list[str] = []
+        dropped_pause_cues: list[str] = []
         segments_payload: list[dict[str, Any]] = []
         for segment in script.segments:
             filtered_ids: list[str] = []
@@ -232,11 +270,14 @@ async def generate_script(video_id: UUID, actor: str | None = None) -> dict:
                     filtered_ids.append(claim_id)
                 else:
                     unknown_ids.append(claim_id)
+            delivery, dropped = _segment_delivery(segment, script)
+            dropped_pause_cues.extend(dropped)
             segments_payload.append(
                 {
                     "segment_number": segment.segment_number,
                     "narration": segment.narration,
                     "estimated_duration_seconds": segment.estimated_duration_seconds,
+                    "delivery": delivery.model_dump(mode="json"),
                     "source_claim_ids": filtered_ids,
                 }
             )
@@ -281,6 +322,7 @@ async def generate_script(video_id: UUID, actor: str | None = None) -> dict:
                 "version": row.version,
                 "estimated_duration_seconds": estimated_seconds,
                 "unknown_claim_ids": unknown_ids[:25],
+                "dropped_pause_cues": dropped_pause_cues[:25],
                 "agent_run_id": str(result.run_id),
                 "actor": actor,
             },

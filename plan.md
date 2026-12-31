@@ -1,4 +1,4 @@
-# NewsForge Marketing / Growth Agent — Plan
+# Grey Box Marketing / Growth Agent — Plan
 
 > Prepared for review; not yet implemented.
 
@@ -37,7 +37,7 @@ Key rule: AI proposes, humans approve. Marketing agents draft and queue; an edit
 - No publishing decisions; marketing only distributes already human-approved content.
 - Do not chase every social platform; commit to 1-2 where the audience actually is.
 
-## 5. Architecture in NewsForge
+## 5. Architecture in Grey Box
 
 - Add new task types: `trend_analysis`, `technical_seo`, `distribution`, `refresh_audit`.
 - Add agents + prompts under `backend/app/agents/`, wired into `agent_factory`.

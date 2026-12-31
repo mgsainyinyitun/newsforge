@@ -223,6 +223,9 @@ def serialize_storyboard(row: VideoStoryboard | None) -> dict | None:
         "height": data.get("height"),
         "fps": data.get("fps"),
         "scenes": data.get("scenes") or [],
+        "audio": data.get("audio") or {},
+        "edit_plan": data.get("edit_plan") or None,
+        "edit_plan_meta": data.get("edit_plan_meta") or None,
         "created_at": iso(row.created_at),
     }
 

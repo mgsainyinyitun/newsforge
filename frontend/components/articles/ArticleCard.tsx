@@ -29,7 +29,7 @@ export function ArticleCard({
     return (
       <article className={cn("group flex gap-4", className)}>
         {typeof rank === "number" ? (
-          <span className="w-7 shrink-0 font-serif text-2xl font-bold leading-none text-blue-200">
+          <span className="w-7 shrink-0 font-serif text-2xl font-bold leading-none text-zinc-300">
             {String(rank).padStart(2, "0")}
           </span>
         ) : null}
@@ -39,12 +39,12 @@ export function ArticleCard({
             label={article.category_label}
             className="mb-1.5"
           />
-          <h3 className="text-[15px] font-semibold leading-snug text-slate-900">
-            <Link href={href} className="transition-colors group-hover:text-blue-700">
+          <h3 className="text-[15px] font-semibold leading-snug text-zinc-100">
+            <Link href={href} className="transition-colors group-hover:text-white">
               {article.title}
             </Link>
           </h3>
-          <div className="mt-1.5 flex items-center gap-2 text-xs text-slate-500">
+          <div className="mt-1.5 flex items-center gap-2 text-xs text-zinc-500">
             <span>{formatDate(article.published_at)}</span>
             <span aria-hidden="true">·</span>
             <span className="inline-flex items-center gap-1">
@@ -80,17 +80,17 @@ export function ArticleCard({
             label={article.category_label}
             className="mb-1.5"
           />
-          <h3 className="text-base font-semibold leading-snug text-slate-900 sm:text-lg">
-            <Link href={href} className="transition-colors group-hover:text-blue-700">
+          <h3 className="text-base font-semibold leading-snug text-zinc-100 sm:text-lg">
+            <Link href={href} className="transition-colors group-hover:text-white">
               {article.title}
             </Link>
           </h3>
           {showSummary && article.summary ? (
-            <p className="mt-1.5 line-clamp-2 text-sm leading-6 text-slate-600">
+            <p className="mt-1.5 line-clamp-2 text-sm leading-6 text-zinc-400">
               {article.summary}
             </p>
           ) : null}
-          <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
+          <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-zinc-500">
             <span className="inline-flex items-center gap-1">
               <CalendarDays className="h-3 w-3" />
               {formatDate(article.published_at)}
@@ -108,7 +108,7 @@ export function ArticleCard({
   return (
     <article
       className={cn(
-        "group flex flex-col overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md",
+        "group flex flex-col overflow-hidden rounded-lg border border-zinc-800 bg-zinc-900 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md",
         className
       )}
     >
@@ -128,17 +128,17 @@ export function ArticleCard({
           label={article.category_label}
           className="mb-2"
         />
-        <h3 className="text-pretty text-lg font-semibold leading-snug text-slate-900">
-          <Link href={href} className="transition-colors group-hover:text-blue-700">
+        <h3 className="text-pretty text-lg font-semibold leading-snug text-zinc-100">
+          <Link href={href} className="transition-colors group-hover:text-white">
             {article.title}
           </Link>
         </h3>
         {showSummary && article.summary ? (
-          <p className="mt-2 line-clamp-3 text-sm leading-6 text-slate-600">
+          <p className="mt-2 line-clamp-3 text-sm leading-6 text-zinc-400">
             {article.summary}
           </p>
         ) : null}
-        <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 pt-1 text-xs text-slate-500">
+        <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 pt-1 text-xs text-zinc-500">
           <span className="inline-flex items-center gap-1">
             <CalendarDays className="h-3 w-3" />
             {formatDate(article.published_at)}

@@ -5,7 +5,7 @@ import { PolicyPage } from "@/components/content/PolicyPage";
 export const metadata: Metadata = {
   title: "Privacy Policy",
   description:
-    "How NewsForge AI handles information when you visit and read our website.",
+    "How Grey Box handles information when you visit and read our website.",
   alternates: { canonical: "/privacy" },
 };
 
@@ -13,14 +13,14 @@ const sections = [
   {
     heading: "Overview",
     paragraphs: [
-      "This Privacy Policy explains how NewsForge AI (\"NewsForge\", \"we\", \"us\") handles information when you visit our website or interact with our content. We aim to collect as little personal information as possible and to be transparent about what we do collect.",
+      "This Privacy Policy explains how Grey Box (\"Grey Box\", \"we\", \"us\") handles information when you visit our website or interact with our content. We aim to collect as little personal information as possible and to be transparent about what we do collect.",
       "By using this website, you agree to the practices described in this policy. If you do not agree, please do not use the site.",
     ],
   },
   {
     heading: "Information we receive",
     paragraphs: [
-      "NewsForge is a news website. We do not require readers to create an account to read our articles. Depending on how you use the site, we may receive:",
+      "Grey Box is a news website. We do not require readers to create an account to read our articles. Depending on how you use the site, we may receive:",
     ],
     bullets: [
       "Standard technical data sent by your browser, such as IP address, browser type, device information, referring page, requested URL and timestamps. This is processed by our web servers and may be used for security, reliability and aggregate performance monitoring.",

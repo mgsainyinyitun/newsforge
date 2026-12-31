@@ -6,7 +6,7 @@ import type { VideoProps } from "./types";
 
 const sampleShort: VideoProps = {
   video_id: "sample-short",
-  title: "NewsForge sample short",
+  title: "Grey Box sample short",
   format: "SHORT",
   width: 1080,
   height: 1920,
@@ -31,7 +31,7 @@ const sampleShort: VideoProps = {
 const sampleLong: VideoProps = {
   ...sampleShort,
   video_id: "sample-long",
-  title: "NewsForge sample explainer",
+  title: "Grey Box sample explainer",
   format: "LONG",
   width: 1920,
   height: 1080,

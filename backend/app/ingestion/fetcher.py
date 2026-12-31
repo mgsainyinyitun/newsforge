@@ -13,7 +13,7 @@ from app.ingestion.normalizer import (
 
 
 USER_AGENT = (
-    "NewsForgeAI/0.1 "
+    "GreyBoxMedia/0.1 "
     "(RSS metadata collector; contact: admin@example.com)"
 )
 

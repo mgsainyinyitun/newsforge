@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, Newspaper, Rss, Search } from "lucide-react";
+import { ArrowRight, Box, CheckCircle2, Rss, Search } from "lucide-react";
 
 import { ArticleCard } from "@/components/articles/ArticleCard";
 import { EmptyState } from "@/components/articles/EmptyState";
@@ -35,47 +35,47 @@ export default async function HomePage() {
 
   return (
     <div>
-      <section className="relative overflow-hidden border-b border-white/10 bg-slate-950 text-white">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(37,99,235,0.35),transparent_45%),radial-gradient(circle_at_85%_60%,rgba(99,102,241,0.22),transparent_45%)]" />
+      <section className="relative overflow-hidden border-b border-white/10 bg-zinc-950 text-white">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(228,228,231,0.16),transparent_45%),radial-gradient(circle_at_85%_60%,rgba(161,161,170,0.10),transparent_45%)]" />
         <div className="absolute inset-0 opacity-40 [background-image:linear-gradient(to_right,rgba(148,163,184,0.08)_1px,transparent_1px),linear-gradient(to_bottom,rgba(148,163,184,0.08)_1px,transparent_1px)] [background-size:52px_52px]" />
         <div className="relative mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-20 lg:px-8">
           <div className="max-w-3xl">
-            <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-blue-300">
-              <Newspaper className="h-4 w-4" />
-              The Daily Briefing
+            <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-zinc-300">
+              <Box className="h-4 w-4" />
+              Grey Box Media · The Daily Briefing
             </p>
             <h1 className="mt-4 text-balance font-serif text-[2.35rem] font-bold leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">
               Understand the world. Stay ahead.
             </h1>
-            <p className="mt-5 max-w-2xl text-base leading-7 text-slate-300 sm:text-lg">
+            <p className="mt-5 max-w-2xl text-base leading-7 text-zinc-300 sm:text-lg">
               Independent technology, science and world news — researched,
               fact-checked and explained. Every article is reviewed by a human
               editor before it is published.
             </p>
-            <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-xs font-medium text-slate-300 sm:text-sm">
+            <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-xs font-medium text-zinc-300 sm:text-sm">
               <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="h-3.5 w-3.5 text-blue-300" aria-hidden="true" />
+                <CheckCircle2 className="h-3.5 w-3.5 text-zinc-300" aria-hidden="true" />
                 Human-edited before publishing
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="h-3.5 w-3.5 text-blue-300" aria-hidden="true" />
+                <CheckCircle2 className="h-3.5 w-3.5 text-zinc-300" aria-hidden="true" />
                 Claims checked against sources
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="h-3.5 w-3.5 text-blue-300" aria-hidden="true" />
+                <CheckCircle2 className="h-3.5 w-3.5 text-zinc-300" aria-hidden="true" />
                 Corrections handled openly
               </span>
             </div>
             <div className="mt-7 flex flex-wrap gap-3">
               <Link
                 href="/latest"
-                className="inline-flex h-11 items-center gap-2 rounded-md bg-blue-600 px-5 text-sm font-semibold text-white transition-colors hover:bg-blue-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
+                className="inline-flex h-11 items-center gap-2 rounded-md bg-zinc-600 px-5 text-sm font-semibold text-white transition-colors hover:bg-zinc-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-300 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"
               >
                 Read the latest <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
                 href="/rss.xml"
-                className="inline-flex h-11 items-center gap-2 rounded-md border border-slate-700 bg-slate-900/60 px-5 text-sm font-semibold text-slate-100 transition-colors hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
+                className="inline-flex h-11 items-center gap-2 rounded-md border border-zinc-700 bg-zinc-900/60 px-5 text-sm font-semibold text-zinc-100 transition-colors hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-300 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"
               >
                 <Rss className="h-4 w-4" /> RSS feed
               </Link>
@@ -83,7 +83,7 @@ export default async function HomePage() {
           </div>
           <div className="mt-8 max-w-xl">
             <SearchForm
-              inputClassName="h-11 border-slate-700 bg-slate-900/70 text-white placeholder:text-slate-400 focus-visible:ring-blue-400"
+              inputClassName="h-11 border-zinc-700 bg-zinc-900/70 text-white placeholder:text-zinc-400 focus-visible:ring-zinc-400"
             />
           </div>
         </div>
@@ -95,26 +95,26 @@ export default async function HomePage() {
         ) : (
           <EmptyState
             title="No published stories yet"
-            description="NewsForge publishes a story only after research, fact-checking, editorial review and human approval. Check back soon for the first stories."
+            description="Grey Box publishes a story only after research, fact-checking, editorial review and human approval. Check back soon for the first stories."
             actionHref="/about"
-            actionLabel="Learn how NewsForge works"
+            actionLabel="Learn how Grey Box works"
           />
         )}
 
         <div className="grid gap-10 lg:grid-cols-12">
           <section aria-labelledby="latest-heading" className="lg:col-span-8">
-            <div className="flex items-end justify-between gap-4 border-b border-slate-200 pb-4">
+            <div className="flex items-end justify-between gap-4 border-b border-zinc-800 pb-4">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-blue-700">
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-zinc-300">
                   Latest News
                 </p>
-                <h2 id="latest-heading" className="mt-1 font-serif text-2xl font-bold tracking-tight text-slate-950">
+                <h2 id="latest-heading" className="mt-1 font-serif text-2xl font-bold tracking-tight text-zinc-50">
                   Recently published
                 </h2>
               </div>
               <Link
                 href="/latest"
-                className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-blue-700 hover:text-blue-900"
+                className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-zinc-300 hover:text-white"
               >
                 View all <ArrowRight className="h-4 w-4" />
               </Link>
@@ -127,12 +127,12 @@ export default async function HomePage() {
                     key={article.id}
                     article={article}
                     variant="horizontal"
-                    className="border-b border-slate-200 pb-6 last:border-b-0 last:pb-0"
+                    className="border-b border-zinc-800 pb-6 last:border-b-0 last:pb-0"
                   />
                 ))}
               </div>
             ) : (
-              <p className="mt-6 text-sm leading-6 text-slate-600">
+              <p className="mt-6 text-sm leading-6 text-zinc-400">
                 No published stories yet. The first verified articles will
                 appear here after editorial approval.
               </p>
@@ -140,13 +140,13 @@ export default async function HomePage() {
           </section>
 
           <aside className="space-y-8 lg:col-span-4">
-            <section aria-labelledby="trending-heading" className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+            <section aria-labelledby="trending-heading" className="rounded-lg border border-zinc-800 bg-zinc-900 p-5 shadow-sm">
               <div className="flex items-center justify-between">
-                <h2 id="trending-heading" className="text-sm font-semibold uppercase tracking-[0.14em] text-slate-900">
+                <h2 id="trending-heading" className="text-sm font-semibold uppercase tracking-[0.14em] text-zinc-100">
                   Trending now
                 </h2>
               </div>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs text-zinc-500">
                 The most recent stories our readers are discovering.
               </p>
               {trending.length > 0 ? (
@@ -161,14 +161,14 @@ export default async function HomePage() {
                   ))}
                 </div>
               ) : (
-                <p className="mt-4 text-sm text-slate-600">
+                <p className="mt-4 text-sm text-zinc-400">
                   Trending stories will appear once articles are published.
                 </p>
               )}
             </section>
 
-            <section aria-labelledby="browse-heading" className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
-              <h2 id="browse-heading" className="text-sm font-semibold uppercase tracking-[0.14em] text-slate-900">
+            <section aria-labelledby="browse-heading" className="rounded-lg border border-zinc-800 bg-zinc-900 p-5 shadow-sm">
+              <h2 id="browse-heading" className="text-sm font-semibold uppercase tracking-[0.14em] text-zinc-100">
                 Browse sections
               </h2>
               <ul className="mt-3 space-y-1">
@@ -178,10 +178,10 @@ export default async function HomePage() {
                     <li key={section.slug}>
                       <Link
                         href={categoryHref(section.slug)}
-                        className="flex items-center justify-between rounded-md px-2 py-2 text-sm text-slate-700 transition-colors hover:bg-slate-50 hover:text-blue-700"
+                        className="flex items-center justify-between rounded-md px-2 py-2 text-sm text-zinc-300 transition-colors hover:bg-zinc-800/60 hover:text-white"
                       >
                         <span>{section.label}</span>
-                        <span className="text-xs text-slate-400">
+                        <span className="text-xs text-zinc-400">
                           {category ? category.count : 0}
                         </span>
                       </Link>
@@ -191,25 +191,25 @@ export default async function HomePage() {
               </ul>
             </section>
 
-            <section className="rounded-lg border border-blue-100 bg-blue-50 p-5">
-              <h2 className="text-sm font-semibold uppercase tracking-[0.14em] text-blue-900">
+            <section className="rounded-lg border border-zinc-800 bg-zinc-800 p-5">
+              <h2 className="text-sm font-semibold uppercase tracking-[0.14em] text-zinc-300">
                 The Daily Briefing
               </h2>
-              <p className="mt-2 text-sm leading-6 text-slate-700">
-                Follow NewsForge through RSS, or search by topic to find our
+              <p className="mt-2 text-sm leading-6 text-zinc-300">
+                Follow Grey Box through RSS, or search by topic to find our
                 latest verified reporting. Email newsletter subscriptions are
                 coming soon.
               </p>
               <div className="mt-4 flex flex-wrap gap-2">
                 <Link
                   href="/rss.xml"
-                  className="inline-flex h-9 items-center gap-2 rounded-md bg-blue-700 px-3 text-sm font-medium text-white hover:bg-blue-800"
+                  className="inline-flex h-9 items-center gap-2 rounded-md bg-zinc-700 px-3 text-sm font-medium text-white hover:bg-zinc-600"
                 >
                   <Rss className="h-4 w-4" /> RSS
                 </Link>
                 <Link
                   href="/search"
-                  className="inline-flex h-9 items-center gap-2 rounded-md border border-blue-200 bg-white px-3 text-sm font-medium text-blue-800 hover:bg-blue-50"
+                  className="inline-flex h-9 items-center gap-2 rounded-md border border-zinc-800 bg-zinc-900 px-3 text-sm font-medium text-zinc-300 hover:bg-zinc-800"
                 >
                   <Search className="h-4 w-4" /> Search
                 </Link>
@@ -222,16 +222,16 @@ export default async function HomePage() {
           if (!data || data.items.length === 0) return null;
           return (
             <section key={section.slug} aria-labelledby={`category-${section.slug}`}>
-              <div className="flex items-end justify-between gap-4 border-b border-slate-200 pb-4">
+              <div className="flex items-end justify-between gap-4 border-b border-zinc-800 pb-4">
                 <h2
                   id={`category-${section.slug}`}
-                  className="font-serif text-2xl font-bold tracking-tight text-slate-950"
+                  className="font-serif text-2xl font-bold tracking-tight text-zinc-50"
                 >
                   {section.label}
                 </h2>
                 <Link
                   href={categoryHref(section.slug)}
-                  className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-blue-700 hover:text-blue-900"
+                  className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-zinc-300 hover:text-white"
                 >
                   More in {section.label} <ArrowRight className="h-4 w-4" />
                 </Link>

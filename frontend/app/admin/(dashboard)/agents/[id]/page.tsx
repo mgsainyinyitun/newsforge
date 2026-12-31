@@ -76,31 +76,31 @@ function RunRow({
   onRetry: () => void;
 }) {
   return (
-    <div className="border-b border-slate-800/60 px-4 py-3 last:border-0">
+    <div className="border-b border-zinc-800/60 px-4 py-3 last:border-0">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <StatusPill status={run.status} />
-            <span className="text-xs font-medium text-slate-200">
+            <span className="text-xs font-medium text-zinc-200">
               {humanize(run.task_type)}
             </span>
             {run.story_id ? (
               <Link
                 href={`/admin/workflows/${run.story_id}`}
-                className="text-[11px] text-blue-400 hover:text-blue-300"
+                className="text-[11px] text-zinc-300 hover:text-white"
               >
                 View workflow
               </Link>
             ) : null}
           </div>
-          <div className="mt-1 text-xs text-slate-400">
+          <div className="mt-1 text-xs text-zinc-400">
             {run.story_headline ? (
-              <span className="text-slate-300">{run.story_headline}</span>
+              <span className="text-zinc-300">{run.story_headline}</span>
             ) : (
               "No linked story"
             )}
           </div>
-          <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[10px] text-slate-500">
+          <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[10px] text-zinc-500">
             <span title={formatDateTime(run.started_at)}>
               Started {formatRelativeTime(run.started_at)}
             </span>
@@ -132,11 +132,11 @@ function RunRow({
         </div>
       ) : null}
       {run.output_summary && Object.keys(run.output_summary).length > 0 ? (
-        <details className="mt-2 text-[11px] text-slate-400">
-          <summary className="cursor-pointer select-none text-slate-500 hover:text-slate-300">
+        <details className="mt-2 text-[11px] text-zinc-400">
+          <summary className="cursor-pointer select-none text-zinc-500 hover:text-zinc-300">
             Output summary
           </summary>
-          <pre className="mt-1.5 overflow-x-auto rounded-md border border-slate-800 bg-slate-950/70 p-2.5 font-mono text-[10px] leading-relaxed text-slate-300">
+          <pre className="mt-1.5 overflow-x-auto rounded-md border border-zinc-800 bg-zinc-950/70 p-2.5 font-mono text-[10px] leading-relaxed text-zinc-300">
             {JSON.stringify(run.output_summary, null, 2)}
           </pre>
         </details>
@@ -229,7 +229,7 @@ export default function AgentDetailPage() {
       <div>
         <Link
           href="/admin/agents"
-          className="inline-flex items-center gap-1.5 text-xs text-slate-400 transition-colors hover:text-slate-200"
+          className="inline-flex items-center gap-1.5 text-xs text-zinc-400 transition-colors hover:text-zinc-200"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           Back to agent fleet
@@ -330,39 +330,39 @@ export default function AgentDetailPage() {
 
           <div className="flex flex-wrap items-center gap-2">
             <StatusPill status={data.status} />
-            <span className="inline-flex items-center gap-1 rounded-md border border-slate-800 bg-slate-900 px-2 py-1 text-[11px] text-slate-300">
-              <Cpu className="h-3 w-3 text-slate-500" />
+            <span className="inline-flex items-center gap-1 rounded-md border border-zinc-800 bg-zinc-900 px-2 py-1 text-[11px] text-zinc-300">
+              <Cpu className="h-3 w-3 text-zinc-500" />
               {data.provider ?? "deepseek"} / {data.model ?? "—"}
             </span>
-            <span className="rounded-md border border-slate-800 bg-slate-900 px-2 py-1 text-[11px] text-slate-300">
+            <span className="rounded-md border border-zinc-800 bg-zinc-900 px-2 py-1 text-[11px] text-zinc-300">
               {humanize(data.task_type)}
             </span>
             {data.is_active ? null : (
-              <span className="rounded-md border border-slate-700 bg-slate-800 px-2 py-1 text-[11px] text-slate-400">
+              <span className="rounded-md border border-zinc-700 bg-zinc-800 px-2 py-1 text-[11px] text-zinc-400">
                 Disabled for new work
               </span>
             )}
-            <span className="text-[11px] text-slate-500">
+            <span className="text-[11px] text-zinc-500">
               Last run {formatRelativeTime(data.last_run_at)}
             </span>
           </div>
 
           {data.current_task ? (
-            <Panel className="border-blue-500/30 bg-blue-500/5 p-4">
+            <Panel className="border-zinc-500/30 bg-zinc-500/5 p-4">
               <div className="flex items-start gap-3">
-                <span className="mt-1 h-2 w-2 shrink-0 animate-pulse rounded-full bg-blue-400" />
+                <span className="mt-1 h-2 w-2 shrink-0 animate-pulse rounded-full bg-zinc-500" />
                 <div className="min-w-0">
-                  <div className="text-xs font-medium uppercase tracking-wider text-blue-300">
+                  <div className="text-xs font-medium uppercase tracking-wider text-zinc-300">
                     Current task
                   </div>
                   <div className="mt-1 text-sm font-medium text-white">
                     {humanize(data.current_task.task_type)}
                   </div>
-                  <div className="mt-0.5 text-xs text-slate-300">
+                  <div className="mt-0.5 text-xs text-zinc-300">
                     {data.current_task.story_headline ??
                       "No story linked to this task"}
                   </div>
-                  <div className="mt-1 inline-flex items-center gap-1 text-[10px] text-slate-500">
+                  <div className="mt-1 inline-flex items-center gap-1 text-[10px] text-zinc-500">
                     <Clock className="h-3 w-3" />
                     Started {formatRelativeTime(data.current_task.started_at)} · run{" "}
                     <span className="font-mono">{data.current_task.run_id}</span>
@@ -419,10 +419,10 @@ export default function AgentDetailPage() {
           <div className="grid gap-6 xl:grid-cols-3">
             <div className="space-y-6 xl:col-span-2">
               <Panel>
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 px-4 py-3.5">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800 px-4 py-3.5">
                   <div>
                     <h2 className="text-sm font-semibold text-white">Runs</h2>
-                    <p className="mt-0.5 text-[11px] text-slate-500">
+                    <p className="mt-0.5 text-[11px] text-zinc-500">
                       Most recent runs with retry controls for failures.
                     </p>
                   </div>
@@ -435,8 +435,8 @@ export default function AgentDetailPage() {
                         className={cn(
                           "rounded border px-2 py-1 text-[11px] font-medium transition-colors",
                           runFilter === item.key
-                            ? "border-blue-500/40 bg-blue-600/20 text-blue-200"
-                            : "border-slate-800 text-slate-400 hover:text-slate-200"
+                            ? "border-zinc-500/40 bg-zinc-600/20 text-zinc-300"
+                            : "border-zinc-800 text-zinc-400 hover:text-zinc-200"
                         )}
                       >
                         {item.label}
@@ -468,35 +468,35 @@ export default function AgentDetailPage() {
               </Panel>
 
               <Panel>
-                <div className="border-b border-slate-800 px-4 py-3.5">
+                <div className="border-b border-zinc-800 px-4 py-3.5">
                   <h2 className="flex items-center gap-2 text-sm font-semibold text-white">
                     <AlertTriangle className="h-4 w-4 text-amber-400" />
                     Failures
                   </h2>
-                  <p className="mt-0.5 text-[11px] text-slate-500">
+                  <p className="mt-0.5 text-[11px] text-zinc-500">
                     Recent failed runs for this agent.
                   </p>
                 </div>
                 {data.failures.length === 0 ? (
                   <div className="flex flex-col items-center gap-1.5 px-4 py-8 text-center">
-                    <span className="text-xs text-slate-300">No recent failures</span>
-                    <span className="text-[11px] text-slate-500">
+                    <span className="text-xs text-zinc-300">No recent failures</span>
+                    <span className="text-[11px] text-zinc-500">
                       Failed runs will appear here with retry options.
                     </span>
                   </div>
                 ) : (
-                  <div className="divide-y divide-slate-800/60">
+                  <div className="divide-y divide-zinc-800/60">
                     {data.failures.map((failure) => (
                       <div key={failure.id} className="px-4 py-3">
                         <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                           <div className="min-w-0">
-                            <div className="text-xs font-medium text-slate-200">
+                            <div className="text-xs font-medium text-zinc-200">
                               {humanize(failure.task_type)}
                               {failure.story_headline
                                 ? ` — ${truncate(failure.story_headline, 80)}`
                                 : ""}
                             </div>
-                            <div className="mt-0.5 text-[10px] text-slate-500">
+                            <div className="mt-0.5 text-[10px] text-zinc-500">
                               {formatDateTime(failure.started_at)} ·{" "}
                               {formatDurationMs(
                                 failure.finished_at && failure.started_at
@@ -530,27 +530,27 @@ export default function AgentDetailPage() {
               </Panel>
 
               <Panel>
-                <div className="flex items-center justify-between border-b border-slate-800 px-4 py-3.5">
+                <div className="flex items-center justify-between border-b border-zinc-800 px-4 py-3.5">
                   <div>
                     <h2 className="flex items-center gap-2 text-sm font-semibold text-white">
-                      <FileText className="h-4 w-4 text-slate-400" />
+                      <FileText className="h-4 w-4 text-zinc-400" />
                       Active prompt
                     </h2>
-                    <p className="mt-0.5 text-[11px] text-slate-500">
+                    <p className="mt-0.5 text-[11px] text-zinc-500">
                       {data.prompt
                         ? `Version ${data.prompt.version} · source: ${data.prompt.is_active ? "database" : "file"}${data.prompt.created_by ? ` · by ${data.prompt.created_by}` : ""}`
                         : "No prompt record available"}
                     </p>
                   </div>
                   {data.prompt ? (
-                    <span className="text-[10px] text-slate-500">
+                    <span className="text-[10px] text-zinc-500">
                       {formatDateTime(data.prompt.created_at)}
                     </span>
                   ) : null}
                 </div>
                 <div className="p-4">
                   {data.prompt ? (
-                    <pre className="max-h-80 overflow-auto whitespace-pre-wrap rounded-lg border border-slate-800 bg-slate-950/70 p-3 font-mono text-[11px] leading-relaxed text-slate-300">
+                    <pre className="max-h-80 overflow-auto whitespace-pre-wrap rounded-lg border border-zinc-800 bg-zinc-950/70 p-3 font-mono text-[11px] leading-relaxed text-zinc-300">
                       {data.prompt.prompt_text}
                     </pre>
                   ) : (
@@ -562,24 +562,24 @@ export default function AgentDetailPage() {
 
             <div className="space-y-6">
               <Panel>
-                <div className="border-b border-slate-800 px-4 py-3.5">
+                <div className="border-b border-zinc-800 px-4 py-3.5">
                   <h2 className="text-sm font-semibold text-white">LLM usage by model</h2>
                 </div>
                 {data.usage_by_model.length === 0 ? (
-                  <div className="px-4 py-6 text-center text-xs text-slate-500">
+                  <div className="px-4 py-6 text-center text-xs text-zinc-500">
                     No model usage recorded in the last 30 days.
                   </div>
                 ) : (
-                  <div className="divide-y divide-slate-800/60">
+                  <div className="divide-y divide-zinc-800/60">
                     {data.usage_by_model.map((usage) => (
                       <div
                         key={`${usage.provider}-${usage.model}`}
                         className="px-4 py-3 text-xs"
                       >
-                        <div className="font-mono text-slate-200">
+                        <div className="font-mono text-zinc-200">
                           {usage.provider}/{usage.model}
                         </div>
-                        <div className="mt-1 grid grid-cols-2 gap-1 text-[11px] text-slate-400">
+                        <div className="mt-1 grid grid-cols-2 gap-1 text-[11px] text-zinc-400">
                           <span>{formatNumber(usage.requests)} requests</span>
                           <span className="text-right font-mono text-emerald-300">
                             {formatUsd(usage.cost_usd)}
@@ -596,29 +596,29 @@ export default function AgentDetailPage() {
               </Panel>
 
               <Panel>
-                <div className="border-b border-slate-800 px-4 py-3.5">
+                <div className="border-b border-zinc-800 px-4 py-3.5">
                   <h2 className="text-sm font-semibold text-white">Recent agent events</h2>
                 </div>
                 {data.events.length === 0 ? (
-                  <div className="px-4 py-6 text-center text-xs text-slate-500">
+                  <div className="px-4 py-6 text-center text-xs text-zinc-500">
                     No agent events recorded yet.
                   </div>
                 ) : (
-                  <ul className="divide-y divide-slate-800/60">
+                  <ul className="divide-y divide-zinc-800/60">
                     {data.events.map((event) => (
                       <li key={event.id} className="px-4 py-2.5">
                         <div className="flex items-start justify-between gap-2">
-                          <span className="text-[11px] font-medium text-slate-200">
+                          <span className="text-[11px] font-medium text-zinc-200">
                             {humanize(event.event_type)}
                           </span>
                           <span
-                            className="shrink-0 text-[10px] text-slate-500"
+                            className="shrink-0 text-[10px] text-zinc-500"
                             title={formatDateTime(event.created_at)}
                           >
                             {formatRelativeTime(event.created_at)}
                           </span>
                         </div>
-                        <div className="mt-0.5 text-[11px] leading-relaxed text-slate-400">
+                        <div className="mt-0.5 text-[11px] leading-relaxed text-zinc-400">
                           {event.message}
                         </div>
                       </li>
@@ -628,39 +628,39 @@ export default function AgentDetailPage() {
               </Panel>
 
               <Panel>
-                <div className="border-b border-slate-800 px-4 py-3.5">
+                <div className="border-b border-zinc-800 px-4 py-3.5">
                   <h2 className="text-sm font-semibold text-white">Agent metadata</h2>
                 </div>
                 <dl className="space-y-2.5 px-4 py-3.5 text-xs">
                   <div className="flex justify-between gap-3">
-                    <dt className="text-slate-500">Agent ID</dt>
-                    <dd className="truncate font-mono text-[10px] text-slate-300">
+                    <dt className="text-zinc-500">Agent ID</dt>
+                    <dd className="truncate font-mono text-[10px] text-zinc-300">
                       {data.id}
                     </dd>
                   </div>
                   <div className="flex justify-between gap-3">
-                    <dt className="text-slate-500">Task type</dt>
-                    <dd className="text-slate-300">{humanize(data.task_type)}</dd>
+                    <dt className="text-zinc-500">Task type</dt>
+                    <dd className="text-zinc-300">{humanize(data.task_type)}</dd>
                   </div>
                   <div className="flex justify-between gap-3">
-                    <dt className="text-slate-500">Provider</dt>
-                    <dd className="text-slate-300">{data.provider ?? "—"}</dd>
+                    <dt className="text-zinc-500">Provider</dt>
+                    <dd className="text-zinc-300">{data.provider ?? "—"}</dd>
                   </div>
                   <div className="flex justify-between gap-3">
-                    <dt className="text-slate-500">Last run</dt>
-                    <dd className="text-right text-slate-300">
+                    <dt className="text-zinc-500">Last run</dt>
+                    <dd className="text-right text-zinc-300">
                       {formatDateTime(data.last_run_at)}
                     </dd>
                   </div>
                   <div className="flex justify-between gap-3">
-                    <dt className="text-slate-500">Last success</dt>
-                    <dd className="text-right text-slate-300">
+                    <dt className="text-zinc-500">Last success</dt>
+                    <dd className="text-right text-zinc-300">
                       {formatDateTime(data.last_success_at)}
                     </dd>
                   </div>
                   <div className="flex justify-between gap-3">
-                    <dt className="text-slate-500">Control updated</dt>
-                    <dd className="text-right text-slate-300">
+                    <dt className="text-zinc-500">Control updated</dt>
+                    <dd className="text-right text-zinc-300">
                       {formatDateTime(data.control_updated_at)}
                     </dd>
                   </div>
@@ -724,15 +724,15 @@ export default function AgentDetailPage() {
         {modal ? (
           <div className="space-y-4">
             {modalError ? <ErrorBanner message={modalError} /> : null}
-            <div className="rounded-lg border border-slate-800 bg-slate-950/60 px-3 py-2.5 text-xs text-slate-400">
+            <div className="rounded-lg border border-zinc-800 bg-zinc-950/60 px-3 py-2.5 text-xs text-zinc-400">
               Agent:{" "}
-              <span className="font-medium text-slate-100">{data?.name}</span>
+              <span className="font-medium text-zinc-100">{data?.name}</span>
             </div>
             {modal.action === "pause" ? (
               <div>
                 <label
                   htmlFor="agent-pause-reason"
-                  className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-slate-400"
+                  className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-zinc-400"
                 >
                   Reason (optional)
                 </label>
@@ -743,7 +743,7 @@ export default function AgentDetailPage() {
                   value={reason}
                   onChange={(event) => setReason(event.target.value)}
                   placeholder="Why is this agent being paused?"
-                  className="w-full rounded-lg border border-slate-700 bg-slate-950/70 px-3 py-2 text-sm text-white placeholder:text-slate-600 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/25"
+                  className="w-full rounded-lg border border-zinc-700 bg-zinc-950/70 px-3 py-2 text-sm text-white placeholder:text-zinc-400 focus:border-zinc-500 focus:outline-none focus:ring-2 focus:ring-zinc-500/25"
                 />
               </div>
             ) : null}

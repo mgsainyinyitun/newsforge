@@ -78,7 +78,7 @@ async def bootstrap(
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Bootstrap NewsForge Mission Control admin, agents and scheduler jobs"
+        description="Bootstrap Grey Box Mission Control admin, agents and scheduler jobs"
     )
     parser.add_argument("--email", default=settings.admin_email)
     parser.add_argument("--name", default=settings.admin_name)

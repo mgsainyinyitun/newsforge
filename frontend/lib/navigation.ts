@@ -48,11 +48,11 @@ export function buildArticleJsonLd(article: ArticleDetail, url: string) {
     dateModified: article.updated_at || article.published_at,
     author: {
       "@type": "Organization",
-      name: article.author || "NewsForge Editorial Team",
+      name: article.author || "Grey Box Editorial Team",
     },
     publisher: {
       "@type": "Organization",
-      name: "NewsForge AI",
+      name: "Grey Box Media",
       url: process.env.SITE_URL || process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
     },
     mainEntityOfPage: {

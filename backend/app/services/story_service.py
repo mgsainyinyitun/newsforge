@@ -133,7 +133,13 @@ async def discover_story_candidates(
     )
 
     if not items:
-        return {"processed": 0, "new_stories": 0, "linked_items": 0}
+        return {
+            "processed": 0,
+            "new_stories": 0,
+            "linked_items": 0,
+            "new_story_titles": [],
+            "reason": "no_unlinked_items_in_window",
+        }
 
     source_ids = {item.source_id for item in items}
     sources = {
@@ -182,6 +188,7 @@ async def discover_story_candidates(
 
     new_stories = 0
     linked_items = 0
+    new_story_titles: list[str] = []
 
     for item in items:
         rel = int(sources.get(item.source_id).reliability_score) if item.source_id in sources else 50
@@ -250,6 +257,8 @@ async def discover_story_candidates(
             )
         )
         new_stories += 1
+        if len(new_story_titles) < 20:
+            new_story_titles.append(story.headline[:200])
 
         cluster = {
             "story": story,
@@ -315,6 +324,8 @@ async def discover_story_candidates(
         "processed": len(items),
         "new_stories": new_stories,
         "linked_items": linked_items,
+        "new_story_titles": new_story_titles,
+        "reason": None,
     }
 
 
@@ -327,7 +338,11 @@ async def select_stories_for_pipeline(
     budget = await get_budget_status(session)
 
     if not budget["api_key_configured"]:
-        return {"selected": [], "reason": "api_key_not_configured"}
+        return {
+            "selected": [],
+            "reason": "api_key_not_configured",
+            "configured_providers": budget.get("configured_providers", []),
+        }
     if budget["budget_exceeded"]:
         return {"selected": [], "reason": "budget_exceeded", "budget": budget}
 
@@ -335,7 +350,12 @@ async def select_stories_for_pipeline(
     max_concurrent = int(budget["max_concurrent_agent_runs"])
     max_articles_per_day = int(budget["max_articles_per_day"])
     if running_agents >= max_concurrent:
-        return {"selected": [], "reason": "concurrency_limit_reached"}
+        return {
+            "selected": [],
+            "reason": "concurrency_limit_reached",
+            "running_agent_runs": running_agents,
+            "max_concurrent_agent_runs": max_concurrent,
+        }
 
     day_start = now.replace(hour=0, minute=0, second=0, microsecond=0)
     published_today = await session.scalar(
@@ -357,14 +377,27 @@ async def select_stories_for_pipeline(
     active_pipelines = await session.scalar(
         select(func.count(Story.id)).where(Story.status.in_(ACTIVE_PIPELINE_STATES))
     )
-    concurrency_slots = max(0, max_concurrent - int(active_pipelines or 0))
+    active_pipeline_count = int(active_pipelines or 0)
+    concurrency_slots = max(0, max_concurrent - active_pipeline_count)
     if concurrency_slots <= 0:
-        return {"selected": [], "reason": "active_pipeline_limit_reached"}
+        return {
+            "selected": [],
+            "reason": "active_pipeline_limit_reached",
+            "active_pipelines": active_pipeline_count,
+            "max_concurrent_agent_runs": max_concurrent,
+        }
 
     requested_limit = limit if limit is not None else max_concurrent
     capacity = max(0, min(int(requested_limit), concurrency_slots, slots))
     if capacity <= 0:
-        return {"selected": [], "reason": "no_capacity"}
+        return {
+            "selected": [],
+            "reason": "no_capacity",
+            "requested_limit": int(requested_limit),
+            "concurrency_slots": concurrency_slots,
+            "slots_remaining": slots,
+            "active_pipelines": active_pipeline_count,
+        }
 
     stories = (
         (
@@ -381,17 +414,29 @@ async def select_stories_for_pipeline(
     )
 
     selected = []
+    selected_stories: list[dict] = []
     for story in stories:
         metadata = dict(story.metadata_json or {})
         metadata["queued_at"] = now.isoformat()
         story.metadata_json = metadata
         selected.append(story.id)
+        selected_stories.append(
+            {
+                "id": str(story.id),
+                "headline": story.headline,
+                "category": story.category,
+                "priority": story.priority,
+                "score": metadata.get("score"),
+            }
+        )
 
     await session.commit()
     return {
         "selected": [str(story_id) for story_id in selected],
+        "selected_stories": selected_stories,
         "reason": None,
         "published_today": int(published_today or 0),
+        "max_articles_per_day": max_articles_per_day,
         "slots_remaining_before_run": slots,
     }
 

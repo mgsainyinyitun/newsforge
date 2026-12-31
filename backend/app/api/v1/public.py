@@ -202,7 +202,7 @@ def article_summary(article: Article) -> dict:
         "updated_at": article.updated_at,
         "reading_time_minutes": reading_time_minutes(article.content),
         "tags": [str(tag) for tag in tags if tag],
-        "author": "NewsForge Editorial Team",
+        "author": "Grey Box Editorial Team",
     }
 
 
@@ -489,7 +489,7 @@ def _rss_xml(articles: list[Article]) -> str:
         '<?xml version="1.0" encoding="UTF-8"?>',
         '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">',
         "<channel>",
-        "<title>NewsForge AI</title>",
+        "<title>Grey Box Media</title>",
         f"<link>{html.escape(site_url)}</link>",
         "<description>Independent technology, science and world news — researched and explained.</description>",
         "<language>en-us</language>",

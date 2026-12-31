@@ -119,7 +119,7 @@ CATEGORY_ALIASES = {
 }
 
 EDITORIAL_STYLE_GUIDE = (
-    "NewsForge editorial style: original reporting and synthesis only; attribute every sourced fact; "
+    "Grey Box editorial style: original reporting and synthesis only; attribute every sourced fact; "
     "separate reported facts from analysis; clear, plain English; no fabricated quotes, statistics or "
     "links; no copied paragraphs; no sensational or misleading headlines; explain technical concepts; "
     "use short sections with descriptive headings; include source references."
@@ -927,7 +927,7 @@ async def run_seo_stage(story_id: UUID) -> dict:
         "content": article.content,
         "existing_tags": (article.seo_metadata or {}).get("draft_tags", []),
         "topic_summary": (research_row.findings or {}).get("summary") if research_row else None,
-        "site": "NewsForge AI",
+        "site": "Grey Box Media",
     }
     input_text = (
         "Prepare SEO and discoverability metadata for this article without changing its "

@@ -246,22 +246,22 @@ export default function JobsPage() {
                           status={job.enabled ? "completed" : "disabled"}
                           label={job.enabled ? "Enabled" : "Disabled"}
                         />
-                        <span className="inline-flex items-center gap-1 rounded-md border border-slate-800 bg-slate-950/50 px-2 py-0.5 text-[11px] text-slate-300">
+                        <span className="inline-flex items-center gap-1 rounded-md border border-zinc-800 bg-zinc-950/50 px-2 py-0.5 text-[11px] text-zinc-300">
                           <CalendarClock className="h-3 w-3" />
                           Every {job.interval_minutes} min
                         </span>
                       </div>
-                      <div className="mt-1 text-xs text-slate-400">
+                      <div className="mt-1 text-xs text-zinc-400">
                         {job.description ?? "No description."}
                       </div>
-                      <div className="mt-0.5 font-mono text-[10px] text-slate-600">
+                      <div className="mt-0.5 font-mono text-[10px] text-zinc-400">
                         {job.task_name}
                       </div>
 
-                      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-500">
+                      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-zinc-500">
                         <span>
                           Last run:{" "}
-                          <span className="text-slate-300">
+                          <span className="text-zinc-300">
                             {job.last_run_at
                               ? formatRelativeTime(job.last_run_at)
                               : "never"}
@@ -281,13 +281,13 @@ export default function JobsPage() {
                         {job.next_run_at ? (
                           <span>
                             Next run:{" "}
-                            <span className="text-slate-300">
+                            <span className="text-zinc-300">
                               {formatRelativeTime(job.next_run_at)}
                             </span>
                           </span>
                         ) : null}
                         {job.last_task_id ? (
-                          <span className="font-mono text-[10px] text-slate-600">
+                          <span className="font-mono text-[10px] text-zinc-400">
                             Task: {job.last_task_id}
                           </span>
                         ) : null}
@@ -352,47 +352,47 @@ export default function JobsPage() {
           </div>
 
           <Panel className="overflow-hidden">
-            <div className="border-b border-slate-800 px-4 py-3.5">
+            <div className="border-b border-zinc-800 px-4 py-3.5">
               <h2 className="text-sm font-semibold text-white">
-                Recent scheduler events
+                Job runs &amp; scheduler events
               </h2>
-              <p className="mt-0.5 text-[11px] text-slate-500">
-                Scheduler-related system events, newest first.
+              <p className="mt-0.5 text-[11px] text-zinc-500">
+                Queue, completion, skip reason, selected stories and fetched-item summaries, newest first.
               </p>
             </div>
             {data.executions.length === 0 ? (
               <div className="p-4">
                 <EmptyState
                   title="No scheduler events yet"
-                  description="Job ticks, executions, and failures will appear here."
+                  description="Job ticks, outcomes, skip reasons, selected stories, fetched items, and failures will appear here."
                   icon={ScrollText}
                 />
               </div>
             ) : (
-              <ul className="divide-y divide-slate-800/60">
+              <ul className="divide-y divide-zinc-800/60">
                 {data.executions.map((execution) => (
                   <li key={execution.id} className="px-4 py-3 text-xs">
                     <div className="flex flex-wrap items-center gap-2">
                       <StatusPill status={execution.severity} />
-                      <span className="font-medium text-slate-200">
+                      <span className="font-medium text-zinc-200">
                         {humanize(execution.event_type)}
                       </span>
                       <span
-                        className="ml-auto text-[10px] text-slate-500"
+                        className="ml-auto text-[10px] text-zinc-500"
                         title={formatDateTime(execution.created_at)}
                       >
                         {formatRelativeTime(execution.created_at)}
                       </span>
                     </div>
-                    <div className="mt-1 leading-relaxed text-slate-300">
+                    <div className="mt-1 leading-relaxed text-zinc-300">
                       {execution.message}
                     </div>
                     {Object.keys(execution.details).length > 0 ? (
-                      <details className="mt-1.5 text-[10px] text-slate-500">
-                        <summary className="cursor-pointer select-none hover:text-slate-300">
+                      <details className="mt-1.5 text-[10px] text-zinc-500">
+                        <summary className="cursor-pointer select-none hover:text-zinc-300">
                           Details
                         </summary>
-                        <pre className="mt-1 overflow-x-auto rounded border border-slate-800 bg-slate-950/60 p-2 font-mono leading-relaxed text-slate-400">
+                        <pre className="mt-1 overflow-x-auto rounded border border-zinc-800 bg-zinc-950/60 p-2 font-mono leading-relaxed text-zinc-400">
                           {JSON.stringify(execution.details, null, 2)}
                         </pre>
                       </details>
@@ -433,7 +433,7 @@ export default function JobsPage() {
             <div>
               <label
                 htmlFor="job-interval"
-                className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-slate-400"
+                className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-zinc-400"
               >
                 Interval (minutes)
               </label>
@@ -445,28 +445,28 @@ export default function JobsPage() {
                 step={1}
                 value={intervalDraft}
                 onChange={(event) => setIntervalDraft(event.target.value)}
-                className="h-9 w-full rounded-lg border border-slate-700 bg-slate-950/70 px-3 text-sm text-white focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/25"
+                className="h-9 w-full rounded-lg border border-zinc-700 bg-zinc-950/70 px-3 text-sm text-white focus:border-zinc-500 focus:outline-none focus:ring-2 focus:ring-zinc-500/25"
               />
-              <p className="mt-1 text-[11px] text-slate-500">
+              <p className="mt-1 text-[11px] text-zinc-500">
                 Between 1 and 1440 minutes. Current value:{" "}
                 {editJob.interval_minutes} minutes.
               </p>
             </div>
-            <label className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-slate-800 bg-slate-950/50 px-3 py-2.5 text-xs text-slate-300">
+            <label className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-zinc-800 bg-zinc-950/50 px-3 py-2.5 text-xs text-zinc-300">
               <input
                 type="checkbox"
                 checked={enabledDraft}
                 onChange={(event) => setEnabledDraft(event.target.checked)}
-                className="mt-0.5 h-4 w-4 rounded border-slate-600 bg-slate-900 text-blue-500 focus:ring-blue-500/30"
+                className="mt-0.5 h-4 w-4 rounded border-zinc-600 bg-zinc-900 text-zinc-300 focus:ring-zinc-500/30"
               />
               <span>
-                <span className="block font-medium text-slate-200">
+                <span className="block font-medium text-zinc-200">
                   Job enabled
                 </span>
                 Disabled jobs remain in the scheduler but are skipped by beat.
               </span>
             </label>
-            <div className="rounded-lg border border-slate-800 bg-slate-950/50 px-3 py-2 text-[11px] text-slate-500">
+            <div className="rounded-lg border border-zinc-800 bg-zinc-950/50 px-3 py-2 text-[11px] text-zinc-500">
               Task: <span className="font-mono">{editJob.task_name}</span>
             </div>
           </div>
@@ -499,8 +499,8 @@ export default function JobsPage() {
         <div className="space-y-3">
           {runError ? <ErrorBanner message={runError} /> : null}
           {runJob ? (
-            <div className="rounded-lg border border-slate-800 bg-slate-950/50 px-3 py-2.5 text-xs text-slate-400">
-              <div className="font-medium text-slate-100">
+            <div className="rounded-lg border border-zinc-800 bg-zinc-950/50 px-3 py-2.5 text-xs text-zinc-400">
+              <div className="font-medium text-zinc-100">
                 {runJob.job_name}
               </div>
               <div className="mt-0.5">{runJob.description ?? runJob.task_name}</div>

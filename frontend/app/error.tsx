@@ -16,27 +16,27 @@ export default function Error({
 
   return (
     <div className="mx-auto flex max-w-2xl flex-col items-center px-4 py-20 text-center sm:px-6 lg:px-8">
-      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-blue-700">
+      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-zinc-300">
         Something went wrong
       </p>
-      <h1 className="mt-3 font-serif text-4xl font-bold tracking-tight text-slate-950">
+      <h1 className="mt-3 font-serif text-4xl font-bold tracking-tight text-zinc-50">
         We could not load this page
       </h1>
-      <p className="mt-4 text-base leading-7 text-slate-600">
-        NewsForge may be temporarily unavailable or the request could not be
+      <p className="mt-4 text-base leading-7 text-zinc-400">
+        Grey Box may be temporarily unavailable or the request could not be
         completed. Please try again in a moment.
       </p>
       <div className="mt-7 flex flex-wrap justify-center gap-3">
         <button
           type="button"
           onClick={() => reset()}
-          className="inline-flex h-10 items-center rounded-md bg-blue-700 px-4 text-sm font-medium text-white hover:bg-blue-800"
+          className="inline-flex h-10 items-center rounded-md bg-zinc-700 px-4 text-sm font-medium text-white hover:bg-zinc-800"
         >
           Try again
         </button>
         <Link
           href="/"
-          className="inline-flex h-10 items-center rounded-md border border-slate-200 bg-white px-4 text-sm font-medium text-slate-700 hover:bg-slate-50"
+          className="inline-flex h-10 items-center rounded-md border border-zinc-800 bg-zinc-900 px-4 text-sm font-medium text-zinc-300 hover:bg-zinc-800/60"
         >
           Back to homepage
         </Link>

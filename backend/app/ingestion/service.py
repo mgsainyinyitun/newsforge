@@ -43,6 +43,7 @@ async def ingest_source(
             items = await fetch_feed(source.feed_url)
 
             inserted_count = 0
+            inserted_titles: list[str] = []
 
             for item in items:
                 values = {
@@ -66,6 +67,8 @@ async def ingest_source(
 
                 if result.rowcount:
                     inserted_count += 1
+                    if len(inserted_titles) < 10:
+                        inserted_titles.append(str(item.get("title") or "")[:200])
 
             duplicate_count = len(items) - inserted_count
 
@@ -90,6 +93,7 @@ async def ingest_source(
                 "fetched": len(items),
                 "inserted": inserted_count,
                 "duplicates": duplicate_count,
+                "inserted_titles": inserted_titles,
             }
 
         except Exception as exc:

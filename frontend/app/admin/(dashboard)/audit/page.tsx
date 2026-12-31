@@ -63,7 +63,7 @@ function entityLink(item: AuditLogItem): string | null {
 }
 
 const INPUT_CLASS =
-  "h-9 w-full rounded-md border border-slate-700 bg-slate-900 px-3 text-sm text-white placeholder:text-slate-600 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/25";
+  "h-9 w-full rounded-md border border-zinc-700 bg-zinc-900 px-3 text-sm text-white placeholder:text-zinc-400 focus:border-zinc-500 focus:outline-none focus:ring-2 focus:ring-zinc-500/25";
 
 export default function AuditPage() {
   const { permissions } = useAdminAuth();
@@ -142,7 +142,7 @@ export default function AuditPage() {
           <div>
             <label
               htmlFor="audit-actor"
-              className="mb-1 block text-[10px] font-medium uppercase tracking-wider text-slate-500"
+              className="mb-1 block text-[10px] font-medium uppercase tracking-wider text-zinc-500"
             >
               Actor (contains)
             </label>
@@ -160,7 +160,7 @@ export default function AuditPage() {
           <div>
             <label
               htmlFor="audit-action"
-              className="mb-1 block text-[10px] font-medium uppercase tracking-wider text-slate-500"
+              className="mb-1 block text-[10px] font-medium uppercase tracking-wider text-zinc-500"
             >
               Action (contains)
             </label>
@@ -178,7 +178,7 @@ export default function AuditPage() {
           <div>
             <label
               htmlFor="audit-entity-type"
-              className="mb-1 block text-[10px] font-medium uppercase tracking-wider text-slate-500"
+              className="mb-1 block text-[10px] font-medium uppercase tracking-wider text-zinc-500"
             >
               Entity type
             </label>
@@ -199,7 +199,7 @@ export default function AuditPage() {
           <div>
             <label
               htmlFor="audit-entity-id"
-              className="mb-1 block text-[10px] font-medium uppercase tracking-wider text-slate-500"
+              className="mb-1 block text-[10px] font-medium uppercase tracking-wider text-zinc-500"
             >
               Entity ID
             </label>
@@ -233,7 +233,7 @@ export default function AuditPage() {
                 Clear
               </AdminButton>
             ) : null}
-            <div className="ml-auto inline-flex items-center gap-1.5 text-[11px] text-slate-500">
+            <div className="ml-auto inline-flex items-center gap-1.5 text-[11px] text-zinc-500">
               <Filter className="h-3 w-3" />
               {hasFilters ? "Filters applied" : "No filters applied"}
             </div>
@@ -248,7 +248,7 @@ export default function AuditPage() {
         <>
           {error ? <ErrorBanner message={error} onRetry={reload} /> : null}
 
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-500">
             <div className="inline-flex items-center gap-2">
               <ShieldCheck className="h-3.5 w-3.5" />
               {formatNumber(data.total)} audit entr
@@ -267,7 +267,7 @@ export default function AuditPage() {
             />
           ) : (
             <Panel className="overflow-hidden">
-              <ul className="divide-y divide-slate-800/60">
+              <ul className="divide-y divide-zinc-800/60">
                 {items.map((item) => {
                   const link = entityLink(item);
                   const details = item.details ?? {};
@@ -276,10 +276,10 @@ export default function AuditPage() {
                       <div className="flex flex-col gap-2 lg:flex-row lg:items-start lg:justify-between">
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="rounded border border-blue-500/25 bg-blue-500/10 px-1.5 py-0.5 font-mono text-[11px] text-blue-200">
+                            <span className="rounded border border-zinc-500/25 bg-zinc-500/10 px-1.5 py-0.5 font-mono text-[11px] text-zinc-300">
                               {item.action}
                             </span>
-                            <span className="text-xs text-slate-300">
+                            <span className="text-xs text-zinc-300">
                               {item.actor_id ?? "system"}
                             </span>
                             <StatusPill
@@ -288,7 +288,7 @@ export default function AuditPage() {
                               label={humanize(item.actor_type)}
                             />
                           </div>
-                          <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
+                          <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[11px] text-zinc-500">
                             <span>
                               {humanize(item.entity_type)}
                               {item.entity_id ? `: ${item.entity_id}` : ""}
@@ -296,29 +296,29 @@ export default function AuditPage() {
                             {link ? (
                               <Link
                                 href={link}
-                                className="text-blue-400 hover:text-blue-300"
+                                className="text-zinc-300 hover:text-white"
                               >
                                 Open entity
                               </Link>
                             ) : null}
                           </div>
                           {Object.keys(details).length > 0 ? (
-                            <details className="mt-2 text-[10px] text-slate-500">
-                              <summary className="cursor-pointer select-none hover:text-slate-300">
+                            <details className="mt-2 text-[10px] text-zinc-500">
+                              <summary className="cursor-pointer select-none hover:text-zinc-300">
                                 Details
                               </summary>
-                              <pre className="mt-1 max-h-64 overflow-auto whitespace-pre-wrap break-words rounded border border-slate-800 bg-slate-950/60 p-2.5 font-mono leading-relaxed text-slate-400">
+                              <pre className="mt-1 max-h-64 overflow-auto whitespace-pre-wrap break-words rounded border border-zinc-800 bg-zinc-950/60 p-2.5 font-mono leading-relaxed text-zinc-400">
                                 {JSON.stringify(details, null, 2)}
                               </pre>
                             </details>
                           ) : null}
                         </div>
                         <div
-                          className="shrink-0 text-[10px] text-slate-500 lg:text-right"
+                          className="shrink-0 text-[10px] text-zinc-500 lg:text-right"
                           title={formatDateTime(item.created_at)}
                         >
                           <div>{formatRelativeTime(item.created_at)}</div>
-                          <div className="mt-0.5 text-slate-600">
+                          <div className="mt-0.5 text-zinc-400">
                             {formatDateTime(item.created_at)}
                           </div>
                         </div>
@@ -331,7 +331,7 @@ export default function AuditPage() {
           )}
 
           {data.total > PAGE_SIZE ? (
-            <div className="flex items-center justify-between border-t border-slate-800 pt-4">
+            <div className="flex items-center justify-between border-t border-zinc-800 pt-4">
               <AdminButton
                 variant="outline"
                 size="sm"
@@ -340,7 +340,7 @@ export default function AuditPage() {
               >
                 Previous
               </AdminButton>
-              <div className="text-xs text-slate-500">
+              <div className="text-xs text-zinc-500">
                 Showing {offset + 1}–{Math.min(offset + items.length, data.total)} of{" "}
                 {formatNumber(data.total)}
               </div>

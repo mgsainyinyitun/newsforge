@@ -110,7 +110,7 @@ const ACTION_CONFIG: Record<
   publish: {
     title: "Publish article",
     description:
-      "This makes the article immediately visible on the public NewsForge site. This action cannot be undone from Mission Control.",
+      "This makes the article immediately visible on the public Grey Box site. This action cannot be undone from Mission Control.",
     button: "Publish now",
     path: "publish",
     variant: "primary",
@@ -118,10 +118,10 @@ const ACTION_CONFIG: Record<
 };
 
 const INPUT_CLASS =
-  "w-full rounded-lg border border-slate-700 bg-slate-950/70 px-3 py-2 text-sm text-white placeholder:text-slate-600 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/25";
+  "w-full rounded-lg border border-zinc-700 bg-zinc-950/70 px-3 py-2 text-sm text-white placeholder:text-zinc-400 focus:border-zinc-500 focus:outline-none focus:ring-2 focus:ring-zinc-500/25";
 
 const LABEL_CLASS =
-  "mb-1.5 block text-xs font-medium uppercase tracking-wider text-slate-400";
+  "mb-1.5 block text-xs font-medium uppercase tracking-wider text-zinc-400";
 
 function JsonDetails({
   label,
@@ -136,11 +136,11 @@ function JsonDetails({
   }
   if (Array.isArray(value) && value.length === 0) return null;
   return (
-    <details className="rounded-lg border border-slate-800 bg-slate-950/40 px-3 py-2 text-xs">
-      <summary className="cursor-pointer select-none text-slate-400 hover:text-slate-200">
+    <details className="rounded-lg border border-zinc-800 bg-zinc-950/40 px-3 py-2 text-xs">
+      <summary className="cursor-pointer select-none text-zinc-400 hover:text-zinc-200">
         {label}
       </summary>
-      <pre className="mt-2 max-h-72 overflow-auto whitespace-pre-wrap break-words font-mono text-[10px] leading-relaxed text-slate-300">
+      <pre className="mt-2 max-h-72 overflow-auto whitespace-pre-wrap break-words font-mono text-[10px] leading-relaxed text-zinc-300">
         {typeof value === "string" ? value : JSON.stringify(value, null, 2)}
       </pre>
     </details>
@@ -160,16 +160,16 @@ function StringList({
     typeof item === "string" ? item : JSON.stringify(item)
   );
   if (list.length === 0) {
-    return <p className="text-xs text-slate-500">{emptyLabel}</p>;
+    return <p className="text-xs text-zinc-500">{emptyLabel}</p>;
   }
   const marker =
     tone === "danger"
       ? "text-red-400"
       : tone === "warning"
         ? "text-amber-400"
-        : "text-slate-500";
+        : "text-zinc-500";
   return (
-    <ul className="space-y-1.5 text-xs leading-relaxed text-slate-300">
+    <ul className="space-y-1.5 text-xs leading-relaxed text-zinc-300">
       {list.map((item, index) => (
         <li key={index} className="flex gap-2">
           <span className={cn("mt-0.5 shrink-0", marker)}>•</span>
@@ -271,7 +271,7 @@ export default function ApprovalDetailPage() {
       <div className="space-y-4">
         <Link
           href="/admin/approvals"
-          className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-slate-200"
+          className="inline-flex items-center gap-1.5 text-xs text-zinc-400 hover:text-zinc-200"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           Back to approvals
@@ -476,7 +476,7 @@ export default function ApprovalDetailPage() {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Link
           href="/admin/approvals"
-          className="inline-flex items-center gap-1.5 text-xs text-slate-400 transition-colors hover:text-slate-200"
+          className="inline-flex items-center gap-1.5 text-xs text-zinc-400 transition-colors hover:text-zinc-200"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           Back to approvals
@@ -485,7 +485,7 @@ export default function ApprovalDetailPage() {
           {story ? (
             <Link
               href={`/admin/workflows/${story.id}`}
-              className="inline-flex items-center gap-1.5 rounded-md border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-300 hover:bg-slate-800 hover:text-white"
+              className="inline-flex items-center gap-1.5 rounded-md border border-zinc-700 bg-zinc-900 px-2.5 py-1.5 text-xs text-zinc-300 hover:bg-zinc-800 hover:text-white"
             >
               Open workflow
             </Link>
@@ -520,16 +520,16 @@ export default function ApprovalDetailPage() {
           <div className="min-w-0">
             <div className="mb-2 flex flex-wrap items-center gap-2">
               <StatusPill status={data.current_state} />
-              <span className="inline-flex items-center rounded-full border border-slate-700 bg-slate-800 px-2 py-0.5 text-[11px] text-slate-300">
+              <span className="inline-flex items-center rounded-full border border-zinc-700 bg-zinc-800 px-2 py-0.5 text-[11px] text-zinc-300">
                 Article: {humanize(article.status)}
               </span>
               {article.category ? (
-                <span className="rounded-full border border-slate-700 bg-slate-800 px-2 py-0.5 text-[11px] text-slate-300">
+                <span className="rounded-full border border-zinc-700 bg-zinc-800 px-2 py-0.5 text-[11px] text-zinc-300">
                   {humanize(article.category)}
                 </span>
               ) : null}
               {story?.priority !== undefined ? (
-                <span className="rounded-full border border-slate-700 bg-slate-800 px-2 py-0.5 text-[11px] text-slate-300">
+                <span className="rounded-full border border-zinc-700 bg-zinc-800 px-2 py-0.5 text-[11px] text-zinc-300">
                   Priority {story.priority}
                 </span>
               ) : null}
@@ -537,7 +537,7 @@ export default function ApprovalDetailPage() {
             <h1 className="text-balance text-2xl font-semibold tracking-tight text-white">
               {article.title}
             </h1>
-            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-500">
+            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-zinc-500">
               <span>Slug: {article.slug}</span>
               <span>Waiting since {formatRelativeTime(data.waiting_since)}</span>
               <span>Updated {formatRelativeTime(article.updated_at)}</span>
@@ -610,13 +610,13 @@ export default function ApprovalDetailPage() {
               !actions.can_hold &&
               !actions.can_reject &&
               !actions.can_edit ? (
-                <span className="text-xs text-slate-500">
+                <span className="text-xs text-zinc-500">
                   No review actions available in state {humanize(data.current_state)}.
                 </span>
               ) : null}
             </div>
           ) : (
-            <div className="rounded-lg border border-slate-800 bg-slate-950/50 px-3 py-2 text-xs text-slate-400">
+            <div className="rounded-lg border border-zinc-800 bg-zinc-950/50 px-3 py-2 text-xs text-zinc-400">
               Read-only access. Reviewer or administrator role is required to act
               on this article.
             </div>
@@ -656,7 +656,7 @@ export default function ApprovalDetailPage() {
         ) : null}
       </Panel>
 
-      <div className="flex flex-wrap gap-1.5 border-b border-slate-800 pb-2">
+      <div className="flex flex-wrap gap-1.5 border-b border-zinc-800 pb-2">
         {TABS.map((item) => (
           <button
             key={item.key}
@@ -665,8 +665,8 @@ export default function ApprovalDetailPage() {
             className={cn(
               "rounded-md px-3 py-1.5 text-xs font-medium transition-colors",
               tab === item.key
-                ? "bg-blue-600/20 text-blue-200 ring-1 ring-inset ring-blue-500/30"
-                : "text-slate-400 hover:bg-slate-800/60 hover:text-slate-200"
+                ? "bg-zinc-600/20 text-zinc-300 ring-1 ring-inset ring-zinc-500/30"
+                : "text-zinc-400 hover:bg-zinc-800/60 hover:text-zinc-200"
             )}
           >
             {item.label}
@@ -689,15 +689,15 @@ export default function ApprovalDetailPage() {
           <div className="space-y-4 xl:col-span-2">
             <Panel className="p-5">
               <h2 className="text-sm font-semibold text-white">Summary</h2>
-              <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-slate-300">
+              <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-zinc-300">
                 {article.summary || "No summary provided."}
               </p>
               {story ? (
-                <div className="mt-4 border-t border-slate-800 pt-3 text-xs text-slate-400">
-                  <span className="text-slate-500">Story headline: </span>
+                <div className="mt-4 border-t border-zinc-800 pt-3 text-xs text-zinc-400">
+                  <span className="text-zinc-500">Story headline: </span>
                   {story.headline}
                   {story.description ? (
-                    <p className="mt-1 text-slate-500">{story.description}</p>
+                    <p className="mt-1 text-zinc-500">{story.description}</p>
                   ) : null}
                 </div>
               ) : null}
@@ -705,7 +705,7 @@ export default function ApprovalDetailPage() {
 
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-semibold text-white">Article body</h2>
-              <span className="text-[11px] text-slate-500">
+              <span className="text-[11px] text-zinc-500">
                 {sectionData.length} section{sectionData.length === 1 ? "" : "s"}
               </span>
             </div>
@@ -728,7 +728,7 @@ export default function ApprovalDetailPage() {
                       {(section.paragraphs ?? []).map((paragraph, pIndex) => (
                         <p
                           key={pIndex}
-                          className="whitespace-pre-wrap text-sm leading-7 text-slate-300"
+                          className="whitespace-pre-wrap text-sm leading-7 text-zinc-300"
                         >
                           {paragraph}
                         </p>
@@ -755,42 +755,42 @@ export default function ApprovalDetailPage() {
               <h2 className="text-sm font-semibold text-white">Metadata</h2>
               <dl className="mt-3 space-y-2.5 text-xs">
                 <div className="flex justify-between gap-3">
-                  <dt className="text-slate-500">Article ID</dt>
-                  <dd className="truncate font-mono text-[10px] text-slate-300">
+                  <dt className="text-zinc-500">Article ID</dt>
+                  <dd className="truncate font-mono text-[10px] text-zinc-300">
                     {article.id}
                   </dd>
                 </div>
                 <div className="flex justify-between gap-3">
-                  <dt className="text-slate-500">Story ID</dt>
-                  <dd className="truncate font-mono text-[10px] text-slate-300">
+                  <dt className="text-zinc-500">Story ID</dt>
+                  <dd className="truncate font-mono text-[10px] text-zinc-300">
                     {article.story_id ?? "—"}
                   </dd>
                 </div>
                 <div className="flex justify-between gap-3">
-                  <dt className="text-slate-500">Category</dt>
-                  <dd className="text-slate-300">{article.category ?? "—"}</dd>
+                  <dt className="text-zinc-500">Category</dt>
+                  <dd className="text-zinc-300">{article.category ?? "—"}</dd>
                 </div>
                 <div className="flex justify-between gap-3">
-                  <dt className="text-slate-500">Created</dt>
-                  <dd className="text-right text-slate-300">
+                  <dt className="text-zinc-500">Created</dt>
+                  <dd className="text-right text-zinc-300">
                     {formatDateTime(article.created_at)}
                   </dd>
                 </div>
                 <div className="flex justify-between gap-3">
-                  <dt className="text-slate-500">Updated</dt>
-                  <dd className="text-right text-slate-300">
+                  <dt className="text-zinc-500">Updated</dt>
+                  <dd className="text-right text-zinc-300">
                     {formatDateTime(article.updated_at)}
                   </dd>
                 </div>
                 <div className="flex justify-between gap-3">
-                  <dt className="text-slate-500">SEO title</dt>
-                  <dd className="max-w-[65%] text-right text-slate-300">
+                  <dt className="text-zinc-500">SEO title</dt>
+                  <dd className="max-w-[65%] text-right text-zinc-300">
                     {article.seo_title ?? "—"}
                   </dd>
                 </div>
                 <div className="flex justify-between gap-3">
-                  <dt className="text-slate-500">SEO description</dt>
-                  <dd className="max-w-[65%] text-right text-slate-300">
+                  <dt className="text-zinc-500">SEO description</dt>
+                  <dd className="max-w-[65%] text-right text-zinc-300">
                     {article.seo_description ?? "—"}
                   </dd>
                 </div>
@@ -799,11 +799,11 @@ export default function ApprovalDetailPage() {
 
             <Panel className="p-4">
               <h2 className="flex items-center gap-2 text-sm font-semibold text-white">
-                <Link2 className="h-4 w-4 text-slate-400" />
+                <Link2 className="h-4 w-4 text-zinc-400" />
                 Source URLs
               </h2>
               {article.source_urls.length === 0 ? (
-                <p className="mt-2 text-xs text-slate-500">No source URLs attached.</p>
+                <p className="mt-2 text-xs text-zinc-500">No source URLs attached.</p>
               ) : (
                 <ul className="mt-2 space-y-2">
                   {article.source_urls.map((entry, index) => {
@@ -820,7 +820,7 @@ export default function ApprovalDetailPage() {
                           href={url}
                           target="_blank"
                           rel="noreferrer"
-                          className="break-all text-blue-400 hover:text-blue-300 hover:underline"
+                          className="break-all text-zinc-300 hover:text-white hover:underline"
                         >
                           {url}
                         </a>
@@ -838,7 +838,7 @@ export default function ApprovalDetailPage() {
                   href={article.featured_image_url}
                   target="_blank"
                   rel="noreferrer"
-                  className="mt-2 block break-all text-xs text-blue-400 hover:underline"
+                  className="mt-2 block break-all text-xs text-zinc-300 hover:underline"
                 >
                   {article.featured_image_url}
                 </a>
@@ -853,10 +853,10 @@ export default function ApprovalDetailPage() {
           <section>
             <div className="mb-3 flex items-center justify-between">
               <h2 className="flex items-center gap-2 text-sm font-semibold text-white">
-                <SearchCheck className="h-4 w-4 text-sky-400" />
+                <SearchCheck className="h-4 w-4 text-zinc-400" />
                 Research sources
               </h2>
-              <span className="text-[11px] text-slate-500">
+              <span className="text-[11px] text-zinc-500">
                 {data.sources.length} source{data.sources.length === 1 ? "" : "s"}
               </span>
             </div>
@@ -874,13 +874,13 @@ export default function ApprovalDetailPage() {
                         href={source.url}
                         target="_blank"
                         rel="noreferrer"
-                        className="text-sm font-medium text-blue-300 hover:text-blue-200 hover:underline"
+                        className="text-sm font-medium text-zinc-300 hover:text-white hover:underline"
                       >
                         {source.title}
                       </a>
                       <div className="flex shrink-0 flex-wrap justify-end gap-1">
                         {typeof source.relevance_score === "number" ? (
-                          <span className="rounded-full border border-slate-700 bg-slate-800 px-2 py-0.5 text-[10px] text-slate-300">
+                          <span className="rounded-full border border-zinc-700 bg-zinc-800 px-2 py-0.5 text-[10px] text-zinc-300">
                             Relevance {source.relevance_score.toFixed(2)}
                           </span>
                         ) : null}
@@ -891,7 +891,7 @@ export default function ApprovalDetailPage() {
                         ) : null}
                       </div>
                     </div>
-                    <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-[10px] text-slate-500">
+                    <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-[10px] text-zinc-500">
                       {source.publisher || source.source_name ? (
                         <span>{source.publisher ?? source.source_name}</span>
                       ) : null}
@@ -903,16 +903,16 @@ export default function ApprovalDetailPage() {
                       ) : null}
                     </div>
                     {source.summary ? (
-                      <p className="mt-2 text-xs leading-relaxed text-slate-400">
+                      <p className="mt-2 text-xs leading-relaxed text-zinc-400">
                         {truncate(source.summary, 400)}
                       </p>
                     ) : null}
                     {source.citation_note ? (
-                      <p className="mt-2 rounded border border-slate-800 bg-slate-950/50 px-2.5 py-2 text-[11px] italic text-slate-400">
+                      <p className="mt-2 rounded border border-zinc-800 bg-zinc-950/50 px-2.5 py-2 text-[11px] italic text-zinc-400">
                         {source.citation_note}
                       </p>
                     ) : null}
-                    <div className="mt-2 break-all font-mono text-[10px] text-slate-600">
+                    <div className="mt-2 break-all font-mono text-[10px] text-zinc-400">
                       {source.url}
                     </div>
                   </Panel>
@@ -927,7 +927,7 @@ export default function ApprovalDetailPage() {
                 <ClipboardCheck className="h-4 w-4 text-emerald-400" />
                 Claim ledger
               </h2>
-              <span className="text-[11px] text-slate-500">
+              <span className="text-[11px] text-zinc-500">
                 {data.claims.length} claim{data.claims.length === 1 ? "" : "s"}
               </span>
             </div>
@@ -943,12 +943,12 @@ export default function ApprovalDetailPage() {
                     <div className="flex flex-wrap items-center gap-2">
                       <StatusPill status={claim.status} />
                       {claim.claim_type ? (
-                        <span className="rounded-full border border-slate-700 bg-slate-800 px-2 py-0.5 text-[10px] text-slate-300">
+                        <span className="rounded-full border border-zinc-700 bg-zinc-800 px-2 py-0.5 text-[10px] text-zinc-300">
                           {humanize(claim.claim_type)}
                         </span>
                       ) : null}
                     </div>
-                    <p className="mt-2 text-sm leading-relaxed text-slate-200">
+                    <p className="mt-2 text-sm leading-relaxed text-zinc-200">
                       {claim.claim_text}
                     </p>
                     {claim.evidence.length === 0 ? (
@@ -960,18 +960,18 @@ export default function ApprovalDetailPage() {
                         {claim.evidence.map((evidence) => (
                           <div
                             key={evidence.id}
-                            className="rounded-lg border border-slate-800 bg-slate-950/50 p-3"
+                            className="rounded-lg border border-zinc-800 bg-zinc-950/50 p-3"
                           >
                             <div className="flex flex-wrap items-center justify-between gap-2">
                               <a
                                 href={evidence.source_url}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="text-xs font-medium text-blue-300 hover:underline"
+                                className="text-xs font-medium text-zinc-300 hover:underline"
                               >
                                 {evidence.source_title ?? evidence.source_url}
                               </a>
-                              <div className="flex flex-wrap gap-1.5 text-[10px] text-slate-500">
+                              <div className="flex flex-wrap gap-1.5 text-[10px] text-zinc-500">
                                 <span>{humanize(evidence.evidence_type)}</span>
                                 {typeof evidence.confidence_score === "number" ? (
                                   <span>
@@ -981,7 +981,7 @@ export default function ApprovalDetailPage() {
                               </div>
                             </div>
                             {evidence.supporting_excerpt ? (
-                              <blockquote className="mt-2 border-l-2 border-slate-700 pl-2.5 text-xs italic leading-relaxed text-slate-300">
+                              <blockquote className="mt-2 border-l-2 border-zinc-700 pl-2.5 text-xs italic leading-relaxed text-zinc-300">
                                 “{evidence.supporting_excerpt}”
                               </blockquote>
                             ) : null}
@@ -1002,17 +1002,17 @@ export default function ApprovalDetailPage() {
           <Panel className="p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="flex items-center gap-2 text-sm font-semibold text-white">
-                <SearchCheck className="h-4 w-4 text-sky-400" />
+                <SearchCheck className="h-4 w-4 text-zinc-400" />
                 Research findings
               </h2>
               {data.research && data.research.confidence_score !== null ? (
-                <span className="rounded-full border border-slate-700 bg-slate-800 px-2 py-0.5 text-[11px] text-slate-300">
+                <span className="rounded-full border border-zinc-700 bg-zinc-800 px-2 py-0.5 text-[11px] text-zinc-300">
                   Confidence {data.research.confidence_score.toFixed(2)}
                 </span>
               ) : null}
             </div>
             {!data.research ? (
-              <p className="mt-3 text-xs text-slate-500">
+              <p className="mt-3 text-xs text-zinc-500">
                 No research record is attached to this story.
               </p>
             ) : (
@@ -1020,7 +1020,7 @@ export default function ApprovalDetailPage() {
                 {data.research.findings.topic ? (
                   <div>
                     <div className={LABEL_CLASS}>Topic</div>
-                    <div className="text-slate-200">
+                    <div className="text-zinc-200">
                       {data.research.findings.topic}
                     </div>
                   </div>
@@ -1028,7 +1028,7 @@ export default function ApprovalDetailPage() {
                 {data.research.findings.summary ? (
                   <div>
                     <div className={LABEL_CLASS}>Summary</div>
-                    <p className="whitespace-pre-wrap leading-relaxed text-slate-300">
+                    <p className="whitespace-pre-wrap leading-relaxed text-zinc-300">
                       {data.research.findings.summary}
                     </p>
                   </div>
@@ -1036,7 +1036,7 @@ export default function ApprovalDetailPage() {
                 {data.research.findings.recommended_angle ? (
                   <div>
                     <div className={LABEL_CLASS}>Recommended angle</div>
-                    <p className="leading-relaxed text-slate-300">
+                    <p className="leading-relaxed text-zinc-300">
                       {data.research.findings.recommended_angle}
                     </p>
                   </div>
@@ -1106,7 +1106,7 @@ export default function ApprovalDetailPage() {
               ) : null}
             </div>
             {!data.fact_check ? (
-              <p className="mt-3 text-xs text-slate-500">
+              <p className="mt-3 text-xs text-zinc-500">
                 No fact-check report exists for this story.
               </p>
             ) : (
@@ -1119,29 +1119,29 @@ export default function ApprovalDetailPage() {
                       {data.fact_check.report.verified_claims.map((claim, index) => (
                         <div
                           key={index}
-                          className="rounded-lg border border-slate-800 bg-slate-950/50 p-3"
+                          className="rounded-lg border border-zinc-800 bg-zinc-950/50 p-3"
                         >
                           <div className="flex flex-wrap items-center gap-2">
                             <StatusPill
                               status={claim.status}
                               label={humanize(claim.status)}
                             />
-                            <span className="text-slate-200">{claim.claim}</span>
+                            <span className="text-zinc-200">{claim.claim}</span>
                           </div>
                           {claim.evidence_excerpt ? (
-                            <blockquote className="mt-2 border-l-2 border-slate-700 pl-2.5 italic leading-relaxed text-slate-400">
+                            <blockquote className="mt-2 border-l-2 border-zinc-700 pl-2.5 italic leading-relaxed text-zinc-400">
                               “{claim.evidence_excerpt}”
                             </blockquote>
                           ) : null}
                           {claim.notes ? (
-                            <p className="mt-1.5 text-slate-400">{claim.notes}</p>
+                            <p className="mt-1.5 text-zinc-400">{claim.notes}</p>
                           ) : null}
                           {claim.evidence_url ? (
                             <a
                               href={claim.evidence_url}
                               target="_blank"
                               rel="noreferrer"
-                              className="mt-1.5 block break-all text-blue-400 hover:underline"
+                              className="mt-1.5 block break-all text-zinc-300 hover:underline"
                             >
                               {claim.evidence_url}
                             </a>
@@ -1150,7 +1150,7 @@ export default function ApprovalDetailPage() {
                       ))}
                     </div>
                   ) : (
-                    <p className="text-slate-500">No verified claim entries.</p>
+                    <p className="text-zinc-500">No verified claim entries.</p>
                   )}
                 </div>
                 <div className="grid gap-4 md:grid-cols-2">
@@ -1189,7 +1189,7 @@ export default function ApprovalDetailPage() {
                                     href={url}
                                     target="_blank"
                                     rel="noreferrer"
-                                    className="text-blue-300 hover:underline"
+                                    className="text-zinc-300 hover:underline"
                                   >
                                     {url}
                                   </a>
@@ -1213,7 +1213,7 @@ export default function ApprovalDetailPage() {
           <section>
             <div className="mb-3 flex items-center justify-between">
               <h2 className="text-sm font-semibold text-white">Editorial reviews</h2>
-              <span className="text-[11px] text-slate-500">
+              <span className="text-[11px] text-zinc-500">
                 {data.reviews.length} review{data.reviews.length === 1 ? "" : "s"}
               </span>
             </div>
@@ -1228,11 +1228,11 @@ export default function ApprovalDetailPage() {
                   <Panel key={review.id} className="p-4">
                     <div className="flex flex-wrap items-center gap-2">
                       <StatusPill status={review.decision} />
-                      <span className="text-xs font-medium text-slate-200">
+                      <span className="text-xs font-medium text-zinc-200">
                         {humanize(review.review_type)}
                       </span>
                       {review.score !== null ? (
-                        <span className="rounded-full border border-slate-700 bg-slate-800 px-2 py-0.5 text-[10px] text-slate-300">
+                        <span className="rounded-full border border-zinc-700 bg-zinc-800 px-2 py-0.5 text-[10px] text-zinc-300">
                           Score {review.score}
                         </span>
                       ) : null}
@@ -1241,13 +1241,13 @@ export default function ApprovalDetailPage() {
                           Human review required
                         </span>
                       ) : null}
-                      <span className="ml-auto text-[10px] text-slate-500">
+                      <span className="ml-auto text-[10px] text-zinc-500">
                         {formatDateTime(review.created_at)}
                       </span>
                     </div>
                     <div className="mt-3 space-y-3 text-xs">
                       {review.report.rationale ? (
-                        <p className="leading-relaxed text-slate-300">
+                        <p className="leading-relaxed text-zinc-300">
                           {review.report.rationale}
                         </p>
                       ) : null}
@@ -1277,7 +1277,7 @@ export default function ApprovalDetailPage() {
                       {review.report.workflow_notes ? (
                         <div>
                           <div className={LABEL_CLASS}>Workflow notes</div>
-                          <p className="text-slate-300">{review.report.workflow_notes}</p>
+                          <p className="text-zinc-300">{review.report.workflow_notes}</p>
                         </div>
                       ) : null}
                       {review.report.checks &&
@@ -1286,9 +1286,9 @@ export default function ApprovalDetailPage() {
                           {Object.entries(review.report.checks).map(([key, value]) => (
                             <div
                               key={key}
-                              className="flex items-center justify-between gap-2 rounded border border-slate-800 bg-slate-950/40 px-2.5 py-1.5"
+                              className="flex items-center justify-between gap-2 rounded border border-zinc-800 bg-zinc-950/40 px-2.5 py-1.5"
                             >
-                              <span className="text-slate-500">{humanize(key)}</span>
+                              <span className="text-zinc-500">{humanize(key)}</span>
                               <StatusPill status={value} label={humanize(value)} />
                             </div>
                           ))}
@@ -1309,30 +1309,30 @@ export default function ApprovalDetailPage() {
           <div className="grid gap-6 xl:grid-cols-2">
             <Panel className="p-5">
               <h2 className="flex items-center gap-2 text-sm font-semibold text-white">
-                <History className="h-4 w-4 text-slate-400" />
+                <History className="h-4 w-4 text-zinc-400" />
                 Workflow transitions
               </h2>
               {data.transitions.length === 0 ? (
-                <p className="mt-3 text-xs text-slate-500">No transitions recorded.</p>
+                <p className="mt-3 text-xs text-zinc-500">No transitions recorded.</p>
               ) : (
                 <ol className="mt-4 space-y-4">
                   {data.transitions.map((transition) => (
-                    <li key={transition.id} className="relative border-l border-slate-800 pl-4">
-                      <span className="absolute -left-[5px] top-1 h-2 w-2 rounded-full bg-blue-500" />
+                    <li key={transition.id} className="relative border-l border-zinc-800 pl-4">
+                      <span className="absolute -left-[5px] top-1 h-2 w-2 rounded-full bg-zinc-500" />
                       <div className="flex flex-wrap items-center gap-2 text-xs">
-                        <span className="text-slate-400">
+                        <span className="text-zinc-400">
                           {transition.from_state ? humanize(transition.from_state) : "Start"}
                         </span>
-                        <span className="text-slate-600">→</span>
+                        <span className="text-zinc-400">→</span>
                         <StatusPill status={transition.to_state} />
                       </div>
-                      <div className="mt-1 text-[11px] text-slate-500">
+                      <div className="mt-1 text-[11px] text-zinc-500">
                         {formatDateTime(transition.created_at)} ·{" "}
                         {humanize(transition.actor_type)}
                         {transition.actor_id ? ` (${transition.actor_id})` : ""}
                       </div>
                       {transition.reason ? (
-                        <p className="mt-1.5 text-xs leading-relaxed text-slate-300">
+                        <p className="mt-1.5 text-xs leading-relaxed text-zinc-300">
                           {transition.reason}
                         </p>
                       ) : null}
@@ -1349,7 +1349,7 @@ export default function ApprovalDetailPage() {
               <Panel className="p-5">
                 <h2 className="text-sm font-semibold text-white">Human approvals</h2>
                 {data.approvals.length === 0 ? (
-                  <p className="mt-3 text-xs text-slate-500">
+                  <p className="mt-3 text-xs text-zinc-500">
                     No human decisions recorded yet.
                   </p>
                 ) : (
@@ -1357,19 +1357,19 @@ export default function ApprovalDetailPage() {
                     {data.approvals.map((approval) => (
                       <div
                         key={approval.id}
-                        className="rounded-lg border border-slate-800 bg-slate-950/40 p-3 text-xs"
+                        className="rounded-lg border border-zinc-800 bg-zinc-950/40 p-3 text-xs"
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <StatusPill status={approval.decision} />
-                          <span className="text-[10px] text-slate-500">
+                          <span className="text-[10px] text-zinc-500">
                             {formatDateTime(approval.created_at)}
                           </span>
                         </div>
-                        <div className="mt-1 text-[11px] text-slate-500">
+                        <div className="mt-1 text-[11px] text-zinc-500">
                           Reviewer: {approval.reviewer_id ?? "—"}
                         </div>
                         {approval.comments ? (
-                          <p className="mt-1.5 whitespace-pre-wrap leading-relaxed text-slate-300">
+                          <p className="mt-1.5 whitespace-pre-wrap leading-relaxed text-zinc-300">
                             {approval.comments}
                           </p>
                         ) : null}
@@ -1382,25 +1382,25 @@ export default function ApprovalDetailPage() {
               <Panel className="p-5">
                 <h2 className="text-sm font-semibold text-white">Revisions</h2>
                 {data.revisions.length === 0 ? (
-                  <p className="mt-3 text-xs text-slate-500">No revisions yet.</p>
+                  <p className="mt-3 text-xs text-zinc-500">No revisions yet.</p>
                 ) : (
                   <div className="mt-3 space-y-2">
                     {data.revisions.map((revision) => (
                       <div
                         key={revision.id}
-                        className="rounded-lg border border-slate-800 bg-slate-950/40 p-3 text-xs"
+                        className="rounded-lg border border-zinc-800 bg-zinc-950/40 p-3 text-xs"
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span className="font-medium text-slate-200">
+                          <span className="font-medium text-zinc-200">
                             Revision {revision.revision_number}
                           </span>
-                          <span className="text-[10px] text-slate-500">
+                          <span className="text-[10px] text-zinc-500">
                             {formatDateTime(revision.created_at)}
                           </span>
                         </div>
-                        <div className="mt-1 text-slate-400">{revision.title}</div>
+                        <div className="mt-1 text-zinc-400">{revision.title}</div>
                         {revision.change_reason ? (
-                          <div className="mt-1 text-[11px] text-slate-500">
+                          <div className="mt-1 text-[11px] text-zinc-500">
                             Reason: {revision.change_reason}
                           </div>
                         ) : null}
@@ -1416,15 +1416,15 @@ export default function ApprovalDetailPage() {
           </div>
 
           <Panel className="overflow-hidden">
-            <div className="border-b border-slate-800 px-4 py-3.5">
+            <div className="border-b border-zinc-800 px-4 py-3.5">
               <h2 className="text-sm font-semibold text-white">Agent runs for this story</h2>
             </div>
             {data.agent_runs.length === 0 ? (
-              <p className="px-4 py-5 text-xs text-slate-500">No agent runs recorded.</p>
+              <p className="px-4 py-5 text-xs text-zinc-500">No agent runs recorded.</p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="border-b border-slate-800 text-[10px] uppercase tracking-wider text-slate-500">
+                  <thead className="border-b border-zinc-800 text-[10px] uppercase tracking-wider text-zinc-500">
                     <tr>
                       <th className="px-4 py-2.5 font-medium">Agent</th>
                       <th className="px-4 py-2.5 font-medium">Task</th>
@@ -1435,9 +1435,9 @@ export default function ApprovalDetailPage() {
                       <th className="px-4 py-2.5 font-medium">Error</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-800/60">
+                  <tbody className="divide-y divide-zinc-800/60">
                     {data.agent_runs.map((run) => (
-                      <tr key={run.id} className="text-slate-300">
+                      <tr key={run.id} className="text-zinc-300">
                         <td className="whitespace-nowrap px-4 py-2.5">
                           {run.agent_name ?? "—"}
                         </td>
@@ -1447,13 +1447,13 @@ export default function ApprovalDetailPage() {
                         <td className="whitespace-nowrap px-4 py-2.5">
                           <StatusPill status={run.status} />
                         </td>
-                        <td className="whitespace-nowrap px-4 py-2.5 text-slate-400">
+                        <td className="whitespace-nowrap px-4 py-2.5 text-zinc-400">
                           {formatDateTime(run.started_at)}
                         </td>
-                        <td className="whitespace-nowrap px-4 py-2.5 text-slate-400">
+                        <td className="whitespace-nowrap px-4 py-2.5 text-zinc-400">
                           {formatDateTime(run.finished_at)}
                         </td>
-                        <td className="whitespace-nowrap px-4 py-2.5 font-mono text-slate-400">
+                        <td className="whitespace-nowrap px-4 py-2.5 font-mono text-zinc-400">
                           {formatDurationMs(
                             run.started_at && run.finished_at
                               ? new Date(run.finished_at).getTime() -
@@ -1509,12 +1509,12 @@ export default function ApprovalDetailPage() {
         {modalConfig ? (
           <div className="space-y-4">
             {modalError ? <ErrorBanner message={modalError} /> : null}
-            <div className="rounded-lg border border-slate-800 bg-slate-950/60 px-3 py-2.5 text-xs text-slate-400">
+            <div className="rounded-lg border border-zinc-800 bg-zinc-950/60 px-3 py-2.5 text-xs text-zinc-400">
               Article:{" "}
-              <span className="font-medium text-slate-100">{article.title}</span>
+              <span className="font-medium text-zinc-100">{article.title}</span>
               <div className="mt-1">
                 Current state:{" "}
-                <span className="text-slate-200">{humanize(data.current_state)}</span>
+                <span className="text-zinc-200">{humanize(data.current_state)}</span>
               </div>
             </div>
             {modal === "approve" && autoPublish ? (
@@ -1537,7 +1537,7 @@ export default function ApprovalDetailPage() {
                   placeholder={modalConfig.placeholder ?? "Add notes for the audit trail…"}
                   className={INPUT_CLASS}
                 />
-                <div className="mt-1 text-right text-[10px] text-slate-600">
+                <div className="mt-1 text-right text-[10px] text-zinc-400">
                   {comments.length}/4000
                 </div>
               </div>
@@ -1677,7 +1677,7 @@ export default function ApprovalDetailPage() {
               </AdminButton>
             </div>
             {editSections.length === 0 ? (
-              <div className="rounded-lg border border-dashed border-slate-700 px-4 py-6 text-center text-xs text-slate-500">
+              <div className="rounded-lg border border-dashed border-zinc-700 px-4 py-6 text-center text-xs text-zinc-500">
                 No sections. Add one to start building the article body.
               </div>
             ) : (
@@ -1685,10 +1685,10 @@ export default function ApprovalDetailPage() {
                 {editSections.map((section, sectionIndex) => (
                   <div
                     key={sectionIndex}
-                    className="rounded-lg border border-slate-800 bg-slate-950/40 p-3"
+                    className="rounded-lg border border-zinc-800 bg-zinc-950/40 p-3"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-medium uppercase tracking-wider text-slate-500">
+                      <span className="text-[11px] font-medium uppercase tracking-wider text-zinc-500">
                         Section {sectionIndex + 1}
                       </span>
                       <button
@@ -1747,7 +1747,7 @@ export default function ApprovalDetailPage() {
                     <button
                       type="button"
                       onClick={() => addParagraph(sectionIndex)}
-                      className="mt-2 rounded-md border border-slate-700 px-2.5 py-1.5 text-[11px] text-slate-300 hover:bg-slate-800"
+                      className="mt-2 rounded-md border border-zinc-700 px-2.5 py-1.5 text-[11px] text-zinc-300 hover:bg-zinc-800"
                     >
                       Add paragraph
                     </button>

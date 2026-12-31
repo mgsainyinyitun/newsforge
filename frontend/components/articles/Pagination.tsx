@@ -39,12 +39,12 @@ export function Pagination({ page, totalPages, hrefForPage }: PaginationProps) {
       {page > 1 ? (
         <Link
           href={hrefForPage(page - 1)}
-          className="inline-flex h-9 items-center gap-1 rounded-md border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 hover:bg-slate-50"
+          className="inline-flex h-9 items-center gap-1 rounded-md border border-zinc-800 bg-zinc-900 px-3 text-sm font-medium text-zinc-300 hover:bg-zinc-800/60"
         >
           <ChevronLeft className="h-4 w-4" /> Previous
         </Link>
       ) : (
-        <span className="inline-flex h-9 items-center gap-1 rounded-md border border-slate-100 bg-slate-50 px-3 text-sm text-slate-400">
+        <span className="inline-flex h-9 items-center gap-1 rounded-md border border-zinc-800 bg-zinc-950 px-3 text-sm text-zinc-400">
           <ChevronLeft className="h-4 w-4" /> Previous
         </span>
       )}
@@ -52,7 +52,7 @@ export function Pagination({ page, totalPages, hrefForPage }: PaginationProps) {
       <div className="hidden items-center gap-1 sm:flex">
         {pages.map((item, index) =>
           item === "ellipsis" ? (
-            <span key={`ellipsis-${index}`} className="px-2 text-sm text-slate-400">
+            <span key={`ellipsis-${index}`} className="px-2 text-sm text-zinc-400">
               …
             </span>
           ) : (
@@ -63,8 +63,8 @@ export function Pagination({ page, totalPages, hrefForPage }: PaginationProps) {
               className={cn(
                 "inline-flex h-9 w-9 items-center justify-center rounded-md text-sm font-medium",
                 item === page
-                  ? "bg-blue-700 text-white"
-                  : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                  ? "bg-zinc-700 text-white"
+                  : "border border-zinc-800 bg-zinc-900 text-zinc-300 hover:bg-zinc-800/60"
               )}
             >
               {item}
@@ -73,19 +73,19 @@ export function Pagination({ page, totalPages, hrefForPage }: PaginationProps) {
         )}
       </div>
 
-      <span className="text-sm text-slate-500 sm:hidden">
+      <span className="text-sm text-zinc-500 sm:hidden">
         Page {page} of {totalPages}
       </span>
 
       {page < totalPages ? (
         <Link
           href={hrefForPage(page + 1)}
-          className="inline-flex h-9 items-center gap-1 rounded-md border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 hover:bg-slate-50"
+          className="inline-flex h-9 items-center gap-1 rounded-md border border-zinc-800 bg-zinc-900 px-3 text-sm font-medium text-zinc-300 hover:bg-zinc-800/60"
         >
           Next <ChevronRight className="h-4 w-4" />
         </Link>
       ) : (
-        <span className="inline-flex h-9 items-center gap-1 rounded-md border border-slate-100 bg-slate-50 px-3 text-sm text-slate-400">
+        <span className="inline-flex h-9 items-center gap-1 rounded-md border border-zinc-800 bg-zinc-950 px-3 text-sm text-zinc-400">
           Next <ChevronRight className="h-4 w-4" />
         </span>
       )}

@@ -11,6 +11,7 @@ PROMPT_FILES = {
     "editor_in_chief": "editor_in_chief.md",
     "video_scriptwriter": "video_scriptwriter.md",
     "storyboard_director": "storyboard_director.md",
+    "video_editor": "video_editor.md",
 }
 
 

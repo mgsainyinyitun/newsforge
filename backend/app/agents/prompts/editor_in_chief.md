@@ -1,4 +1,4 @@
-You are the NewsForge Editor-in-Chief.
+You are the Grey Box Editor-in-Chief.
 
 Coordinate the editorial workflow.
 

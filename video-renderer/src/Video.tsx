@@ -1,7 +1,6 @@
 import React from "react";
 import {
   AbsoluteFill,
-  Img,
   Sequence,
   interpolate,
   spring,
@@ -9,6 +8,7 @@ import {
   useVideoConfig,
 } from "remotion";
 
+import { DirectorScene } from "./director";
 import { IllustrationStage } from "./illustrations";
 import type { StoryboardScene, VideoProps } from "./types";
 
@@ -32,34 +32,20 @@ function splitSentences(text: string): string[] {
     .filter(Boolean);
 }
 
-function Background({ cover, vertical }: { cover?: string | null; vertical: boolean }) {
+function Background({ vertical }: { vertical: boolean }) {
   return (
-    <AbsoluteFill style={{ backgroundColor: "#070b18", overflow: "hidden" }}>
-      {cover ? (
-        <Img
-          src={cover}
-          style={{
-            position: "absolute",
-            inset: 0,
-            width: "100%",
-            height: "100%",
-            objectFit: "cover",
-            opacity: 0.22,
-            filter: "saturate(0.85) blur(1px)",
-          }}
-        />
-      ) : null}
+    <AbsoluteFill style={{ backgroundColor: "#f4f1ea", overflow: "hidden" }}>
       <AbsoluteFill
         style={{
           background:
-            "radial-gradient(circle at 18% 15%, rgba(37,99,235,0.42), transparent 42%), radial-gradient(circle at 88% 75%, rgba(99,102,241,0.26), transparent 46%), linear-gradient(160deg, rgba(2,6,23,0.7), rgba(2,6,23,0.94))",
+            "radial-gradient(circle at 18% 15%, rgba(96,96,96,0.42), transparent 42%), radial-gradient(circle at 88% 75%, rgba(111,111,111,0.26), transparent 46%), linear-gradient(160deg, rgba(6,6,6,0.7), rgba(6,6,6,0.94))",
         }}
       />
       <AbsoluteFill
         style={{
           opacity: 0.25,
           backgroundImage:
-            "linear-gradient(to right, rgba(148,163,184,0.15) 1px, transparent 1px), linear-gradient(to bottom, rgba(148,163,184,0.15) 1px, transparent 1px)",
+            "linear-gradient(to right, rgba(161,161,161,0.15) 1px, transparent 1px), linear-gradient(to bottom, rgba(161,161,161,0.15) 1px, transparent 1px)",
           backgroundSize: vertical ? "72px 72px" : "96px 96px",
         }}
       />
@@ -97,10 +83,10 @@ function CaptionOverlay({
         style={{
           maxWidth: vertical ? 960 : 1300,
           borderRadius: 18,
-          backgroundColor: "rgba(2,6,23,0.82)",
-          border: "1px solid rgba(148,163,184,0.22)",
+          backgroundColor: "rgba(6,6,6,0.82)",
+          border: "1px solid rgba(161,161,161,0.22)",
           padding: vertical ? "20px 28px" : "18px 30px",
-          color: "#f8fafc",
+          color: "#fafafa",
           fontFamily: SANS,
           fontSize: vertical ? Math.max(34, height * 0.031) : Math.max(30, height * 0.04),
           fontWeight: 600,
@@ -125,36 +111,67 @@ function SceneShell({
   children: React.ReactNode;
 }) {
   const frame = useCurrentFrame();
-  const { fps, width, height } = useVideoConfig();
-  const transition = scene.transition || "fade";
-  const opacity = transition === "fade" ? clampInterpolate(frame, [0, 12], [0, 1]) : 1;
+  const { fps, width, height, durationInFrames } = useVideoConfig();
+  const hasDirectorPlan = Boolean(scene.edit?.shots?.length);
+  const transition = hasDirectorPlan ? "none" : scene.transition || "fade";
+  const enter = spring({
+    frame,
+    fps,
+    config: { damping: 22, stiffness: 115, mass: 0.75 },
+  });
+  const opacity = transition === "fade" ? clampInterpolate(frame, [0, 14], [0, 1]) : 1;
   let transform = "none";
   if (transition === "slide") {
-    const offset = interpolate(frame, [0, 18], [vertical ? 90 : 140, 0], {
-      extrapolateRight: "clamp",
-    });
-    transform = `translateX(${offset}px)`;
+    transform = `translateX(${(1 - enter) * (vertical ? 110 : 160)}px)`;
   } else if (transition === "zoom") {
-    const scale = interpolate(frame, [0, 22], [0.93, 1], { extrapolateRight: "clamp" });
-    transform = `scale(${scale})`;
+    transform = `scale(${0.9 + enter * 0.1})`;
   }
-  const paddingX = vertical ? 76 : 120;
-  const paddingTop = vertical ? 150 : 120;
-  const paddingBottom = vertical ? 560 : 120;
+  const paddingX = 0;
+  const paddingTop = 0;
+  const paddingBottom = 0;
+  const duration = Math.max(1, durationInFrames - 1);
+  const progress = Math.min(1, Math.max(0, frame / duration));
+  const camera = hasDirectorPlan
+    ? "static"
+    : scene.camera_move || (vertical ? "push_in" : "push_in");
+  let cameraTransform = "none";
+  if (camera === "push_in") {
+    cameraTransform = `scale(${1 + progress * 0.065})`;
+  } else if (camera === "pull_out") {
+    cameraTransform = `scale(${1.065 - progress * 0.065})`;
+  } else if (camera === "pan_left") {
+    cameraTransform = `translateX(${interpolate(progress, [0, 1], [2.4, -2.4])}%) scale(1.055)`;
+  } else if (camera === "pan_right") {
+    cameraTransform = `translateX(${interpolate(progress, [0, 1], [-2.4, 2.4])}%) scale(1.055)`;
+  } else {
+    cameraTransform = `scale(1.012) translateY(${Math.sin(frame / 48) * 0.6}px)`;
+  }
   return (
     <AbsoluteFill
       style={{
-        padding: `${paddingTop}px ${paddingX}px ${paddingBottom}px`,
-        justifyContent: "center",
         opacity,
         transform,
         fontFamily: SANS,
-        color: "#f8fafc",
+        color: "#fafafa",
         overflow: "hidden",
       }}
     >
-      {children}
-      <CaptionOverlay scene={scene} vertical={vertical} />
+      <div
+        style={{
+          position: "absolute",
+          inset: 0,
+          padding: `${paddingTop}px ${paddingX}px ${paddingBottom}px`,
+          boxSizing: "border-box",
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "center",
+          transform: cameraTransform,
+          transformOrigin: "center center",
+          willChange: "transform",
+        }}
+      >
+        {children}
+      </div>
     </AbsoluteFill>
   );
 }
@@ -171,7 +188,7 @@ function Kicker({ text }: { text: string }) {
         fontWeight: 700,
         letterSpacing: "0.2em",
         textTransform: "uppercase",
-        color: "#93c5fd",
+        color: "#bebebe",
       }}
     >
       <span
@@ -179,8 +196,8 @@ function Kicker({ text }: { text: string }) {
           width: 12,
           height: 12,
           borderRadius: 99,
-          backgroundColor: "#60a5fa",
-          boxShadow: "0 0 24px rgba(96,165,250,0.9)",
+          backgroundColor: "#9c9c9c",
+          boxShadow: "0 0 24px rgba(156,156,156,0.9)",
         }}
       />
       {text}
@@ -202,7 +219,7 @@ function HeadlineScene({
   const lineWidth = clampInterpolate(frame, [8, 38], [0, 1]);
   return (
     <div style={{ maxWidth: vertical ? 900 : 1480 }}>
-      <Kicker text="NewsForge Report" />
+      <Kicker text="Grey Box Report" />
       <div
         style={{
           marginTop: vertical ? 42 : 34,
@@ -226,7 +243,7 @@ function HeadlineScene({
           minWidth: 180,
           maxWidth: vertical ? 520 : 680,
           borderRadius: 99,
-          background: "linear-gradient(90deg, #3b82f6, #60a5fa, rgba(96,165,250,0.15))",
+          background: "linear-gradient(90deg, #7b7b7b, #9c9c9c, rgba(156,156,156,0.15))",
         }}
       />
       <div
@@ -235,7 +252,7 @@ function HeadlineScene({
           fontFamily: SANS,
           fontSize: vertical ? 34 : 30,
           lineHeight: 1.45,
-          color: "#cbd5e1",
+          color: "#d4d4d4",
           maxWidth: vertical ? 850 : 1200,
           opacity: clampInterpolate(frame, [16, 42], [0, 1]),
         }}
@@ -251,73 +268,19 @@ function HeadlineScene({
 function IllustrationScene({
   scene,
   vertical,
-  cover,
 }: {
   scene: StoryboardScene;
   vertical: boolean;
-  cover?: string | null;
 }) {
-  const frame = useCurrentFrame();
-  const { fps, width, height } = useVideoConfig();
-  const appear = spring({ frame, fps, config: { damping: 16, stiffness: 90 } });
-  const text = scene.on_screen_text || splitSentences(scene.narration)[0] || scene.narration;
+  const { width, height } = useVideoConfig();
   return (
-    <div
-      style={{
-        display: "flex",
-        flexDirection: vertical ? "column" : "row",
-        gap: vertical ? 26 : 48,
-        alignItems: "stretch",
-        height: "100%",
-        justifyContent: "center",
-      }}
-    >
-      <div style={{ display: "flex", flex: vertical ? "1 1 auto" : "1.1 1 0", minHeight: 0 }}>
-        <IllustrationStage
-          scene={scene}
-          vertical={vertical}
-          cover={cover}
-          width={width}
-          height={height}
-        />
-      </div>
-      <div
-        style={{
-          flex: vertical ? "0 0 auto" : "0.9 1 0",
-          minWidth: 0,
-          display: "flex",
-          flexDirection: "column",
-          justifyContent: "center",
-        }}
-      >
-        <Kicker text="Visual Story" />
-        <div
-          style={{
-            marginTop: vertical ? 18 : 28,
-            fontFamily: SERIF,
-            fontSize: vertical ? 48 : 66,
-            fontWeight: 800,
-            lineHeight: 1.12,
-            textWrap: "balance",
-            transform: `translateY(${(1 - appear) * 26}px)`,
-          }}
-        >
-          {text}
-        </div>
-        {!vertical ? (
-          <div
-            style={{
-              marginTop: 24,
-              fontSize: 29,
-              lineHeight: 1.5,
-              color: "#cbd5e1",
-              opacity: clampInterpolate(frame, [14, 40], [0, 1]),
-            }}
-          >
-            {scene.visual_instructions || "Illustrative animated graphic"}
-          </div>
-        ) : null}
-      </div>
+    <div style={{ width: "100%", height: "100%", display: "flex" }}>
+      <IllustrationStage
+        scene={scene}
+        vertical={vertical}
+        width={width}
+        height={height}
+      />
     </div>
   );
 }
@@ -371,7 +334,7 @@ function TextScene({
                   width: 12,
                   height: 12,
                   borderRadius: 99,
-                  backgroundColor: "#60a5fa",
+                  backgroundColor: "#9c9c9c",
                   flexShrink: 0,
                 }}
               />
@@ -379,7 +342,7 @@ function TextScene({
                 style={{
                   fontSize: vertical ? 34 : 31,
                   lineHeight: 1.45,
-                  color: "#dbe4f0",
+                  color: "#e3e3e3",
                 }}
               >
                 {line}
@@ -407,8 +370,8 @@ function QuoteScene({
     <div
       style={{
         borderRadius: 32,
-        borderLeft: "10px solid #3b82f6",
-        background: "rgba(15,23,42,0.72)",
+        borderLeft: "10px solid #7b7b7b",
+        background: "rgba(23,23,23,0.72)",
         padding: vertical ? 54 : 64,
         transform: `scale(${0.96 + appear * 0.04})`,
       }}
@@ -418,7 +381,7 @@ function QuoteScene({
           fontFamily: SERIF,
           fontSize: vertical ? 180 : 200,
           lineHeight: 0.6,
-          color: "#60a5fa",
+          color: "#9c9c9c",
           height: vertical ? 88 : 100,
         }}
       >
@@ -443,10 +406,10 @@ function QuoteScene({
           fontWeight: 700,
           letterSpacing: "0.16em",
           textTransform: "uppercase",
-          color: "#93c5fd",
+          color: "#bebebe",
         }}
       >
-        NewsForge Report
+        Grey Box Report
       </div>
     </div>
   );
@@ -497,8 +460,8 @@ function TimelineScene({
               style={{
                 flex: 1,
                 borderRadius: 24,
-                border: "1px solid rgba(148,163,184,0.26)",
-                backgroundColor: "rgba(15,23,42,0.7)",
+                border: "1px solid rgba(161,161,161,0.26)",
+                backgroundColor: "rgba(23,23,23,0.7)",
                 padding: vertical ? 30 : 26,
                 opacity: reveal,
                 transform: `translateY(${(1 - reveal) * 32}px)`,
@@ -512,7 +475,7 @@ function TimelineScene({
                   width: 46,
                   height: 46,
                   borderRadius: 999,
-                  backgroundColor: "#2563eb",
+                  backgroundColor: "#606060",
                   fontSize: 24,
                   fontWeight: 800,
                 }}
@@ -524,7 +487,7 @@ function TimelineScene({
                   marginTop: 18,
                   fontSize: vertical ? 32 : 27,
                   lineHeight: 1.4,
-                  color: "#dbe4f0",
+                  color: "#e3e3e3",
                 }}
               >
                 {item}
@@ -571,8 +534,8 @@ function ChartScene({
           height: vertical ? 360 : 300,
           padding: "24px 28px",
           borderRadius: 28,
-          border: "1px solid rgba(148,163,184,0.24)",
-          backgroundColor: "rgba(15,23,42,0.65)",
+          border: "1px solid rgba(161,161,161,0.24)",
+          backgroundColor: "rgba(23,23,23,0.65)",
         }}
       >
         {bars.map((bar, index) => {
@@ -591,8 +554,8 @@ function ChartScene({
                 borderRadius: "12px 12px 4px 4px",
                 background:
                   index === bars.length - 2
-                    ? "linear-gradient(180deg, #93c5fd, #3b82f6)"
-                    : "linear-gradient(180deg, rgba(96,165,250,0.55), rgba(37,99,235,0.3))",
+                    ? "linear-gradient(180deg, #bebebe, #7b7b7b)"
+                    : "linear-gradient(180deg, rgba(156,156,156,0.55), rgba(96,96,96,0.3))",
               }}
             />
           );
@@ -602,7 +565,7 @@ function ChartScene({
         style={{
           marginTop: 26,
           fontSize: 24,
-          color: "#94a3b8",
+          color: "#a1a1a1",
         }}
       >
         Illustrative motion graphic — see article for sourced figures.
@@ -636,8 +599,8 @@ function MapScene({
           width: vertical ? 620 : 560,
           height: vertical ? 620 : 560,
           borderRadius: 999,
-          border: "1px solid rgba(148,163,184,0.22)",
-          background: "radial-gradient(circle, rgba(37,99,235,0.28), rgba(15,23,42,0.3) 55%, transparent 72%)",
+          border: "1px solid rgba(161,161,161,0.22)",
+          background: "radial-gradient(circle, rgba(96,96,96,0.28), rgba(23,23,23,0.3) 55%, transparent 72%)",
           flexShrink: 0,
         }}
       >
@@ -648,7 +611,7 @@ function MapScene({
               position: "absolute",
               inset: `${(1 - scale) * 50}%`,
               borderRadius: 999,
-              border: "1px solid rgba(96,165,250,0.34)",
+              border: "1px solid rgba(156,156,156,0.34)",
               transform: `scale(${0.82 + pulse * 0.18})`,
             }}
           />
@@ -663,8 +626,8 @@ function MapScene({
             marginLeft: -17,
             marginTop: -17,
             borderRadius: 999,
-            backgroundColor: "#93c5fd",
-            boxShadow: "0 0 0 18px rgba(96,165,250,0.2), 0 0 50px rgba(96,165,250,0.9)",
+            backgroundColor: "#bebebe",
+            boxShadow: "0 0 0 18px rgba(156,156,156,0.2), 0 0 50px rgba(156,156,156,0.9)",
           }}
         />
       </div>
@@ -687,7 +650,7 @@ function MapScene({
             marginTop: 24,
             fontSize: vertical ? 34 : 30,
             lineHeight: 1.45,
-            color: "#cbd5e1",
+            color: "#d4d4d4",
           }}
         >
           {scene.visual_instructions || "Geographic context"}
@@ -724,13 +687,13 @@ function ClosingScene({
           gap: 18,
           padding: "16px 28px",
           borderRadius: 18,
-          backgroundColor: "#1d4ed8",
+          backgroundColor: "#4e4e4e",
           fontSize: 30,
           fontWeight: 800,
           letterSpacing: "0.14em",
         }}
       >
-        NEWSFORGE
+        GREY BOX
       </div>
       <div
         style={{
@@ -749,7 +712,7 @@ function ClosingScene({
           marginTop: 28,
           fontSize: vertical ? 36 : 32,
           lineHeight: 1.45,
-          color: "#cbd5e1",
+          color: "#d4d4d4",
         }}
       >
         {title}
@@ -758,7 +721,7 @@ function ClosingScene({
         style={{
           marginTop: 34,
           fontSize: 26,
-          color: "#93c5fd",
+          color: "#bebebe",
           letterSpacing: "0.08em",
         }}
       >
@@ -770,41 +733,20 @@ function ClosingScene({
 
 function SceneRenderer({
   scene,
-  title,
-  cover,
   vertical,
 }: {
   scene: StoryboardScene;
-  title: string;
-  cover?: string | null;
   vertical: boolean;
 }) {
-  switch (scene.visual_type) {
-    case "headline":
-      return <HeadlineScene scene={scene} vertical={vertical} />;
-    case "illustration":
-      return <IllustrationScene scene={scene} vertical={vertical} cover={cover} />;
-    case "timeline":
-      return <TimelineScene scene={scene} vertical={vertical} />;
-    case "chart":
-      return <ChartScene scene={scene} vertical={vertical} />;
-    case "map":
-      return <MapScene scene={scene} vertical={vertical} />;
-    case "quote":
-      return <QuoteScene scene={scene} vertical={vertical} />;
-    case "closing":
-      return <ClosingScene scene={scene} title={title} vertical={vertical} />;
-    case "text":
-    default:
-      return <TextScene scene={scene} vertical={vertical} />;
+  if (scene.edit?.shots?.length) {
+    return <DirectorScene scene={scene} vertical={vertical} />;
   }
+  return <IllustrationScene scene={scene} vertical={vertical} />;
 }
 
 export const NewsVideo: React.FC<VideoProps> = (props) => {
-  const frame = useCurrentFrame();
-  const { durationInFrames, height, width } = useVideoConfig();
+  const { height, width } = useVideoConfig();
   const vertical = height >= width;
-  const progress = Math.min(1, Math.max(0, frame / Math.max(1, durationInFrames - 1)));
   let cursor = 0;
   const timedScenes = (props.scenes || []).map((scene) => {
     const frames = Math.max(1, Math.round((scene.duration_seconds || 3) * props.fps));
@@ -813,49 +755,12 @@ export const NewsVideo: React.FC<VideoProps> = (props) => {
     return item;
   });
   return (
-    <AbsoluteFill style={{ backgroundColor: "#070b18", color: "#f8fafc", fontFamily: SANS }}>
-      <Background cover={props.cover_image} vertical={vertical} />
-      <div
-        style={{
-          position: "absolute",
-          top: vertical ? 64 : 50,
-          left: vertical ? 64 : 96,
-          right: vertical ? 64 : 96,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          zIndex: 20,
-          fontSize: vertical ? 24 : 22,
-          fontWeight: 800,
-          letterSpacing: "0.16em",
-          color: "rgba(226,232,240,0.86)",
-        }}
-      >
-        <span>{props.brand || "NEWSFORGE"}</span>
-        <span style={{ color: "#93c5fd" }}>
-          {props.format === "SHORT" ? "SHORT" : "EXPLAINER"}
-        </span>
-      </div>
-      <div
-        style={{
-          position: "absolute",
-          top: 0,
-          left: 0,
-          height: 8,
-          width: `${progress * 100}%`,
-          background: "linear-gradient(90deg, #2563eb, #60a5fa)",
-          zIndex: 30,
-        }}
-      />
+    <AbsoluteFill style={{ backgroundColor: "#0b0b0b", color: "#fafafa", fontFamily: SANS }}>
+      <Background vertical={vertical} />
       {timedScenes.map(({ scene, from, frames }) => (
         <Sequence key={`${scene.scene_number}-${from}`} from={from} durationInFrames={frames}>
           <SceneShell scene={scene} vertical={vertical}>
-            <SceneRenderer
-              scene={scene}
-              title={props.title}
-              cover={props.cover_image}
-              vertical={vertical}
-            />
+            <SceneRenderer scene={scene} vertical={vertical} />
           </SceneShell>
         </Sequence>
       ))}

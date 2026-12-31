@@ -1,0 +1,26 @@
+{
+  "source": "Modern Editorial Flat 2D asset specification",
+  "roles": [
+    "presenter",
+    "reporter",
+    "engineer",
+    "analyst",
+    "scientist",
+    "executive",
+    "citizen",
+    "activist",
+    "judge",
+    "robot"
+  ],
+  "actions": [
+    "idle",
+    "talking",
+    "presenting",
+    "pointing",
+    "thinking",
+    "typing",
+    "shocked",
+    "celebrating"
+  ],
+  "runtime": "Remotion vector rigs in src/characters.tsx (layered SVG generated per frame)"
+}

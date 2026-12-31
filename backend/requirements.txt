@@ -13,3 +13,4 @@ openai>=1.60,<2.0
 openai-agents>=0.1,<1.0
 ddgs>=9.0,<10.0
 edge-tts>=6.1,<8.0
+google-cloud-texttospeech>=2.25,<3.0

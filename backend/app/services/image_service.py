@@ -78,7 +78,7 @@ async def download_image(url: str, slug: str) -> dict | None:
     async with httpx.AsyncClient(
         timeout=timeout,
         follow_redirects=False,
-        headers={"User-Agent": "NewsForgeAI/0.1 (cover image download)"},
+        headers={"User-Agent": "GreyBoxMedia/0.1 (cover image download)"},
     ) as client:
         try:
             response = await client.get(cleaned)

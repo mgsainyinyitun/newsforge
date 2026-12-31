@@ -49,33 +49,33 @@ const STATE_OPTIONS = [
 ];
 
 const COLUMN_ACCENTS: Record<string, string> = {
-  discovered: "border-t-slate-500",
-  researching: "border-t-sky-500",
-  fact_checking: "border-t-violet-500",
-  writing: "border-t-indigo-500",
-  qa_review: "border-t-cyan-500",
+  discovered: "border-t-zinc-500",
+  researching: "border-t-zinc-500",
+  fact_checking: "border-t-zinc-500",
+  writing: "border-t-zinc-500",
+  qa_review: "border-t-zinc-500",
   pending_approval: "border-t-amber-500",
-  needs_revision: "border-t-orange-500",
+  needs_revision: "border-t-zinc-500",
   approved: "border-t-emerald-500",
   on_hold: "border-t-amber-600",
   failed: "border-t-red-500",
   published: "border-t-emerald-600",
-  rejected: "border-t-rose-600",
-  archived: "border-t-slate-600",
+  rejected: "border-t-zinc-600",
+  archived: "border-t-zinc-600",
 };
 
 function WorkflowCard({ item }: { item: WorkflowItem }) {
   return (
     <div
       className={cn(
-        "rounded-lg border bg-slate-900 p-3 transition-colors hover:border-slate-600",
-        item.stuck ? "border-red-500/40" : "border-slate-800"
+        "rounded-lg border bg-zinc-900 p-3 transition-colors hover:border-zinc-600",
+        item.stuck ? "border-red-500/40" : "border-zinc-800"
       )}
     >
       <div className="flex items-start justify-between gap-2">
         <Link
           href={`/admin/workflows/${item.story_id}`}
-          className="text-xs font-medium leading-snug text-slate-100 hover:text-blue-300"
+          className="text-xs font-medium leading-snug text-zinc-100 hover:text-white"
         >
           {item.headline}
         </Link>
@@ -86,9 +86,9 @@ function WorkflowCard({ item }: { item: WorkflowItem }) {
         ) : null}
       </div>
 
-      <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[10px] text-slate-500">
+      <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[10px] text-zinc-500">
         {item.category ? (
-          <span className="rounded bg-slate-800 px-1.5 py-0.5 text-slate-300">
+          <span className="rounded bg-zinc-800 px-1.5 py-0.5 text-zinc-300">
             {humanize(item.category)}
           </span>
         ) : null}
@@ -115,13 +115,13 @@ function WorkflowCard({ item }: { item: WorkflowItem }) {
       ) : null}
 
       {item.reason ? (
-        <p className="mt-2 rounded border border-slate-800 bg-slate-950/60 px-2 py-1.5 text-[10px] leading-relaxed text-slate-400">
+        <p className="mt-2 rounded border border-zinc-800 bg-zinc-950/60 px-2 py-1.5 text-[10px] leading-relaxed text-zinc-400">
           {truncate(item.reason, 140)}
         </p>
       ) : null}
 
       {item.last_agent_run ? (
-        <div className="mt-2 flex items-center justify-between gap-2 text-[10px] text-slate-500">
+        <div className="mt-2 flex items-center justify-between gap-2 text-[10px] text-zinc-500">
           <span className="truncate">
             {item.last_agent_run.agent_name ?? "Agent"} ·{" "}
             {humanize(item.last_agent_run.task_type)}
@@ -129,7 +129,7 @@ function WorkflowCard({ item }: { item: WorkflowItem }) {
           <StatusPill status={item.last_agent_run.status} />
         </div>
       ) : (
-        <div className="mt-2 text-[10px] text-slate-600">No agent run yet</div>
+        <div className="mt-2 text-[10px] text-zinc-400">No agent run yet</div>
       )}
 
       {item.last_agent_run?.error_message ? (
@@ -138,22 +138,22 @@ function WorkflowCard({ item }: { item: WorkflowItem }) {
         </div>
       ) : null}
 
-      <div className="mt-3 flex items-center justify-between gap-2 border-t border-slate-800 pt-2 text-[10px]">
+      <div className="mt-3 flex items-center justify-between gap-2 border-t border-zinc-800 pt-2 text-[10px]">
         {item.article_id ? (
           <Link
             href={`/admin/approvals/${item.article_id}`}
-            className="text-blue-400 hover:text-blue-300"
+            className="text-zinc-300 hover:text-white"
           >
             {item.article_title
               ? truncate(item.article_title, 44)
               : "Open article"}
           </Link>
         ) : (
-          <span className="text-slate-600">No article</span>
+          <span className="text-zinc-400">No article</span>
         )}
         <Link
           href={`/admin/workflows/${item.story_id}`}
-          className="inline-flex shrink-0 items-center gap-0.5 text-slate-400 hover:text-slate-200"
+          className="inline-flex shrink-0 items-center gap-0.5 text-zinc-400 hover:text-zinc-200"
         >
           Detail
           <ArrowUpRight className="h-3 w-3" />
@@ -194,7 +194,7 @@ export default function WorkflowsPage() {
           <select
             value={statusInput}
             onChange={(event) => setStatusInput(event.target.value)}
-            className="h-9 rounded-md border border-slate-700 bg-slate-900 px-3 text-xs text-slate-200 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/25"
+            className="h-9 rounded-md border border-zinc-700 bg-zinc-900 px-3 text-xs text-zinc-200 focus:border-zinc-500 focus:outline-none focus:ring-2 focus:ring-zinc-500/25"
           >
             <option value="all">All states</option>
             {STATE_OPTIONS.map((state) => (
@@ -211,13 +211,13 @@ export default function WorkflowsPage() {
             }}
           >
             <div className="relative">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-zinc-500" />
               <input
                 type="search"
                 value={queryInput}
                 onChange={(event) => setQueryInput(event.target.value)}
                 placeholder="Search stories or articles…"
-                className="h-9 w-64 rounded-md border border-slate-700 bg-slate-900 pl-9 pr-3 text-sm text-white placeholder:text-slate-600 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/25"
+                className="h-9 w-64 rounded-md border border-zinc-700 bg-zinc-900 pl-9 pr-3 text-sm text-white placeholder:text-zinc-400 focus:border-zinc-500 focus:outline-none focus:ring-2 focus:ring-zinc-500/25"
               />
             </div>
             <AdminButton type="submit" variant="secondary" size="md">
@@ -237,7 +237,7 @@ export default function WorkflowsPage() {
             ) : null}
           </form>
         </div>
-        <div className="text-[11px] text-slate-500">
+        <div className="text-[11px] text-zinc-500">
           Auto-refreshes every 15 seconds
         </div>
       </div>
@@ -292,9 +292,9 @@ export default function WorkflowsPage() {
                 <div
                   key={column.state}
                   className={cn(
-                    "flex w-72 shrink-0 flex-col rounded-xl border border-t-2 bg-slate-900/40",
-                    "border-slate-800",
-                    COLUMN_ACCENTS[column.state] ?? "border-t-slate-600"
+                    "flex w-72 shrink-0 flex-col rounded-xl border border-t-2 bg-zinc-900/40",
+                    "border-zinc-800",
+                    COLUMN_ACCENTS[column.state] ?? "border-t-zinc-600"
                   )}
                 >
                   <div className="flex items-center justify-between gap-2 px-3 py-3">
@@ -304,13 +304,13 @@ export default function WorkflowsPage() {
                       </span>
                       <StatusPill status={column.state} dot={false} />
                     </div>
-                    <span className="font-mono text-xs text-slate-400">
+                    <span className="font-mono text-xs text-zinc-400">
                       {formatNumber(column.count)}
                     </span>
                   </div>
                   <div className="flex max-h-[65vh] flex-col gap-2 overflow-y-auto px-2.5 pb-3">
                     {column.items.length === 0 ? (
-                      <div className="rounded-lg border border-dashed border-slate-800 px-3 py-6 text-center text-[11px] text-slate-600">
+                      <div className="rounded-lg border border-dashed border-zinc-800 px-3 py-6 text-center text-[11px] text-zinc-400">
                         No stories
                       </div>
                     ) : (
@@ -319,7 +319,7 @@ export default function WorkflowsPage() {
                       ))
                     )}
                     {column.truncated ? (
-                      <div className="rounded-md border border-slate-800 bg-slate-950/50 px-2.5 py-2 text-center text-[10px] text-slate-500">
+                      <div className="rounded-md border border-zinc-800 bg-zinc-950/50 px-2.5 py-2 text-center text-[10px] text-zinc-500">
                         Showing {column.items.length} of {column.count}. Use a
                         state filter or search to narrow the board.
                       </div>

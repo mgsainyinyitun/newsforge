@@ -9,6 +9,7 @@ from app.agents.video import build_storyboard_director_agent
 from app.models import Video, VideoScript, VideoStoryboard
 from app.schemas.video.storyboard import Storyboard
 from app.services import agent_service
+from app.services.video.tts.ssml_builder import sanitize_delivery
 from app.services.video.video_service import get_video_detail, set_video_status
 
 
@@ -46,7 +47,9 @@ async def generate_storyboard(video_id: UUID, actor: str | None = None) -> dict:
         input_text = (
             "Convert this approved video script into a timed animated storyboard. "
             "Return only the Storyboard structured output. Match the exact format, "
-            "width, height and fps. Preserve the narration and scene order. "
+            "width, height and fps. Preserve the narration and scene order exactly. "
+            "Copy each matching script segment's delivery direction (tone, pace and "
+            "pause_cues) into its storyboard scene; do not invent or rewrite pause cues. "
             "Use only claim IDs that appear in the script segments; never invent IDs.\n\n"
             + json.dumps(script_payload, ensure_ascii=False, indent=2, default=str)
         )
@@ -100,18 +103,28 @@ async def generate_storyboard(video_id: UUID, actor: str | None = None) -> dict:
                 f"Storyboard total duration {total_duration}s is outside the safe range"
             )
 
+        script_segments = [
+            segment for segment in (script.segments or []) if isinstance(segment, dict)
+        ]
         unknown_ids: list[str] = []
+        dropped_pause_cues: list[str] = []
         scenes_payload: list[dict[str, Any]] = []
-        for scene in storyboard.scenes:
+        for scene_index, scene in enumerate(storyboard.scenes):
             filtered_ids: list[str] = []
             for claim_id in scene.source_claim_ids:
                 if claim_id in allowed_claim_ids:
                     filtered_ids.append(claim_id)
                 else:
                     unknown_ids.append(claim_id)
+            delivery_source = scene.delivery
+            if delivery_source is None and scene_index < len(script_segments):
+                delivery_source = script_segments[scene_index].get("delivery")
+            delivery, dropped = sanitize_delivery(delivery_source, scene.narration)
+            dropped_pause_cues.extend(dropped)
             scenes_payload.append(
                 {
                     **scene.model_dump(mode="json"),
+                    "delivery": delivery.model_dump(mode="json") if delivery else None,
                     "source_claim_ids": filtered_ids,
                 }
             )
@@ -155,6 +168,7 @@ async def generate_storyboard(video_id: UUID, actor: str | None = None) -> dict:
                 "scene_count": len(scenes_payload),
                 "total_duration_seconds": total_duration,
                 "unknown_claim_ids": unknown_ids[:25],
+                "dropped_pause_cues": dropped_pause_cues[:25],
                 "agent_run_id": str(result.run_id),
                 "actor": actor,
             },

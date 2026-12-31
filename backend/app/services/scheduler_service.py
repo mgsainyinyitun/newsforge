@@ -25,6 +25,15 @@ DEFAULT_JOBS: list[dict] = [
         "description": "Select eligible stories and start editorial pipelines",
         "interval_minutes": 60,
     },
+    {
+        "job_name": "video_generation",
+        "task_name": "app.tasks.video_tasks.scheduled_video_generation",
+        "description": (
+            "Select published articles without videos, choose SHORT or LONG, "
+            "and run script, storyboard, narration, final render and auto-publish"
+        ),
+        "interval_minutes": 180,
+    },
 ]
 
 ALLOWED_JOB_TASKS = {job["task_name"] for job in DEFAULT_JOBS}
@@ -73,6 +82,52 @@ def serialize_job(job: ScheduledJobConfig) -> dict:
         "created_at": job.created_at,
         "updated_at": job.updated_at,
     }
+
+
+async def record_job_outcome(
+    session: AsyncSession,
+    *,
+    task_name: str,
+    task_id: str | None,
+    status: str,
+    message: str,
+    details: dict | None = None,
+    error: str | None = None,
+) -> ScheduledJobConfig | None:
+    job = await session.scalar(
+        select(ScheduledJobConfig).where(ScheduledJobConfig.task_name == task_name)
+    )
+    now = utcnow()
+    if job is not None:
+        job.last_status = status
+        job.last_error = error
+        job.updated_at = now
+    job_name = job.job_name if job is not None else next(
+        (spec["job_name"] for spec in DEFAULT_JOBS if spec["task_name"] == task_name),
+        task_name,
+    )
+    severity = "error" if status == "failed" else "warning" if status == "skipped" else "info"
+    event_details = dict(details or {})
+    event_details.update(
+        {
+            "job_name": job_name,
+            "task_name": task_name,
+            "task_id": task_id,
+        }
+    )
+    session.add(
+        SystemEvent(
+            event_type=f"scheduler.job_{status}",
+            severity=severity,
+            source="scheduler",
+            message=message[:4000],
+            details=event_details,
+            entity_type="scheduled_job",
+            entity_id=job_name,
+        )
+    )
+    await session.flush()
+    return job
 
 
 async def update_job(
@@ -155,6 +210,7 @@ async def run_job_now(
 
 async def run_due_jobs(session: AsyncSession, *, now: datetime | None = None) -> list[dict]:
     now = now or utcnow()
+    await ensure_default_jobs(session)
     jobs = (
         await session.execute(
             select(ScheduledJobConfig)

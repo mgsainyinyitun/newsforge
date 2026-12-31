@@ -75,7 +75,7 @@ from app.services.approval_review_service import (
     update_article_content,
 )
 from app.services.dashboard_service import get_overview
-from app.services.events_service import events_since, list_events
+from app.services.events_service import events_since, list_events, list_events_page
 from app.services.health_service import get_system_health
 from app.services.scheduler_service import (
     ensure_default_jobs,
@@ -89,6 +89,8 @@ from app.services.settings_service import (
     get_effective_settings,
     update_runtime_settings,
 )
+from app.services.video.tts.factory import google_tts_configured
+from app.services.video.tts.voices import TTS_VOICE_OPTIONS
 from app.services.workflow_service import (
     get_workflow_detail,
     get_workflows_board,
@@ -226,6 +228,22 @@ async def _settings_payload(session) -> dict:
         "models": models,
         "default_routing": TASK_DEFAULTS,
         "prompts": prompts,
+        "video_tts": {
+            "google_configured": google_tts_configured(),
+            "providers": [
+                {
+                    "id": "google",
+                    "label": "Google Cloud TTS",
+                    "configured": google_tts_configured(),
+                },
+                {
+                    "id": "edge",
+                    "label": "Edge TTS (fallback)",
+                    "configured": True,
+                },
+            ],
+            "voices": TTS_VOICE_OPTIONS,
+        },
         "system": {
             "environment": settings.app_env,
             "provider": configured_providers[0] if configured_providers else "deepseek",
@@ -875,6 +893,9 @@ async def events_feed(
     source: str | None = None,
     severity: str | None = None,
     since: datetime | None = None,
+    until: datetime | None = None,
+    before_at: datetime | None = None,
+    before_id: UUID | None = None,
     _identity: AdminIdentity = Depends(get_current_admin),
 ):
     sources = None
@@ -894,16 +915,35 @@ async def events_feed(
         raise HTTPException(status_code=400, detail="Unknown severity filter")
     if since is not None and since.tzinfo is None:
         since = since.replace(tzinfo=timezone.utc)
+    if until is not None and until.tzinfo is None:
+        until = until.replace(tzinfo=timezone.utc)
+    if before_at is not None and before_at.tzinfo is None:
+        before_at = before_at.replace(tzinfo=timezone.utc)
+    if before_id is not None and before_at is None:
+        raise HTTPException(
+            status_code=400, detail="before_id requires before_at"
+        )
     async with AsyncSessionLocal() as session:
-        items = await list_events(
+        items, has_more = await list_events_page(
             session,
             limit=limit,
             since=since,
+            until=until,
+            before_at=before_at,
+            before_id=before_id,
             sources=sources,
             severity=severity,
         )
+        next_cursor = None
+        if has_more and items:
+            next_cursor = {
+                "created_at": items[-1]["created_at"],
+                "id": items[-1]["id"],
+            }
         return {
             "items": items,
+            "has_more": has_more,
+            "next_cursor": next_cursor,
             "generated_at": datetime.now(timezone.utc).isoformat(),
         }
 

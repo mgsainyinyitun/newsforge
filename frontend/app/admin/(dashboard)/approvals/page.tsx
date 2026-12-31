@@ -44,13 +44,13 @@ const PAGE_SIZE = 25;
 
 function ApprovalCard({ item }: { item: ApprovalListItem }) {
   return (
-    <Panel className="p-4 transition-colors hover:border-slate-700">
+    <Panel className="p-4 transition-colors hover:border-zinc-700">
       <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <Link
               href={`/admin/approvals/${item.article_id}`}
-              className="text-base font-semibold leading-snug text-white hover:text-blue-300"
+              className="text-base font-semibold leading-snug text-white hover:text-white"
             >
               {item.title}
             </Link>
@@ -59,7 +59,7 @@ function ApprovalCard({ item }: { item: ApprovalListItem }) {
           <div className="mt-2 flex flex-wrap items-center gap-1.5">
             <StatusPill status={item.current_state} />
             {item.article_status && item.article_status !== item.current_state ? (
-              <span className="inline-flex items-center rounded-full border border-slate-700 bg-slate-800 px-2 py-0.5 text-[11px] text-slate-300">
+              <span className="inline-flex items-center rounded-full border border-zinc-700 bg-zinc-800 px-2 py-0.5 text-[11px] text-zinc-300">
                 Article: {humanize(item.article_status)}
               </span>
             ) : null}
@@ -85,7 +85,7 @@ function ApprovalCard({ item }: { item: ApprovalListItem }) {
               />
             ) : null}
             {item.priority !== null ? (
-              <span className="rounded-full border border-slate-700 bg-slate-800 px-2 py-0.5 text-[11px] text-slate-300">
+              <span className="rounded-full border border-zinc-700 bg-zinc-800 px-2 py-0.5 text-[11px] text-zinc-300">
                 Priority {item.priority}
               </span>
             ) : null}
@@ -106,14 +106,14 @@ function ApprovalCard({ item }: { item: ApprovalListItem }) {
           ) : null}
 
           {item.summary ? (
-            <p className="mt-2 max-w-4xl text-xs leading-relaxed text-slate-400">
+            <p className="mt-2 max-w-4xl text-xs leading-relaxed text-zinc-400">
               {truncate(item.summary, 260)}
             </p>
           ) : null}
 
-          <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-500">
+          <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-zinc-500">
             {item.category ? (
-              <span className="rounded bg-slate-800 px-1.5 py-0.5 text-slate-300">
+              <span className="rounded bg-zinc-800 px-1.5 py-0.5 text-zinc-300">
                 {humanize(item.category)}
               </span>
             ) : null}
@@ -134,7 +134,7 @@ function ApprovalCard({ item }: { item: ApprovalListItem }) {
               "inline-flex h-9 items-center justify-center gap-1.5 rounded-md border px-3.5 text-sm font-medium transition-colors",
               item.current_state === "pending_approval"
                 ? "border-amber-500/40 bg-amber-500/15 text-amber-100 hover:bg-amber-500/25"
-                : "border-slate-700 bg-slate-800 text-slate-100 hover:bg-slate-700"
+                : "border-zinc-700 bg-zinc-800 text-zinc-100 hover:bg-zinc-700"
             )}
           >
             {item.current_state === "pending_approval" ? "Review" : "Open"}
@@ -143,7 +143,7 @@ function ApprovalCard({ item }: { item: ApprovalListItem }) {
           {item.story_id ? (
             <Link
               href={`/admin/workflows/${item.story_id}`}
-              className="inline-flex h-8 items-center justify-center rounded-md border border-slate-800 px-3 text-xs text-slate-400 transition-colors hover:bg-slate-800 hover:text-slate-200"
+              className="inline-flex h-8 items-center justify-center rounded-md border border-zinc-800 px-3 text-xs text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-zinc-200"
             >
               Workflow
             </Link>
@@ -202,8 +202,8 @@ export default function ApprovalsPage() {
               className={cn(
                 "rounded-md border px-3 py-1.5 text-xs font-medium transition-colors",
                 status === tab.key
-                  ? "border-blue-500/40 bg-blue-600/20 text-blue-200"
-                  : "border-slate-800 bg-slate-900 text-slate-400 hover:text-slate-200"
+                  ? "border-zinc-500/40 bg-zinc-600/20 text-zinc-300"
+                  : "border-zinc-800 bg-zinc-900 text-zinc-400 hover:text-zinc-200"
               )}
             >
               {tab.label}
@@ -220,13 +220,13 @@ export default function ApprovalsPage() {
           }}
         >
           <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-zinc-500" />
             <input
               type="search"
               value={queryInput}
               onChange={(event) => setQueryInput(event.target.value)}
               placeholder="Search title, summary, category…"
-              className="h-9 w-full rounded-md border border-slate-700 bg-slate-900 pl-9 pr-3 text-sm text-white placeholder:text-slate-600 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/25"
+              className="h-9 w-full rounded-md border border-zinc-700 bg-zinc-900 pl-9 pr-3 text-sm text-white placeholder:text-zinc-400 focus:border-zinc-500 focus:outline-none focus:ring-2 focus:ring-zinc-500/25"
             />
           </div>
           <AdminButton type="submit" variant="secondary" size="md">
@@ -256,7 +256,7 @@ export default function ApprovalsPage() {
         <>
           {error ? <ErrorBanner message={error} onRetry={reload} /> : null}
 
-          <div className="flex items-center justify-between gap-3 text-xs text-slate-500">
+          <div className="flex items-center justify-between gap-3 text-xs text-zinc-500">
             <div>
               {formatNumber(data.total)} article
               {data.total === 1 ? "" : "s"}
@@ -291,7 +291,7 @@ export default function ApprovalsPage() {
           )}
 
           {data.total > PAGE_SIZE ? (
-            <div className="flex items-center justify-between border-t border-slate-800 pt-4">
+            <div className="flex items-center justify-between border-t border-zinc-800 pt-4">
               <AdminButton
                 variant="outline"
                 size="sm"
@@ -300,7 +300,7 @@ export default function ApprovalsPage() {
               >
                 Previous
               </AdminButton>
-              <div className="text-xs text-slate-500">
+              <div className="text-xs text-zinc-500">
                 Showing {offset + 1}–{Math.min(offset + items.length, data.total)} of{" "}
                 {formatNumber(data.total)}
               </div>
@@ -317,7 +317,7 @@ export default function ApprovalsPage() {
         </>
       ) : null}
 
-      <div className="flex items-start gap-2 text-[11px] leading-relaxed text-slate-600">
+      <div className="flex items-start gap-2 text-[11px] leading-relaxed text-zinc-400">
         <FileCheck2 className="mt-0.5 h-3.5 w-3.5 shrink-0" />
         <span>
           {data?.auto_publish_after_approval

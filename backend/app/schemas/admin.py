@@ -42,6 +42,15 @@ class RuntimeSettingsUpdateRequest(BaseModel):
     max_articles_per_day: int | None = Field(default=None, ge=1, le=100)
     max_research_sources: int | None = Field(default=None, ge=1, le=20)
     auto_publish_after_approval: bool | None = None
+    video_tts_provider: str | None = Field(default=None, max_length=30)
+    video_tts_google_voice: str | None = Field(default=None, max_length=120)
+    video_tts_edge_voice: str | None = Field(default=None, max_length=120)
+    video_tts_speaking_rate: float | None = Field(default=None, ge=0.75, le=1.3)
+    video_tts_fallback_enabled: bool | None = None
+    video_auto_max_per_run: int | None = Field(default=None, ge=1, le=10)
+    video_auto_max_per_day: int | None = Field(default=None, ge=1, le=50)
+    video_auto_format: str | None = Field(default=None, max_length=10)
+    video_auto_publish: bool | None = None
 
 
 class ModelConfigUpsertRequest(BaseModel):

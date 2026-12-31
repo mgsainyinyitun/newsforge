@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Latest News",
   description:
-    "Browse the latest published reporting from NewsForge AI across technology, AI, science, business and world news.",
+    "Browse the latest published reporting from Grey Box across technology, AI, science, business and world news.",
   alternates: { canonical: "/latest" },
 };
 
@@ -26,14 +26,14 @@ export default async function LatestPage({ searchParams }: LatestPageProps) {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-      <header className="border-b border-slate-200 pb-6">
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-blue-700">
-          NewsForge AI
+      <header className="border-b border-zinc-800 pb-6">
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-zinc-300">
+          Grey Box
         </p>
-        <h1 className="mt-2 font-serif text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">
+        <h1 className="mt-2 font-serif text-3xl font-bold tracking-tight text-zinc-50 sm:text-4xl">
           Latest News
         </h1>
-        <p className="mt-2 max-w-2xl text-base leading-7 text-slate-600">
+        <p className="mt-2 max-w-2xl text-base leading-7 text-zinc-400">
           Every story here has completed our research, fact-checking and
           editorial review process and received human approval for publication.
         </p>

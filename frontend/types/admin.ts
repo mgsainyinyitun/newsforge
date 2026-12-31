@@ -730,12 +730,27 @@ export interface SettingsProvider {
   base_url: string;
 }
 
+export interface SettingsVoiceOption {
+  id: string;
+  label: string;
+  provider: "google" | "edge" | string;
+  model_family: string;
+  gender: string;
+  language_code: string;
+  cost_per_million_chars_usd: number;
+}
+
 export interface SettingsPayload {
-  runtime: Record<string, number | boolean>;
-  runtime_defaults: Record<string, number | boolean>;
+  runtime: Record<string, number | boolean | string>;
+  runtime_defaults: Record<string, number | boolean | string>;
   models: SettingsModel[];
   default_routing: Record<string, string>;
   prompts: SettingsPrompt[];
+  video_tts: {
+    google_configured: boolean;
+    providers: { id: string; label: string; configured: boolean }[];
+    voices: SettingsVoiceOption[];
+  };
   system: {
     environment: string;
     provider: string;
@@ -798,6 +813,8 @@ export interface ResearchListResponse {
 
 export interface EventsResponse {
   items: EventItem[];
+  has_more: boolean;
+  next_cursor: { created_at: string; id: string } | null;
   generated_at: string;
 }
 
@@ -832,10 +849,22 @@ export interface VideoSummary {
   } | null;
 }
 
+export interface VideoPauseCue {
+  after: string;
+  kind: "micro" | "short" | "medium" | "long" | "breath" | string;
+}
+
+export interface VideoDelivery {
+  tone: string;
+  pace: string;
+  pause_cues: VideoPauseCue[];
+}
+
 export interface VideoScriptSegment {
   segment_number: number;
   narration: string;
   estimated_duration_seconds: number;
+  delivery?: VideoDelivery | null;
   source_claim_ids: string[];
 }
 
@@ -870,14 +899,121 @@ export interface VideoSceneData {
   props?: string[];
   setting?: string;
   mood?: string;
+  character_actions?: string[];
+  camera_move?: string;
+  fx?: string[];
   narration: string;
+  delivery?: VideoDelivery | null;
   on_screen_text?: string | null;
   visual_instructions?: string;
   transition?: string;
   source_claim_ids?: string[];
   audio_file?: string;
   audio_storage_key?: string;
+  audio_provider?: string;
+  audio_voice?: string;
+  audio_alignment?: string;
   captions?: VideoCaption[];
+}
+
+export interface VideoAudioMetadata {
+  voice?: string;
+  voices?: string[];
+  provider?: string;
+  providers?: string[];
+  provider_ids?: string;
+  model_family?: string;
+  language_code?: string;
+  speaking_rate?: number;
+  characters?: number;
+  estimated_cost_usd?: number;
+  fallback_used?: boolean;
+  fallback_reason?: string | null;
+  alignment?: string;
+  license_type?: string;
+  attribution?: string;
+  complete_file?: string | null;
+  complete_storage_key?: string | null;
+  subtitles_srt?: string;
+  subtitles_vtt?: string;
+  generated_at?: string;
+  segments?: number;
+  captions?: number;
+}
+
+
+export interface VideoCharacterLook {
+  outfit?: string | null;
+  hair_style?: string | null;
+  glasses?: boolean | null;
+  facial_hair?: boolean | null;
+  accent?: string | null;
+}
+
+export interface VideoTimedAction {
+  action: string;
+  start_seconds: number;
+  end_seconds?: number | null;
+  intensity?: number;
+}
+
+export interface VideoCharacterPlan {
+  role: string;
+  look?: VideoCharacterLook | null;
+  x_percent: number;
+  bottom_percent: number;
+  scale: number;
+  entrance: string;
+  entrance_seconds: number;
+  emotion: string;
+  talking: boolean;
+  gaze: string;
+  actions: VideoTimedAction[];
+}
+
+export interface VideoPropPlan {
+  prop: string;
+  x_percent: number;
+  y_percent: number;
+  scale: number;
+  enter_seconds: number;
+  exit_seconds?: number | null;
+  motion: string;
+  speed: number;
+}
+
+export interface VideoShotPlan {
+  shot_number: number;
+  start_seconds: number;
+  end_seconds: number;
+  setting: string;
+  camera_move: string;
+  fx: string[];
+  characters: VideoCharacterPlan[];
+  props: VideoPropPlan[];
+  transition_in: string;
+  action_summary: string;
+}
+
+export interface VideoSceneEditPlan {
+  scene_number: number;
+  scene_theme: string;
+  shots: VideoShotPlan[];
+}
+
+export interface VideoEditPlan {
+  title: string;
+  creative_direction: string;
+  scenes: VideoSceneEditPlan[];
+}
+
+export interface VideoEditPlanMeta {
+  generated_at: string | null;
+  model: string | null;
+  agent_run_id: string | null;
+  scene_count: number;
+  shot_count: number;
+  missing_scenes?: number[];
 }
 
 export interface VideoStoryboardData {
@@ -889,6 +1025,9 @@ export interface VideoStoryboardData {
   height: number | null;
   fps: number | null;
   scenes: VideoSceneData[];
+  audio?: VideoAudioMetadata;
+  edit_plan?: VideoEditPlan | null;
+  edit_plan_meta?: VideoEditPlanMeta | null;
   created_at: string | null;
 }
 

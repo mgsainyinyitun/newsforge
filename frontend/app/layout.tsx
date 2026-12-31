@@ -9,20 +9,20 @@ const siteUrl = getSiteUrl();
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "NewsForge AI — Independent news, researched and explained",
-    template: "%s | NewsForge AI",
+    default: "Grey Box Media — Independent news, researched and explained",
+    template: "%s | Grey Box",
   },
   description:
-    "Independent technology, artificial intelligence, science and world news — researched, fact-checked and approved by human editors.",
-  applicationName: "NewsForge AI",
-  authors: [{ name: "NewsForge Editorial Team" }],
-  creator: "NewsForge AI",
-  publisher: "NewsForge AI",
+    "Grey Box Media — independent technology, artificial intelligence, science and world news, researched, fact-checked and approved by human editors.",
+  applicationName: "Grey Box",
+  authors: [{ name: "Grey Box Editorial Team" }],
+  creator: "Grey Box Media",
+  publisher: "Grey Box Media",
   alternates: {
     canonical: "/",
     types: {
       "application/rss+xml": [
-        { url: "/rss.xml", title: "NewsForge AI RSS Feed" },
+        { url: "/rss.xml", title: "Grey Box Media RSS Feed" },
       ],
     },
   },
@@ -30,14 +30,14 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_US",
     url: siteUrl,
-    siteName: "NewsForge AI",
-    title: "NewsForge AI — Independent news, researched and explained",
+    siteName: "Grey Box",
+    title: "Grey Box Media — Independent news, researched and explained",
     description:
       "Independent technology, artificial intelligence, science and world news — researched, fact-checked and approved by human editors.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "NewsForge AI",
+    title: "Grey Box Media",
     description:
       "Independent technology, artificial intelligence, science and world news — researched and explained.",
   },
@@ -53,7 +53,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#0f172a",
+  themeColor: "#09090b",
 };
 
 export default function RootLayout({
@@ -63,7 +63,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className="min-h-screen bg-slate-50 text-slate-950 antialiased">
+      <body className="min-h-screen bg-zinc-950 text-zinc-50 antialiased">
         <AppChrome>{children}</AppChrome>
       </body>
     </html>

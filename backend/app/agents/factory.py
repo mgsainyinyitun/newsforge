@@ -26,6 +26,7 @@ TASK_MODEL_ATTR = {
     "editor_in_chief": "model_editor_in_chief",
     "video_script": "model_video_script",
     "video_storyboard": "model_video_storyboard",
+    "video_edit": "model_video_edit",
 }
 
 TASK_DEFAULTS = {
@@ -38,6 +39,7 @@ TASK_DEFAULTS = {
     "editor_in_chief": "deepseek-v4-pro",
     "video_script": "deepseek-flash",
     "video_storyboard": "deepseek-flash",
+    "video_edit": "deepseek-flash",
 }
 
 AGENT_DESCRIPTIONS = {
@@ -49,6 +51,7 @@ AGENT_DESCRIPTIONS = {
     "editor_in_chief": "Coordinates the editorial workflow and reviews results",
     "video_scriptwriter": "Converts verified articles into short and long video narration scripts",
     "storyboard_director": "Converts video scripts into timed animated scene storyboards",
+    "video_editor": "Reads scripts and storyboards to direct shots, character performances, props, camera moves and animation timing",
 }
 
 

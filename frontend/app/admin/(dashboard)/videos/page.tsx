@@ -104,7 +104,7 @@ export default function VideosPage() {
       <PageHeader
         eyebrow="Phase 8 · Animated video"
         title="Video Studio"
-        description="Turn approved articles into animated Shorts (9:16) and long-form explainers (16:9), with Edge TTS narration, subtitles, human review and manual publishing."
+        description="Turn approved articles into animated Shorts (9:16) and long-form explainers (16:9), with Google Cloud TTS narration (Chirp 3 HD default, Studio selectable), subtitles, human review or optional scheduled auto-publishing. The video_generation scheduler job runs every 3 hours."
         actions={
           <AdminButton variant="outline" size="sm" onClick={reload}>
             <RefreshCw className="h-3.5 w-3.5" />
@@ -118,25 +118,25 @@ export default function VideosPage() {
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Panel className="p-4">
-          <div className="text-xs uppercase tracking-wider text-slate-400">
+          <div className="text-xs uppercase tracking-wider text-zinc-400">
             Total projects
           </div>
           <div className="mt-2 flex items-center gap-2 text-2xl font-semibold text-white">
-            <Clapperboard className="h-5 w-5 text-blue-400" />
+            <Clapperboard className="h-5 w-5 text-zinc-300" />
             {stats.total}
           </div>
         </Panel>
         <Panel className="p-4">
-          <div className="text-xs uppercase tracking-wider text-slate-400">
+          <div className="text-xs uppercase tracking-wider text-zinc-400">
             Rendering
           </div>
           <div className="mt-2 flex items-center gap-2 text-2xl font-semibold text-white">
-            <Film className="h-5 w-5 text-sky-400" />
+            <Film className="h-5 w-5 text-zinc-400" />
             {stats.rendering}
           </div>
         </Panel>
         <Panel className="p-4">
-          <div className="text-xs uppercase tracking-wider text-slate-400">
+          <div className="text-xs uppercase tracking-wider text-zinc-400">
             Awaiting review
           </div>
           <div className="mt-2 flex items-center gap-2 text-2xl font-semibold text-white">
@@ -145,7 +145,7 @@ export default function VideosPage() {
           </div>
         </Panel>
         <Panel className="p-4">
-          <div className="text-xs uppercase tracking-wider text-slate-400">
+          <div className="text-xs uppercase tracking-wider text-zinc-400">
             Published
           </div>
           <div className="mt-2 flex items-center gap-2 text-2xl font-semibold text-white">
@@ -158,10 +158,10 @@ export default function VideosPage() {
       {permissions.can_review ? (
         <Panel className="p-5">
           <h2 className="flex items-center gap-2 text-sm font-semibold text-white">
-            <Plus className="h-4 w-4 text-blue-400" />
+            <Plus className="h-4 w-4 text-zinc-300" />
             Create video project
           </h2>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-zinc-500">
             Pick an approved or published article. The two formats are independent
             projects and are approved/published separately.
           </p>
@@ -174,7 +174,7 @@ export default function VideosPage() {
             <div className="min-w-0 flex-1">
               <label
                 htmlFor="video-article"
-                className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-slate-400"
+                className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-zinc-400"
               >
                 Article
               </label>
@@ -182,7 +182,7 @@ export default function VideosPage() {
                 id="video-article"
                 value={articleId}
                 onChange={(event) => setArticleId(event.target.value)}
-                className="h-9 w-full rounded-lg border border-slate-700 bg-slate-950/70 px-3 text-sm text-white focus:border-blue-500 focus:outline-none"
+                className="h-9 w-full rounded-lg border border-zinc-700 bg-zinc-950/70 px-3 text-sm text-white focus:border-zinc-500 focus:outline-none"
               >
                 <option value="">Select an approved/published article…</option>
                 {(eligible.data?.items ?? []).map((article) => (
@@ -196,7 +196,7 @@ export default function VideosPage() {
               {(["SHORT", "LONG"] as const).map((key) => (
                 <label
                   key={key}
-                  className="flex cursor-pointer items-center gap-2 text-sm text-slate-300"
+                  className="flex cursor-pointer items-center gap-2 text-sm text-zinc-300"
                 >
                   <input
                     type="checkbox"
@@ -207,7 +207,7 @@ export default function VideosPage() {
                         [key]: event.target.checked,
                       }))
                     }
-                    className="h-4 w-4 rounded border-slate-600 bg-slate-900 text-blue-500"
+                    className="h-4 w-4 rounded border-zinc-600 bg-zinc-900 text-zinc-300"
                   />
                   {key === "SHORT" ? "Short 9:16" : "Long 16:9"}
                 </label>
@@ -228,7 +228,7 @@ export default function VideosPage() {
                 <Link
                   key={video.id}
                   href={`/admin/videos/${video.id}`}
-                  className="inline-flex h-8 items-center gap-2 rounded-md border border-blue-500/30 bg-blue-500/10 px-3 text-xs font-medium text-blue-200 hover:bg-blue-500/20"
+                  className="inline-flex h-8 items-center gap-2 rounded-md border border-zinc-500/30 bg-zinc-500/10 px-3 text-xs font-medium text-zinc-300 hover:bg-zinc-500/20"
                 >
                   <Clapperboard className="h-3.5 w-3.5" />
                   Open {video.format === "SHORT" ? "Short" : "Long"} project
@@ -240,9 +240,9 @@ export default function VideosPage() {
       ) : null}
 
       <Panel className="overflow-hidden">
-        <div className="flex items-center justify-between border-b border-slate-800 px-4 py-3">
+        <div className="flex items-center justify-between border-b border-zinc-800 px-4 py-3">
           <h2 className="text-sm font-semibold text-white">Production queue</h2>
-          <span className="text-xs text-slate-500">{items.length} shown</span>
+          <span className="text-xs text-zinc-500">{items.length} shown</span>
         </div>
         {loading && !data ? (
           <LoadingState label="Loading video projects…" />
@@ -255,33 +255,33 @@ export default function VideosPage() {
             />
           </div>
         ) : (
-          <div className="divide-y divide-slate-800">
+          <div className="divide-y divide-zinc-800">
             {items.map((video) => (
               <div
                 key={video.id}
-                className="flex flex-col gap-3 px-4 py-4 transition-colors hover:bg-slate-950/40 sm:flex-row sm:items-center sm:justify-between"
+                className="flex flex-col gap-3 px-4 py-4 transition-colors hover:bg-zinc-950/40 sm:flex-row sm:items-center sm:justify-between"
               >
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <Link
                       href={`/admin/videos/${video.id}`}
-                      className="text-sm font-semibold text-white hover:text-blue-300"
+                      className="text-sm font-semibold text-white hover:text-white"
                     >
                       {video.title}
                     </Link>
                     <StatusPill status={video.status} />
-                    <span className="rounded-full border border-slate-700 bg-slate-800 px-2 py-0.5 text-[10px] font-medium text-slate-300">
+                    <span className="rounded-full border border-zinc-700 bg-zinc-800 px-2 py-0.5 text-[10px] font-medium text-zinc-300">
                       {video.format === "SHORT" ? "9:16 Short" : "16:9 Long"}
                     </span>
                   </div>
-                  <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
+                  <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-zinc-500">
                     <span>
                       Article:{" "}
                       {video.article?.slug ? (
                         <Link
                           href={`/article/${video.article.slug}`}
                           target="_blank"
-                          className="text-slate-400 hover:text-blue-300"
+                          className="text-zinc-400 hover:text-white"
                         >
                           {video.article.title}
                         </Link>
@@ -301,7 +301,7 @@ export default function VideosPage() {
                 </div>
                 <Link
                   href={`/admin/videos/${video.id}`}
-                  className="inline-flex h-8 items-center justify-center rounded-md border border-slate-700 bg-slate-900 px-2.5 text-xs font-medium text-slate-200 transition-colors hover:bg-slate-800"
+                  className="inline-flex h-8 items-center justify-center rounded-md border border-zinc-700 bg-zinc-900 px-2.5 text-xs font-medium text-zinc-200 transition-colors hover:bg-zinc-800"
                 >
                   Open project
                 </Link>

@@ -37,7 +37,7 @@ def _cover_data_uri(article: Article | None) -> str | None:
         return None
 
 
-def _clean_props_scene(scene: dict) -> dict:
+def _clean_props_scene(scene: dict, edit_scene: dict | None = None) -> dict:
     return {
         "scene_number": int(scene.get("scene_number") or 0),
         "duration_seconds": float(scene.get("duration_seconds") or 0),
@@ -48,11 +48,15 @@ def _clean_props_scene(scene: dict) -> dict:
         "props": scene.get("props") or [],
         "setting": scene.get("setting") or "generic",
         "mood": scene.get("mood") or "neutral",
+        "character_actions": scene.get("character_actions") or [],
+        "camera_move": scene.get("camera_move") or "push_in",
+        "fx": scene.get("fx") or [],
         "narration": scene.get("narration") or "",
         "on_screen_text": scene.get("on_screen_text"),
         "visual_instructions": scene.get("visual_instructions") or "",
         "transition": scene.get("transition") or "fade",
         "captions": scene.get("captions") or [],
+        "edit": edit_scene,
     }
 
 
@@ -65,7 +69,19 @@ def _render_props(
     height: int,
 ) -> dict:
     data = storyboard.storyboard_data or {}
-    scenes = [_clean_props_scene(scene) for scene in (data.get("scenes") or [])]
+    edit_plan = data.get("edit_plan") or {}
+    edit_scenes = {
+        int(item.get("scene_number") or 0): item
+        for item in (edit_plan.get("scenes") or [])
+        if isinstance(item, dict)
+    }
+    scenes = [
+        _clean_props_scene(
+            scene,
+            edit_scenes.get(int(scene.get("scene_number") or 0)),
+        )
+        for scene in (data.get("scenes") or [])
+    ]
     return {
         "video_id": str(video.id),
         "title": video.title,
@@ -77,7 +93,7 @@ def _render_props(
         "total_duration_seconds": data.get("total_duration_seconds")
         or sum(scene["duration_seconds"] for scene in scenes),
         "cover_image": _cover_data_uri(article),
-        "brand": "NEWSFORGE",
+        "brand": "GREY BOX",
     }
 
 

@@ -16,19 +16,19 @@ import { humanize } from "@/lib/admin-format";
 
 const BUTTON_VARIANTS: Record<string, string> = {
   primary:
-    "bg-blue-600 text-white hover:bg-blue-500 border border-blue-500/60 shadow-sm shadow-blue-950/40",
+    "bg-zinc-600 text-white hover:bg-zinc-500 border border-zinc-500/60 shadow-sm shadow-zinc-950/40",
   secondary:
-    "bg-slate-800 text-slate-100 hover:bg-slate-700 border border-slate-700",
+    "bg-zinc-800 text-zinc-100 hover:bg-zinc-700 border border-zinc-700",
   ghost:
-    "bg-transparent text-slate-300 hover:bg-slate-800 hover:text-white border border-transparent",
+    "bg-transparent text-zinc-300 hover:bg-zinc-800 hover:text-white border border-transparent",
   outline:
-    "bg-slate-900 text-slate-200 hover:bg-slate-800 border border-slate-700",
+    "bg-zinc-900 text-zinc-200 hover:bg-zinc-800 border border-zinc-700",
   danger:
     "bg-red-600 text-white hover:bg-red-500 border border-red-500/60",
   success:
     "bg-emerald-600 text-white hover:bg-emerald-500 border border-emerald-500/60",
   warning:
-    "bg-amber-500 text-slate-950 hover:bg-amber-400 border border-amber-400/60",
+    "bg-amber-500 text-zinc-50 hover:bg-amber-400 border border-amber-400/60",
 };
 
 const BUTTON_SIZES: Record<string, string> = {
@@ -57,7 +57,7 @@ export function AdminButton({
   return (
     <button
       className={cn(
-        "inline-flex items-center justify-center gap-2 whitespace-nowrap font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/70 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 disabled:pointer-events-none disabled:opacity-50",
+        "inline-flex items-center justify-center gap-2 whitespace-nowrap font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-500/70 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950 disabled:pointer-events-none disabled:opacity-50",
         BUTTON_VARIANTS[variant],
         BUTTON_SIZES[size],
         className
@@ -78,7 +78,7 @@ export function Panel({
   return (
     <div
       className={cn(
-        "rounded-xl border border-slate-800 bg-slate-900/70 shadow-sm shadow-black/20",
+        "rounded-xl border border-zinc-800 bg-zinc-900/70 shadow-sm shadow-black/20",
         className
       )}
       {...props}
@@ -101,7 +101,7 @@ export function PageHeader({
     <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
         {eyebrow ? (
-          <div className="mb-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-blue-400">
+          <div className="mb-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-300">
             {eyebrow}
           </div>
         ) : null}
@@ -109,7 +109,7 @@ export function PageHeader({
           {title}
         </h1>
         {description ? (
-          <p className="mt-1.5 max-w-3xl text-sm leading-relaxed text-slate-400">
+          <p className="mt-1.5 max-w-3xl text-sm leading-relaxed text-zinc-400">
             {description}
           </p>
         ) : null}
@@ -135,25 +135,25 @@ export function StatCard({
   tone?: "default" | "blue" | "amber" | "red" | "emerald" | "violet";
 }) {
   const toneClasses: Record<string, string> = {
-    default: "bg-slate-800 text-slate-300 border-slate-700",
-    blue: "bg-blue-500/10 text-blue-300 border-blue-500/20",
+    default: "bg-zinc-800 text-zinc-300 border-zinc-700",
+    blue: "bg-zinc-500/10 text-zinc-300 border-zinc-500/20",
     amber: "bg-amber-500/10 text-amber-300 border-amber-500/20",
     red: "bg-red-500/10 text-red-300 border-red-500/20",
     emerald: "bg-emerald-500/10 text-emerald-300 border-emerald-500/20",
-    violet: "bg-violet-500/10 text-violet-300 border-violet-500/20",
+    violet: "bg-zinc-500/10 text-zinc-300 border-zinc-500/20",
   };
   return (
     <Panel className="p-4">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <div className="text-xs font-medium uppercase tracking-wider text-slate-400">
+          <div className="text-xs font-medium uppercase tracking-wider text-zinc-400">
             {label}
           </div>
           <div className="mt-2 text-2xl font-semibold tracking-tight text-white">
             {value}
           </div>
           {hint ? (
-            <div className="mt-1 text-xs leading-relaxed text-slate-400">
+            <div className="mt-1 text-xs leading-relaxed text-zinc-400">
               {hint}
             </div>
           ) : null}
@@ -181,39 +181,40 @@ const STATUS_STYLES: Record<string, string> = {
   approved: "border-emerald-500/30 bg-emerald-500/10 text-emerald-300",
   verified: "border-emerald-500/30 bg-emerald-500/10 text-emerald-300",
   ready: "border-emerald-500/30 bg-emerald-500/10 text-emerald-300",
-  info: "border-sky-500/30 bg-sky-500/10 text-sky-300",
-  queued: "border-sky-500/30 bg-sky-500/10 text-sky-300",
-  idle: "border-slate-600 bg-slate-800 text-slate-300",
-  debug: "border-slate-700 bg-slate-800 text-slate-400",
-  archived: "border-slate-700 bg-slate-800 text-slate-400",
-  cancelled: "border-slate-700 bg-slate-800 text-slate-400",
-  discovered: "border-slate-600 bg-slate-800 text-slate-300",
-  working: "border-blue-500/30 bg-blue-500/10 text-blue-300",
-  running: "border-blue-500/30 bg-blue-500/10 text-blue-300",
-  researching: "border-sky-500/30 bg-sky-500/10 text-sky-300",
+  info: "border-zinc-500/30 bg-zinc-500/10 text-zinc-300",
+  queued: "border-zinc-500/30 bg-zinc-500/10 text-zinc-300",
+  skipped: "border-amber-500/30 bg-amber-500/10 text-amber-300",
+  idle: "border-zinc-600 bg-zinc-800 text-zinc-300",
+  debug: "border-zinc-700 bg-zinc-800 text-zinc-400",
+  archived: "border-zinc-700 bg-zinc-800 text-zinc-400",
+  cancelled: "border-zinc-700 bg-zinc-800 text-zinc-400",
+  discovered: "border-zinc-600 bg-zinc-800 text-zinc-300",
+  working: "border-zinc-500/30 bg-zinc-500/10 text-zinc-300",
+  running: "border-zinc-500/30 bg-zinc-500/10 text-zinc-300",
+  researching: "border-zinc-500/30 bg-zinc-500/10 text-zinc-300",
   approved_for_human_review: "border-emerald-500/30 bg-emerald-500/10 text-emerald-300",
   approve_for_human_review: "border-emerald-500/30 bg-emerald-500/10 text-emerald-300",
   verify: "border-emerald-500/30 bg-emerald-500/10 text-emerald-300",
-  writing: "border-indigo-500/30 bg-indigo-500/10 text-indigo-300",
-  qa_review: "border-cyan-500/30 bg-cyan-500/10 text-cyan-300",
-  fact_checking: "border-violet-500/30 bg-violet-500/10 text-violet-300",
+  writing: "border-zinc-500/30 bg-zinc-500/10 text-zinc-300",
+  qa_review: "border-zinc-500/30 bg-zinc-500/10 text-zinc-300",
+  fact_checking: "border-zinc-500/30 bg-zinc-500/10 text-zinc-300",
   warning: "border-amber-500/30 bg-amber-500/10 text-amber-300",
   degraded: "border-amber-500/30 bg-amber-500/10 text-amber-300",
   paused: "border-amber-500/30 bg-amber-500/10 text-amber-300",
   on_hold: "border-amber-500/30 bg-amber-500/10 text-amber-300",
   pending_approval: "border-amber-500/30 bg-amber-500/10 text-amber-300",
-  needs_revision: "border-orange-500/30 bg-orange-500/10 text-orange-300",
+  needs_revision: "border-zinc-500/30 bg-zinc-500/10 text-zinc-300",
   needs_human_check: "border-amber-500/30 bg-amber-500/10 text-amber-300",
   insufficient_evidence: "border-amber-500/30 bg-amber-500/10 text-amber-300",
   partial: "border-amber-500/30 bg-amber-500/10 text-amber-300",
   error: "border-red-500/30 bg-red-500/10 text-red-300",
   unhealthy: "border-red-500/30 bg-red-500/10 text-red-300",
   failed: "border-red-500/30 bg-red-500/10 text-red-300",
-  rejected: "border-rose-500/30 bg-rose-500/10 text-rose-300",
-  critical: "border-rose-500/30 bg-rose-500/10 text-rose-300",
-  disabled: "border-slate-600 bg-slate-800 text-slate-400",
-  not_applicable: "border-slate-700 bg-slate-800 text-slate-400",
-  high: "border-rose-500/30 bg-rose-500/10 text-rose-300",
+  rejected: "border-zinc-500/30 bg-zinc-500/10 text-zinc-300",
+  critical: "border-zinc-500/30 bg-zinc-500/10 text-zinc-300",
+  disabled: "border-zinc-600 bg-zinc-800 text-zinc-400",
+  not_applicable: "border-zinc-700 bg-zinc-800 text-zinc-400",
+  high: "border-zinc-500/30 bg-zinc-500/10 text-zinc-300",
   medium: "border-amber-500/30 bg-amber-500/10 text-amber-300",
   low: "border-emerald-500/30 bg-emerald-500/10 text-emerald-300",
 };
@@ -231,7 +232,7 @@ export function StatusPill({
 }) {
   const key = (status ?? "unknown").toLowerCase();
   const style =
-    STATUS_STYLES[key] ?? "border-slate-700 bg-slate-800 text-slate-300";
+    STATUS_STYLES[key] ?? "border-zinc-700 bg-zinc-800 text-zinc-300";
   return (
     <span
       className={cn(
@@ -275,7 +276,7 @@ export function Modal({
   if (!open) return null;
   return (
     <div
-      className="fixed inset-0 z-50 overflow-y-auto bg-slate-950/75 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 overflow-y-auto bg-zinc-950/75 p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       onMouseDown={(event) => {
@@ -285,21 +286,21 @@ export function Modal({
       <div className="flex min-h-full items-center justify-center py-6">
         <div
           className={cn(
-            "w-full rounded-xl border border-slate-700 bg-slate-900 shadow-2xl shadow-black/50",
+            "w-full rounded-xl border border-zinc-700 bg-zinc-900 shadow-2xl shadow-black/50",
             width
           )}
         >
-          <div className="flex items-start justify-between gap-4 border-b border-slate-800 px-5 py-4">
+          <div className="flex items-start justify-between gap-4 border-b border-zinc-800 px-5 py-4">
             <div className="min-w-0">
               <h2 className="text-base font-semibold text-white">{title}</h2>
               {description ? (
-                <p className="mt-1 text-sm text-slate-400">{description}</p>
+                <p className="mt-1 text-sm text-zinc-400">{description}</p>
               ) : null}
             </div>
             <button
               type="button"
               onClick={onClose}
-              className="rounded-md p-1 text-slate-400 transition-colors hover:bg-slate-800 hover:text-white"
+              className="rounded-md p-1 text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-white"
               aria-label="Close dialog"
             >
               <X className="h-4 w-4" />
@@ -307,7 +308,7 @@ export function Modal({
           </div>
           {children ? <div className="px-5 py-4">{children}</div> : null}
           {footer ? (
-            <div className="flex flex-wrap items-center justify-end gap-2 border-t border-slate-800 px-5 py-4">
+            <div className="flex flex-wrap items-center justify-end gap-2 border-t border-zinc-800 px-5 py-4">
               {footer}
             </div>
           ) : null}
@@ -319,8 +320,8 @@ export function Modal({
 
 export function LoadingState({ label = "Loading…" }: { label?: string }) {
   return (
-    <div className="flex min-h-[220px] flex-col items-center justify-center gap-3 text-slate-400">
-      <Loader2 className="h-6 w-6 animate-spin text-blue-400" />
+    <div className="flex min-h-[220px] flex-col items-center justify-center gap-3 text-zinc-400">
+      <Loader2 className="h-6 w-6 animate-spin text-zinc-300" />
       <div className="text-sm">{label}</div>
     </div>
   );
@@ -359,11 +360,11 @@ export function EmptyState({
   icon?: React.ComponentType<{ className?: string }>;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-slate-700 bg-slate-900/40 px-6 py-12 text-center">
-      <Icon className="h-6 w-6 text-slate-500" />
-      <div className="text-sm font-medium text-slate-300">{title}</div>
+    <div className="flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-zinc-700 bg-zinc-900/40 px-6 py-12 text-center">
+      <Icon className="h-6 w-6 text-zinc-500" />
+      <div className="text-sm font-medium text-zinc-300">{title}</div>
       {description ? (
-        <p className="max-w-md text-xs leading-relaxed text-slate-500">
+        <p className="max-w-md text-xs leading-relaxed text-zinc-500">
           {description}
         </p>
       ) : null}
@@ -382,8 +383,8 @@ export function Notice({
 }) {
   const tones: Record<string, { box: string; icon: React.ReactNode }> = {
     info: {
-      box: "border-sky-500/30 bg-sky-500/10 text-sky-100",
-      icon: <Info className="h-4 w-4 text-sky-300" />,
+      box: "border-zinc-500/30 bg-zinc-500/10 text-zinc-100",
+      icon: <Info className="h-4 w-4 text-zinc-300" />,
     },
     warning: {
       box: "border-amber-500/30 bg-amber-500/10 text-amber-100",
@@ -430,7 +431,7 @@ export function ProgressBar({
 }) {
   const percent = max > 0 ? Math.min(100, Math.max(0, (value / max) * 100)) : 0;
   const fills: Record<string, string> = {
-    blue: "bg-blue-500",
+    blue: "bg-zinc-500",
     emerald: "bg-emerald-500",
     amber: "bg-amber-500",
     red: "bg-red-500",
@@ -438,7 +439,7 @@ export function ProgressBar({
   return (
     <div
       className={cn(
-        "h-2 w-full overflow-hidden rounded-full bg-slate-800",
+        "h-2 w-full overflow-hidden rounded-full bg-zinc-800",
         className
       )}
     >
@@ -466,7 +467,7 @@ export function StatusDot({ status }: { status: string }) {
     <span
       className={cn(
         "inline-block h-2 w-2 rounded-full",
-        map[status] ?? color ?? "bg-slate-400"
+        map[status] ?? color ?? "bg-zinc-400"
       )}
     />
   );

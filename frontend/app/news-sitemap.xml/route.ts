@@ -29,7 +29,7 @@ export async function GET() {
         `<loc>${escapeXml(loc)}</loc>`,
         "<news:news>",
         "<news:publication>",
-        "<news:name>NewsForge AI</news:name>",
+        "<news:name>Grey Box Media</news:name>",
         "<news:language>en</news:language>",
         "</news:publication>",
         `<news:publication_date>${escapeXml(article.published_at ?? "")}</news:publication_date>`,

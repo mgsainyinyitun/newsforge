@@ -8,13 +8,17 @@ from app.api.admin.deps import get_current_admin, require_editor_csrf
 from app.db.session import AsyncSessionLocal
 from app.models import Article, SystemEvent, Video
 from app.schemas.video.job import (
+    TTSVoicePreviewRequest,
     VideoApprovalRequest,
     VideoCreateRequest,
     VideoRenderRequest,
 )
 from app.services.admin_auth_service import AdminIdentity
 from app.services.video import publication_service, video_service
+from app.services.video.tts.base import TTSUnavailableError
+from app.services.video.tts.preview import synthesize_preview
 from app.tasks.video_tasks import (
+    generate_video_edit_plan_task,
     generate_video_narration_task,
     generate_video_script_task,
     generate_video_storyboard_task,
@@ -103,6 +107,28 @@ async def create_video_project(
         return {"videos": details}
 
 
+@router.post("/tts/preview")
+async def preview_tts_voice(
+    payload: TTSVoicePreviewRequest,
+    _identity: AdminIdentity = Depends(require_editor_csrf),
+):
+    try:
+        return await synthesize_preview(
+            provider_id=payload.provider,
+            voice=payload.voice,
+            speaking_rate=payload.speaking_rate,
+            text=payload.text,
+        )
+    except TTSUnavailableError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(
+            status_code=502, detail=f"Voice preview failed: {exc}"
+        ) from exc
+
+
 @router.get("/{video_id}")
 async def video_detail(
     video_id: UUID,
@@ -130,6 +156,15 @@ async def request_storyboard(
     identity: AdminIdentity = Depends(require_editor_csrf),
 ):
     task = generate_video_storyboard_task.delay(str(video_id))
+    return _queue_result(task, video_id)
+
+
+@router.post("/{video_id}/generate-edit-plan")
+async def request_edit_plan(
+    video_id: UUID,
+    identity: AdminIdentity = Depends(require_editor_csrf),
+):
+    task = generate_video_edit_plan_task.delay(str(video_id))
     return _queue_result(task, video_id)
 
 

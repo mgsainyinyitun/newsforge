@@ -1,6 +1,8 @@
-# NewsForge AI
+# Grey Box
 
-NewsForge AI is a full-stack, autonomous newsroom and publishing platform. It collects news from RSS/Atom feeds, clusters related items into candidate stories, runs those stories through a multi-agent editorial pipeline, records verifiable evidence, and delivers review-ready drafts to a human-controlled Mission Control dashboard.
+**Grey Box Media** — independent news, researched and explained.
+
+Grey Box Media is a full-stack, autonomous newsroom and publishing platform. It collects news from RSS/Atom feeds, clusters related items into candidate stories, runs those stories through a multi-agent editorial pipeline, records verifiable evidence, and delivers review-ready drafts to a human-controlled Mission Control dashboard.
 
 The core editorial rule is deliberate and non-negotiable: **AI agents never approve or publish**. Every article must pass through a human approval step. By default, publishing is a separate human action available only after approval; an optional `auto_publish_after_approval` setting can publish immediately after a human approval, and it is **off by default**.
 
@@ -126,7 +128,7 @@ flowchart LR
 | HTML parsing | BeautifulSoup |
 | Web search | `ddgs` |
 | AI SDK | `openai` Python client + OpenAI Agents SDK (`openai-agents`) |
-| Video narration | Edge TTS (`edge-tts`) |
+| Video narration | Google Cloud TTS (Chirp 3 HD default, Studio selectable) with Edge TTS fallback |
 | Video processing | FFmpeg / ffprobe |
 | Video renderer | Remotion (`video-renderer/`, React + Node) |
 | Image research | Openverse API + Wikimedia Commons API |
@@ -349,6 +351,7 @@ Approval detail payloads combine the article, story, original sources, research 
 | Editor-in-Chief | `editor_in_chief` | Review the complete package and recommend human review or revision; cannot publish. | `EditorInChiefReport` |
 | Video Scriptwriter | `video_script` (`video_scriptwriter`) | Convert approved articles + verified research into SHORT/LONG narration scripts with claim references. | `VideoScript` |
 | Storyboard Director | `video_storyboard` (`storyboard_director`) | Convert scripts into timed animated scenes with validated illustration characters/props/settings. | `Storyboard` |
+| Video Editor / Animation Director | `video_edit` (`video_editor`) | Read script + storyboard and direct shot-by-shot character staging, looks, timed actions, props, camera moves, effects and cuts. | `VideoEditPlan` |
 
 The `classification` task slot exists in model routing; current ingestion categorization is deterministic keyword-based rather than an LLM call. Video agents are implemented in `backend/app/agents/video/`.
 
@@ -449,7 +452,7 @@ Mission Control → Settings → Models shows: task type, active provider/model,
 
 ## Phase 8: Animated Video Production
 
-NewsForge can turn approved or published articles into animated news videos in two independent formats:
+Grey Box Media can turn approved or published articles into animated news videos in two independent formats:
 
 | Format | Dimensions | Target duration | Composition |
 |---|---|---|---|
@@ -460,11 +463,12 @@ NewsForge can turn approved or published articles into animated news videos in t
 
 1. Create video projects for an approved/published article (SHORT and/or LONG).
 2. **Video Scriptwriter** agent (`video_scriptwriter` / `video_script`) turns verified research, claims and article content into a structured narration script.
-3. **Storyboard Director** agent (`storyboard_director` / `video_storyboard`) converts the script into timed scenes (`headline`, `illustration`, `timeline`, `chart`, `map`, `quote`, `text`, `closing`).
-4. **Edge TTS** narration is generated per scene with word-boundary timing; SRT/VTT captions and combined narration audio are stored as assets.
-5. **Remotion** renders animated React compositions using the deterministic storyboard JSON and optional article cover image (sent as a data URI; no arbitrary AI-generated React code is executed).
-6. **FFmpeg** muxes the narration audio into the video (H.264 + AAC, faststart) and **technical QA** probes duration, dimensions, audio and file integrity.
-7. A **final render** moves the video to `PENDING_APPROVAL`. Approval is tied to the exact render ID/checksum; publishing is a separate human action.
+3. **Storyboard Director** agent (`storyboard_director` / `video_storyboard`) converts the script into timed scenes.
+4. **Video Editor / Animation Director** agent (`video_editor` / `video_edit`) reads the script and storyboard and writes a timed `edit_plan` into the storyboard: 1–4 shots per scene, character staging/looks, timed actions, prop placement and motion, camera moves, effects and transitions. This runs automatically before rendering in the automation pipeline and can be triggered manually with `POST /videos/{id}/generate-edit-plan`.
+5. **Video narration** is generated per scene through a provider abstraction: Google Cloud TTS (Chirp 3 HD by default, with Studio voices selectable) using SSML pauses and pace, plus script-driven delivery cues. Google audio has no word timestamps, so captions use pause-aware silence detection; Edge TTS remains a fallback with word-boundary timing. SRT/VTT captions and combined narration audio are stored as assets and loudness-normalized.
+6. **Remotion** executes the `edit_plan` with the DirectorScene renderer: full-screen character-driven animation, timed actions and props, camera moves, effects and shot cuts, with **no text, captions, titles, labels or cover images in the rendered video**.
+7. **FFmpeg** muxes the narration audio into the video (H.264 + AAC, faststart) and **technical QA** probes duration, dimensions, audio and file integrity.
+8. A **final render** moves the video to `PENDING_APPROVAL`. Approval is tied to the exact render ID/checksum; publishing is a separate human action, unless `video_auto_publish` is enabled for the scheduled video job.
 
 ### Workflow states
 
@@ -480,7 +484,8 @@ Side states: `NEEDS_REVISION`, `REJECTED`, `FAILED`, `ON_HOLD`. Preview renders 
   - Render output is written into the shared `/media/videos/...` volume; the backend then runs FFmpeg and QA.
 - The backend worker calls `VIDEO_RENDERER_URL` (default `http://video-renderer:3900`). If the renderer service is not running, render jobs fail with a clear error. The 1 GB Oracle server is suitable for API/DB/UI and previews, not long-form final rendering; use a local or dedicated render worker for production renders.
 - Remotion Free License applies for the confirmed individual / ≤3-person team use case; no Remotion account or API key is required.
-- TTS defaults to `en-US-AriaNeural` via Edge TTS (`VIDEO_TTS_VOICE`); no TTS account/key is required for this prototype, and the service interface is isolated for swapping to a licensed provider later.
+- **Scheduled video automation:** the `video_generation` scheduler job runs every 180 minutes. It selects published articles that have no video project, chooses SHORT or LONG from article length/structure (or a forced `video_auto_format`), then runs script → storyboard → narration → final render. With `video_auto_publish=true` (default) the automation records a system approval tied to the exact final render and publishes it; turn it off to leave videos at Pending approval. Runtime settings: `video_auto_max_per_run` (default 1, max 10), `video_auto_max_per_day` (default 3, max 50), `video_auto_format` (`auto`/`SHORT`/`LONG`) and `video_auto_publish`.
+- TTS defaults to Google Cloud TTS Chirp 3 HD (`en-US-Chirp3-HD-Charon`) via `VIDEO_TTS_PROVIDER=google` and `VIDEO_TTS_GOOGLE_VOICE`; Studio voices (`en-US-Studio-O`, `en-US-Studio-Q`) are selectable in Mission Control → Settings → Video narration. Edge TTS (`VIDEO_TTS_VOICE`, default `en-US-AriaNeural`) is used only when fallback is enabled and Google is unavailable. Mount the service-account JSON in the `secrets/google-tts/` folder (ignored by Git); the provider uses `GOOGLE_APPLICATION_CREDENTIALS` or auto-detects a single `.json` key in that folder.
 - Visuals use the article cover image plus deterministic animated typography, timelines, charts, maps, quote/text scenes and a built-in **vector character/prop library** (presenter, reporter, engineer, voter, official, scientist, analyst, robot; laptop, desktop, server, phone, ballot box, chart, document, microphone, camera, globe, shield, chip, cloud/storm, money, court, building, magnifying glass). The Storyboard Director selects from validated `illustration_key`, `characters`, `props`, `setting` and `mood` allowlists—never arbitrary code. Charts remain illustrative; sourced figures stay in the article.
 
 ### Video models
@@ -501,7 +506,7 @@ Six Phase 8 tables extend the existing schema (`4d4e1f9fd24a_add_video_productio
 Admin endpoints under `/api/v1/admin/videos`:
 
 - `GET /videos`, `GET /videos/eligible-articles`, `GET /videos/{id}`, `GET /videos/{id}/jobs`
-- `POST /videos` (create projects), `POST /videos/{id}/generate-script`, `/generate-storyboard`, `/generate-narration`, `/render-preview`, `/render`
+- `POST /videos` (create projects), `POST /videos/{id}/generate-script`, `/generate-storyboard`, `/generate-edit-plan`, `/generate-narration`, `/render-preview`, `/render`
 - `POST /videos/{id}/approve`, `/request-revision`, `/reject`, `/publish`
 
 Mission Control pages:
@@ -608,7 +613,7 @@ All routes below are under `/api/v1/admin` and require authentication.
 | Review decisions | `POST /approvals/{article_id}/approve`, `/reject`, `/revision`, `/hold`, `/publish` |
 | Articles | `GET /articles`, `GET /articles/{article_id}`, `PATCH /articles/{article_id}` |
 | Workflows | `GET /workflows`, `GET /workflows/{story_id}`, `POST /workflows/{story_id}/retry` |
-| Video Studio | `GET/POST /videos`, `GET /videos/{id}`, `GET /videos/eligible-articles`, `GET /videos/{id}/jobs`; `POST /videos/{id}/generate-script`, `/generate-storyboard`, `/generate-narration`, `/render-preview`, `/render`, `/approve`, `/request-revision`, `/reject`, `/publish` |
+| Video Studio | `GET/POST /videos`, `GET /videos/{id}`, `GET /videos/eligible-articles`, `GET /videos/{id}/jobs`; `POST /videos/{id}/generate-script`, `/generate-storyboard`, `/generate-edit-plan`, `/generate-narration`, `/render-preview`, `/render`, `/approve`, `/request-revision`, `/reject`, `/publish`, `POST /videos/tts/preview` |
 | Research feed | `GET /research` |
 | Usage | `GET /usage` |
 | Scheduler jobs | `GET /jobs`, `GET /jobs/executions`, `PUT /jobs/{job_name}` (admin), `POST /jobs/{job_name}/run` (admin) |
@@ -773,7 +778,7 @@ Copy `.env.example` to `.env` and fill in real values. Never commit `.env`.
 
 | Variable | Default / example | Purpose |
 |---|---|---|
-| `APP_NAME` | `NewsForge AI` | Application display name. |
+| `APP_NAME` | `Grey Box` | Application display name. |
 | `APP_ENV` | `development` | Environment label shown in health/settings. Use `production` for deployments. |
 | `APP_DEBUG` | `true` | Enables FastAPI debug and SQLAlchemy SQL echo; disable in production. |
 | `POSTGRES_DB` | `newsforge` | Postgres database name used by the Compose service. |
@@ -800,6 +805,7 @@ Copy `.env.example` to `.env` and fill in real values. Never commit `.env`.
 | `MODEL_EDITOR_IN_CHIEF` | `deepseek-v4-pro` | Env default Editor-in-Chief model. |
 | `MODEL_VIDEO_SCRIPT` | `deepseek-flash` | Env default Video Scriptwriter model. |
 | `MODEL_VIDEO_STORYBOARD` | `deepseek-flash` | Env default Storyboard Director model. |
+| `MODEL_VIDEO_EDIT` | `deepseek-flash` | Env default Video Editor / Animation Director model. |
 | `DEEPSEEK_FLASH_INPUT_COST_PER_MILLION_USD` | `0.28` | Estimated DeepSeek flash input pricing. |
 | `DEEPSEEK_FLASH_OUTPUT_COST_PER_MILLION_USD` | `0.42` | Estimated DeepSeek flash output pricing. |
 | `DEEPSEEK_V4_PRO_INPUT_COST_PER_MILLION_USD` | `0.56` | Estimated DeepSeek pro input pricing. |
@@ -824,7 +830,16 @@ These set defaults; admins can override them in Mission Control → Settings.
 | `MAX_ARTICLES_PER_DAY` | `5` | Maximum articles **published** per UTC day (draft/pending/revision articles do not consume it). |
 | `MAX_CONCURRENT_AGENT_RUNS` | `2` | Concurrent agent run cap. |
 | `AUTO_PUBLISH_AFTER_APPROVAL` | `false` | Optional opt-in: publish immediately after a human approves. Default off. |
-| `VIDEO_TTS_VOICE` | `en-US-AriaNeural` | Edge TTS voice used for video narration. |
+| `VIDEO_TTS_PROVIDER` | `google` | Default TTS provider: `google` or `edge`. |
+| `VIDEO_TTS_GOOGLE_VOICE` | `en-US-Chirp3-HD-Charon` | Default Google Cloud TTS voice (US English). |
+| `VIDEO_TTS_VOICE` | `en-US-AriaNeural` | Edge TTS fallback voice. |
+| `VIDEO_TTS_SPEAKING_RATE` | `1.0` | Base narration speaking rate (0.75–1.30 in runtime settings). |
+| `VIDEO_TTS_FALLBACK_ENABLED` | `true` | Fall back to Edge TTS when Google TTS is unavailable or fails. |
+| `GOOGLE_APPLICATION_CREDENTIALS` | `/run/secrets/google-tts/credentials.json` | Mounted Google Cloud service-account JSON path inside the API/worker containers; a single `.json` key in the same folder is auto-detected if the configured filename is absent. |
+| `VIDEO_AUTO_MAX_PER_RUN` | `1` | Max videos created per scheduled run (1–10). |
+| `VIDEO_AUTO_MAX_PER_DAY` | `3` | Max video projects created per UTC day (1–50), including manual projects. |
+| `VIDEO_AUTO_FORMAT` | `auto` | Format preference: `auto`, `SHORT` or `LONG`. |
+| `VIDEO_AUTO_PUBLISH` | `true` | Auto-approve and publish completed automated videos; set `false` to require human review. |
 | `VIDEO_RENDERER_URL` | `http://video-renderer:3900` | Internal URL of the optional Remotion render service. |
 
 ### Site and admin settings
@@ -833,9 +848,9 @@ These set defaults; admins can override them in Mission Control → Settings.
 |---|---|---|
 | `PUBLIC_SITE_URL` | `http://localhost:3000` | Canonical public URL used for feeds/sitemaps/JSON-LD. |
 | `FRONTEND_INTERNAL_URL` | `http://frontend:3000` | Internal frontend URL used by API health checks. |
-| `CONTACT_EMAIL` | `contact@newsforge.example` | Public contact address exposed by the site. |
+| `CONTACT_EMAIL` | `contact@greybox.example` | Public contact address exposed by the site. |
 | `ADMIN_EMAIL` | `admin@newsforge.local` | Bootstrap admin email. |
-| `ADMIN_NAME` | `NewsForge Administrator` | Bootstrap admin display name. |
+| `ADMIN_NAME` | `Grey Box Administrator` | Bootstrap admin display name. |
 | `ADMIN_PASSWORD` | `replace_with_a_strong_password` | Password used by bootstrap if no `--password` is supplied. Change it. |
 | `ADMIN_SESSION_TTL_HOURS` | `24` | Admin session lifetime. |
 | `ADMIN_COOKIE_NAME` | `nf_admin_session` | Session cookie name. |

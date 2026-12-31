@@ -1,0 +1,31 @@
+{
+  "role": "executive",
+  "theme": "Modern Editorial Flat 2D",
+  "palette": {
+    "primary_blue": "#547A9E",
+    "dark_blue": "#34495E",
+    "neutral": "#B8B7B1",
+    "background": "#F4F1EA",
+    "secondary": "#DCCDB8",
+    "accent_orange": "#D98B54",
+    "positive_green": "#789B83",
+    "warning_red": "#C87570",
+    "text": "#30343B",
+    "theme": "Modern Editorial Flat 2D",
+    "character_colors": "neutral + muted accent colors",
+    "illustration_style": "flat 2D vector",
+    "detail": "medium"
+  },
+  "actions": [
+    "idle",
+    "talking",
+    "presenting",
+    "pointing",
+    "thinking",
+    "typing",
+    "shocked",
+    "celebrating"
+  ],
+  "transparent": true,
+  "runtime": "src/characters.tsx"
+}

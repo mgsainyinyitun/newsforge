@@ -18,7 +18,7 @@ function fallbackFeed(): string {
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<rss version="2.0">',
     "<channel>",
-    "<title>NewsForge AI</title>",
+    "<title>Grey Box Media</title>",
     `<link>${site}</link>`,
     "<description>Independent technology, science and world news — researched and explained.</description>",
     "</channel>",

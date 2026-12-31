@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Search",
-  description: "Search published NewsForge AI articles by title, topic or keyword.",
+  description: "Search published Grey Box articles by title, topic or keyword.",
   robots: {
     index: false,
     follow: true,
@@ -30,14 +30,14 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-      <header className="border-b border-slate-200 pb-6">
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-blue-700">
-          NewsForge AI
+      <header className="border-b border-zinc-800 pb-6">
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-zinc-300">
+          Grey Box
         </p>
-        <h1 className="mt-2 font-serif text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">
+        <h1 className="mt-2 font-serif text-3xl font-bold tracking-tight text-zinc-50 sm:text-4xl">
           Search
         </h1>
-        <p className="mt-2 max-w-2xl text-base leading-7 text-slate-600">
+        <p className="mt-2 max-w-2xl text-base leading-7 text-zinc-400">
           Find published stories by title, topic or keyword. Only articles
           that have completed editorial review appear in search results.
         </p>
@@ -49,10 +49,10 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
       {results ? (
         <section aria-labelledby="search-results-heading" className="mt-8">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 id="search-results-heading" className="text-lg font-semibold text-slate-900">
+            <h2 id="search-results-heading" className="text-lg font-semibold text-zinc-100">
               Results for &ldquo;{query}&rdquo;
             </h2>
-            <p className="text-sm text-slate-500">
+            <p className="text-sm text-zinc-500">
               {results.total} {results.total === 1 ? "article" : "articles"} found
             </p>
           </div>
@@ -88,7 +88,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
       ) : (
         <div className="mt-8">
           <EmptyState
-            title="Search NewsForge"
+            title="Search Grey Box"
             description="Enter a topic, company, person or keyword above to search our published reporting."
             actionHref="/latest"
             actionLabel="Browse latest news"

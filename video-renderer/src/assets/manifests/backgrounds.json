@@ -1,0 +1,25 @@
+{
+  "theme": "Modern Editorial Flat 2D",
+  "backgrounds": [
+    "studio",
+    "office",
+    "data_center",
+    "election",
+    "weather",
+    "city",
+    "laboratory",
+    "court",
+    "market",
+    "newsroom",
+    "hospital",
+    "factory",
+    "cyber",
+    "protest",
+    "generic"
+  ],
+  "formats": [
+    "16:9",
+    "9:16"
+  ],
+  "runtime": "src/effects.tsx"
+}

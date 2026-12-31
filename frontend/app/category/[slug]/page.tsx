@@ -50,27 +50,27 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-      <nav aria-label="Breadcrumb" className="text-sm text-slate-500">
-        <Link href="/" className="hover:text-blue-700">
+      <nav aria-label="Breadcrumb" className="text-sm text-zinc-500">
+        <Link href="/" className="hover:text-white">
           Home
         </Link>
         <span className="mx-2" aria-hidden="true">
           /
         </span>
-        <span className="text-slate-700">{data.category.name}</span>
+        <span className="text-zinc-300">{data.category.name}</span>
       </nav>
 
-      <header className="mt-4 border-b border-slate-200 pb-6">
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-blue-700">
+      <header className="mt-4 border-b border-zinc-800 pb-6">
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-zinc-300">
           Section
         </p>
-        <h1 className="mt-2 font-serif text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">
+        <h1 className="mt-2 font-serif text-3xl font-bold tracking-tight text-zinc-50 sm:text-4xl">
           {data.category.name}
         </h1>
-        <p className="mt-2 max-w-2xl text-base leading-7 text-slate-600">
+        <p className="mt-2 max-w-2xl text-base leading-7 text-zinc-400">
           {data.category.description}
         </p>
-        <p className="mt-3 text-sm text-slate-500">
+        <p className="mt-3 text-sm text-zinc-500">
           {data.total} published {data.total === 1 ? "article" : "articles"}
         </p>
       </header>

@@ -1,6 +1,7 @@
 from datetime import datetime
+from uuid import UUID
 
-from sqlalchemy import func, select
+from sqlalchemy import and_, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import (
@@ -25,6 +26,9 @@ async def _collect_events(
     session: AsyncSession,
     *,
     since: datetime | None,
+    until: datetime | None = None,
+    before_at: datetime | None = None,
+    before_id: UUID | None = None,
     sources: set[str] | None,
     severity: str | None,
     per_source_limit: int,
@@ -34,10 +38,25 @@ async def _collect_events(
     def wanted(source: str) -> bool:
         return sources is None or source in sources
 
-    if wanted("system"):
-        stmt = select(SystemEvent).order_by(SystemEvent.created_at.desc()).limit(per_source_limit)
+    def with_time_filters(stmt, col, id_col):
         if since is not None:
-            stmt = stmt.where(SystemEvent.created_at > since)
+            stmt = stmt.where(col >= since)
+        if until is not None:
+            stmt = stmt.where(col < until)
+        if before_at is not None:
+            condition = col < before_at
+            if before_id is not None:
+                condition = or_(
+                    condition,
+                    and_(col == before_at, id_col < before_id),
+                )
+            stmt = stmt.where(condition)
+        return stmt.order_by(col.desc(), id_col.desc()).limit(per_source_limit)
+
+    if wanted("system"):
+        stmt = with_time_filters(
+            select(SystemEvent), SystemEvent.created_at, SystemEvent.id
+        )
         for row in (await session.execute(stmt)).scalars().all():
             events.append(
                 {
@@ -55,15 +74,13 @@ async def _collect_events(
             )
 
     if wanted("agent"):
-        stmt = (
+        stmt = with_time_filters(
             select(AgentEvent, Agent.name, AgentRun.story_id)
             .outerjoin(AgentRun, AgentRun.id == AgentEvent.agent_run_id)
-            .outerjoin(Agent, Agent.id == AgentRun.agent_id)
-            .order_by(AgentEvent.created_at.desc())
-            .limit(per_source_limit)
+            .outerjoin(Agent, Agent.id == AgentRun.agent_id),
+            AgentEvent.created_at,
+            AgentEvent.id,
         )
-        if since is not None:
-            stmt = stmt.where(AgentEvent.created_at > since)
         for row, agent_name, story_id in (await session.execute(stmt)).all():
             severity_value = "error" if row.event_type.endswith("failed") else "info"
             events.append(
@@ -84,14 +101,13 @@ async def _collect_events(
             )
 
     if wanted("workflow"):
-        stmt = (
-            select(WorkflowTransition, Story.headline)
-            .outerjoin(Story, Story.id == WorkflowTransition.story_id)
-            .order_by(WorkflowTransition.created_at.desc())
-            .limit(per_source_limit)
+        stmt = with_time_filters(
+            select(WorkflowTransition, Story.headline).outerjoin(
+                Story, Story.id == WorkflowTransition.story_id
+            ),
+            WorkflowTransition.created_at,
+            WorkflowTransition.id,
         )
-        if since is not None:
-            stmt = stmt.where(WorkflowTransition.created_at > since)
         for row, headline in (await session.execute(stmt)).all():
             severity_value = "warning" if row.to_state in FAILURE_STATES else "info"
             label = headline or "Story"
@@ -120,10 +136,8 @@ async def _collect_events(
                 }
             )
 
-    if wanted("audit"):
-        stmt = select(AuditLog).order_by(AuditLog.created_at.desc()).limit(per_source_limit)
-        if since is not None:
-            stmt = stmt.where(AuditLog.created_at > since)
+    if wanted("admin") or wanted("audit"):
+        stmt = with_time_filters(select(AuditLog), AuditLog.created_at, AuditLog.id)
         for row in (await session.execute(stmt)).scalars().all():
             lower_action = (row.action or "").lower()
             severity_value = (
@@ -154,17 +168,11 @@ async def _collect_events(
             )
 
     if wanted("ingestion"):
-        stmt = (
-            select(IngestionRun)
-            .order_by(
-                func.coalesce(IngestionRun.finished_at, IngestionRun.started_at).desc()
-            )
-            .limit(per_source_limit)
+        stmt = with_time_filters(
+            select(IngestionRun),
+            func.coalesce(IngestionRun.finished_at, IngestionRun.started_at),
+            IngestionRun.id,
         )
-        if since is not None:
-            stmt = stmt.where(
-                func.coalesce(IngestionRun.finished_at, IngestionRun.started_at) > since
-            )
         for row in (await session.execute(stmt)).scalars().all():
             created = row.finished_at or row.started_at
             severity_value = (
@@ -213,6 +221,41 @@ def _serialize(event: dict) -> dict:
     return data
 
 
+def _event_sort_key(item: dict):
+    return (
+        item.get("created_at") is not None,
+        item.get("created_at") or datetime.min,
+        item.get("id") or "",
+    )
+
+
+async def list_events_page(
+    session: AsyncSession,
+    *,
+    limit: int = 50,
+    since: datetime | None = None,
+    until: datetime | None = None,
+    before_at: datetime | None = None,
+    before_id: UUID | None = None,
+    sources: set[str] | None = None,
+    severity: str | None = None,
+) -> tuple[list[dict], bool]:
+    fetch_limit = max(1, int(limit)) + 1
+    events = await _collect_events(
+        session,
+        since=since,
+        until=until,
+        before_at=before_at,
+        before_id=before_id,
+        sources=sources,
+        severity=severity,
+        per_source_limit=fetch_limit,
+    )
+    events.sort(key=_event_sort_key, reverse=True)
+    has_more = len(events) > int(limit)
+    return [_serialize(event) for event in events[: int(limit)]], has_more
+
+
 async def list_events(
     session: AsyncSession,
     *,
@@ -221,15 +264,14 @@ async def list_events(
     sources: set[str] | None = None,
     severity: str | None = None,
 ) -> list[dict]:
-    events = await _collect_events(
+    items, _ = await list_events_page(
         session,
+        limit=limit,
         since=since,
         sources=sources,
         severity=severity,
-        per_source_limit=max(limit, 50),
     )
-    events.sort(key=lambda item: item.get("created_at") or datetime.min, reverse=True)
-    return [_serialize(event) for event in events[:limit]]
+    return items
 
 
 async def events_since(
@@ -238,12 +280,13 @@ async def events_since(
     since: datetime,
     limit: int = 100,
 ) -> list[dict]:
+    fetch_limit = max(1, int(limit)) + 1
     events = await _collect_events(
         session,
         since=since,
         sources=None,
         severity=None,
-        per_source_limit=max(limit, 50),
+        per_source_limit=fetch_limit,
     )
-    events.sort(key=lambda item: item.get("created_at") or datetime.min)
+    events.sort(key=_event_sort_key)
     return [_serialize(event) for event in events[:limit]]

@@ -41,16 +41,16 @@ function BulletList({
     typeof item === "string" ? item : JSON.stringify(item)
   );
   if (values.length === 0) {
-    return <p className="text-[11px] text-slate-500">{emptyLabel}</p>;
+    return <p className="text-[11px] text-zinc-500">{emptyLabel}</p>;
   }
   const marker =
     tone === "danger"
       ? "text-red-400"
       : tone === "warning"
         ? "text-amber-400"
-        : "text-slate-500";
+        : "text-zinc-500";
   return (
-    <ul className="space-y-1.5 text-xs leading-relaxed text-slate-300">
+    <ul className="space-y-1.5 text-xs leading-relaxed text-zinc-300">
       {values.map((value, index) => (
         <li key={index} className="flex gap-2">
           <span className={`mt-0.5 shrink-0 ${marker}`}>•</span>
@@ -71,7 +71,7 @@ function ResearchCard({ item }: { item: ResearchItem }) {
           <div className="flex flex-wrap items-center gap-2">
             <StatusPill status={item.status} />
             {item.category ? (
-              <span className="rounded-full border border-slate-700 bg-slate-800 px-2 py-0.5 text-[10px] text-slate-300">
+              <span className="rounded-full border border-zinc-700 bg-zinc-800 px-2 py-0.5 text-[10px] text-zinc-300">
                 {humanize(item.category)}
               </span>
             ) : null}
@@ -96,16 +96,16 @@ function ResearchCard({ item }: { item: ResearchItem }) {
             {item.headline}
           </h2>
           {item.research?.findings.topic ? (
-            <div className="mt-1 text-xs text-slate-400">
+            <div className="mt-1 text-xs text-zinc-400">
               Topic: {item.research.findings.topic}
             </div>
           ) : null}
           {item.description ? (
-            <p className="mt-2 max-w-3xl text-xs leading-relaxed text-slate-400">
+            <p className="mt-2 max-w-3xl text-xs leading-relaxed text-zinc-400">
               {truncate(item.description, 220)}
             </p>
           ) : null}
-          <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-slate-500">
+          <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-zinc-500">
             <span>Updated {formatRelativeTime(item.updated_at)}</span>
             <span>Discovered {formatRelativeTime(item.discovered_at)}</span>
             {item.article_title ? (
@@ -114,21 +114,21 @@ function ResearchCard({ item }: { item: ResearchItem }) {
           </div>
         </div>
         <div className="flex shrink-0 flex-wrap items-center gap-2">
-          <div className="rounded-lg border border-slate-800 bg-slate-950/50 px-3 py-2 text-center">
-            <div className="font-mono text-sm text-slate-100">
+          <div className="rounded-lg border border-zinc-800 bg-zinc-950/50 px-3 py-2 text-center">
+            <div className="font-mono text-sm text-zinc-100">
               {item.research?.confidence_score !== null &&
               item.research?.confidence_score !== undefined
                 ? item.research.confidence_score.toFixed(2)
                 : "—"}
             </div>
-            <div className="text-[9px] uppercase tracking-wider text-slate-500">
+            <div className="text-[9px] uppercase tracking-wider text-zinc-500">
               Confidence
             </div>
           </div>
           {item.article_id ? (
             <Link
               href={`/admin/approvals/${item.article_id}`}
-              className="inline-flex items-center gap-1 rounded-md border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-xs text-slate-100 hover:bg-slate-700"
+              className="inline-flex items-center gap-1 rounded-md border border-zinc-700 bg-zinc-800 px-2.5 py-1.5 text-xs text-zinc-100 hover:bg-zinc-700"
             >
               Article
               <ArrowUpRight className="h-3.5 w-3.5" />
@@ -136,7 +136,7 @@ function ResearchCard({ item }: { item: ResearchItem }) {
           ) : null}
           <Link
             href={`/admin/workflows/${item.story_id}`}
-            className="inline-flex items-center gap-1 rounded-md border border-slate-800 px-2.5 py-1.5 text-xs text-slate-400 hover:bg-slate-800 hover:text-slate-200"
+            className="inline-flex items-center gap-1 rounded-md border border-zinc-800 px-2.5 py-1.5 text-xs text-zinc-400 hover:bg-zinc-800 hover:text-zinc-200"
           >
             Workflow
             <ArrowUpRight className="h-3.5 w-3.5" />
@@ -144,51 +144,51 @@ function ResearchCard({ item }: { item: ResearchItem }) {
         </div>
       </div>
 
-      <div className="mt-4 grid grid-cols-2 gap-3 border-t border-slate-800 pt-3 text-xs sm:grid-cols-4">
+      <div className="mt-4 grid grid-cols-2 gap-3 border-t border-zinc-800 pt-3 text-xs sm:grid-cols-4">
         <div>
-          <div className="text-slate-500">Sources</div>
-          <div className="mt-0.5 font-mono text-sm text-slate-100">
+          <div className="text-zinc-500">Sources</div>
+          <div className="mt-0.5 font-mono text-sm text-zinc-100">
             {item.sources_count}
           </div>
         </div>
         <div>
-          <div className="text-slate-500">Claims</div>
-          <div className="mt-0.5 font-mono text-sm text-slate-100">
+          <div className="text-zinc-500">Claims</div>
+          <div className="mt-0.5 font-mono text-sm text-zinc-100">
             {item.claims_count}
           </div>
         </div>
         <div>
-          <div className="text-slate-500">Evidence items</div>
-          <div className="mt-0.5 font-mono text-sm text-slate-100">
+          <div className="text-zinc-500">Evidence items</div>
+          <div className="mt-0.5 font-mono text-sm text-zinc-100">
             {item.evidence_count}
           </div>
         </div>
         <div>
-          <div className="text-slate-500">Article status</div>
-          <div className="mt-0.5 text-slate-300">
+          <div className="text-zinc-500">Article status</div>
+          <div className="mt-0.5 text-zinc-300">
             {item.article_status ? humanize(item.article_status) : "No article"}
           </div>
         </div>
       </div>
 
       {findings ? (
-        <div className="mt-4 space-y-3 border-t border-slate-800 pt-4">
+        <div className="mt-4 space-y-3 border-t border-zinc-800 pt-4">
           {findings.summary ? (
             <div>
-              <div className="mb-1 text-[10px] font-medium uppercase tracking-wider text-slate-500">
+              <div className="mb-1 text-[10px] font-medium uppercase tracking-wider text-zinc-500">
                 Research summary
               </div>
-              <p className="text-xs leading-relaxed text-slate-300">
+              <p className="text-xs leading-relaxed text-zinc-300">
                 {findings.summary}
               </p>
             </div>
           ) : null}
           {findings.recommended_angle ? (
             <div>
-              <div className="mb-1 text-[10px] font-medium uppercase tracking-wider text-slate-500">
+              <div className="mb-1 text-[10px] font-medium uppercase tracking-wider text-zinc-500">
                 Recommended angle
               </div>
-              <p className="text-xs leading-relaxed text-slate-300">
+              <p className="text-xs leading-relaxed text-zinc-300">
                 {findings.recommended_angle}
               </p>
             </div>
@@ -196,13 +196,13 @@ function ResearchCard({ item }: { item: ResearchItem }) {
 
           <div className="grid gap-4 md:grid-cols-2">
             <div>
-              <div className="mb-1 text-[10px] font-medium uppercase tracking-wider text-slate-500">
+              <div className="mb-1 text-[10px] font-medium uppercase tracking-wider text-zinc-500">
                 Key facts
               </div>
               <BulletList items={findings.key_facts} emptyLabel="No key facts recorded." />
             </div>
             <div>
-              <div className="mb-1 text-[10px] font-medium uppercase tracking-wider text-slate-500">
+              <div className="mb-1 text-[10px] font-medium uppercase tracking-wider text-zinc-500">
                 Unverified claims
               </div>
               <BulletList
@@ -212,7 +212,7 @@ function ResearchCard({ item }: { item: ResearchItem }) {
               />
             </div>
             <div>
-              <div className="mb-1 text-[10px] font-medium uppercase tracking-wider text-slate-500">
+              <div className="mb-1 text-[10px] font-medium uppercase tracking-wider text-zinc-500">
                 Missing information
               </div>
               <BulletList
@@ -222,7 +222,7 @@ function ResearchCard({ item }: { item: ResearchItem }) {
               />
             </div>
             <div>
-              <div className="mb-1 text-[10px] font-medium uppercase tracking-wider text-slate-500">
+              <div className="mb-1 text-[10px] font-medium uppercase tracking-wider text-zinc-500">
                 Contradictions
               </div>
               <BulletList
@@ -233,11 +233,11 @@ function ResearchCard({ item }: { item: ResearchItem }) {
             </div>
           </div>
 
-          <details className="rounded-lg border border-slate-800 bg-slate-950/40 px-3 py-2 text-xs">
-            <summary className="cursor-pointer select-none text-slate-400 hover:text-slate-200">
+          <details className="rounded-lg border border-zinc-800 bg-zinc-950/40 px-3 py-2 text-xs">
+            <summary className="cursor-pointer select-none text-zinc-400 hover:text-zinc-200">
               Validation & raw findings
             </summary>
-            <pre className="mt-2 max-h-72 overflow-auto whitespace-pre-wrap break-words font-mono text-[10px] leading-relaxed text-slate-300">
+            <pre className="mt-2 max-h-72 overflow-auto whitespace-pre-wrap break-words font-mono text-[10px] leading-relaxed text-zinc-300">
               {JSON.stringify(
                 {
                   validation: findings.validation,
@@ -250,18 +250,18 @@ function ResearchCard({ item }: { item: ResearchItem }) {
           </details>
         </div>
       ) : (
-        <div className="mt-4 rounded-lg border border-dashed border-slate-700 px-4 py-4 text-center text-xs text-slate-500">
+        <div className="mt-4 rounded-lg border border-dashed border-zinc-700 px-4 py-4 text-center text-xs text-zinc-500">
           No research report generated for this story yet.
         </div>
       )}
 
       {factCheck && factCheck.report ? (
-        <details className="mt-3 rounded-lg border border-slate-800 bg-slate-950/40 px-3 py-2 text-xs">
+        <details className="mt-3 rounded-lg border border-zinc-800 bg-zinc-950/40 px-3 py-2 text-xs">
           <summary className="flex cursor-pointer select-none items-center gap-2 text-amber-200 hover:text-amber-100">
             <ShieldAlert className="h-3.5 w-3.5" />
             Fact-check report · {humanize(factCheck.decision)}
             {factCheck.created_at ? (
-              <span className="text-[10px] font-normal text-slate-500">
+              <span className="text-[10px] font-normal text-zinc-500">
                 ({formatDateTime(factCheck.created_at)})
               </span>
             ) : null}
@@ -270,24 +270,24 @@ function ResearchCard({ item }: { item: ResearchItem }) {
             {factCheck.report.verified_claims &&
             factCheck.report.verified_claims.length > 0 ? (
               <div>
-                <div className="mb-1.5 text-[10px] font-medium uppercase tracking-wider text-slate-500">
+                <div className="mb-1.5 text-[10px] font-medium uppercase tracking-wider text-zinc-500">
                   Verified claims
                 </div>
                 <div className="space-y-2">
                   {factCheck.report.verified_claims.map((claim, index) => (
                     <div
                       key={index}
-                      className="rounded border border-slate-800 bg-slate-900/60 p-2.5"
+                      className="rounded border border-zinc-800 bg-zinc-900/60 p-2.5"
                     >
                       <div className="flex flex-wrap items-center gap-2">
                         <StatusPill
                           status={claim.status}
                           label={humanize(claim.status)}
                         />
-                        <span className="text-slate-200">{claim.claim}</span>
+                        <span className="text-zinc-200">{claim.claim}</span>
                       </div>
                       {claim.evidence_excerpt ? (
-                        <p className="mt-1.5 italic text-slate-400">
+                        <p className="mt-1.5 italic text-zinc-400">
                           “{claim.evidence_excerpt}”
                         </p>
                       ) : null}
@@ -296,7 +296,7 @@ function ResearchCard({ item }: { item: ResearchItem }) {
                           href={claim.evidence_url}
                           target="_blank"
                           rel="noreferrer"
-                          className="mt-1 block break-all text-[10px] text-blue-400 hover:underline"
+                          className="mt-1 block break-all text-[10px] text-zinc-300 hover:underline"
                         >
                           {claim.evidence_url}
                         </a>
@@ -308,7 +308,7 @@ function ResearchCard({ item }: { item: ResearchItem }) {
             ) : null}
             <div className="grid gap-4 md:grid-cols-2">
               <div>
-                <div className="mb-1 text-[10px] font-medium uppercase tracking-wider text-slate-500">
+                <div className="mb-1 text-[10px] font-medium uppercase tracking-wider text-zinc-500">
                   Unsupported claims
                 </div>
                 <BulletList
@@ -318,7 +318,7 @@ function ResearchCard({ item }: { item: ResearchItem }) {
                 />
               </div>
               <div>
-                <div className="mb-1 text-[10px] font-medium uppercase tracking-wider text-slate-500">
+                <div className="mb-1 text-[10px] font-medium uppercase tracking-wider text-zinc-500">
                   Recommendations
                 </div>
                 <BulletList
@@ -373,17 +373,17 @@ export default function ResearchPage() {
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative w-full max-w-md">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-zinc-500" />
           <input
             type="search"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Filter research by story, topic, or summary…"
-            className="h-9 w-full rounded-md border border-slate-700 bg-slate-900 pl-9 pr-3 text-sm text-white placeholder:text-slate-600 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/25"
+            className="h-9 w-full rounded-md border border-zinc-700 bg-zinc-900 pl-9 pr-3 text-sm text-white placeholder:text-zinc-400 focus:border-zinc-500 focus:outline-none focus:ring-2 focus:ring-zinc-500/25"
           />
         </div>
         {data ? (
-          <div className="text-[11px] text-slate-500">
+          <div className="text-[11px] text-zinc-500">
             {items.length} of {data.items.length} research item
             {data.items.length === 1 ? "" : "s"} · updated{" "}
             {formatRelativeTime(data.generated_at)}

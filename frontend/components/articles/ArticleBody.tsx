@@ -26,13 +26,13 @@ function renderBlocks(blocks: unknown, keyPrefix: string): ReactNode[] {
       const level = typeof block.level === "number" ? block.level : 2;
       if (level <= 2) {
         nodes.push(
-          <h2 key={key} className="mt-9 font-serif text-2xl font-bold tracking-tight text-slate-950 first:mt-0">
+          <h2 key={key} className="mt-9 font-serif text-2xl font-bold tracking-tight text-zinc-50 first:mt-0">
             {text}
           </h2>
         );
       } else {
         nodes.push(
-          <h3 key={key} className="mt-7 text-xl font-semibold tracking-tight text-slate-900">
+          <h3 key={key} className="mt-7 text-xl font-semibold tracking-tight text-zinc-100">
             {text}
           </h3>
         );
@@ -51,7 +51,7 @@ function renderBlocks(blocks: unknown, keyPrefix: string): ReactNode[] {
       const items = asStringArray(block.items);
       if (items.length === 0) return;
       nodes.push(
-        <ul key={key} className="mt-5 list-disc space-y-2 pl-6 text-[1.05rem] leading-8 text-slate-700">
+        <ul key={key} className="mt-5 list-disc space-y-2 pl-6 text-[1.05rem] leading-8 text-zinc-300">
           {items.map((item, itemIndex) => (
             <li key={`${key}-${itemIndex}`}>{item}</li>
           ))}
@@ -68,11 +68,11 @@ function renderBlocks(blocks: unknown, keyPrefix: string): ReactNode[] {
       nodes.push(
         <blockquote
           key={key}
-          className="mt-6 border-l-4 border-blue-600 bg-blue-50/60 px-5 py-4 font-serif text-xl leading-8 text-slate-800"
+          className="mt-6 border-l-4 border-zinc-600 bg-zinc-800/60 px-5 py-4 font-serif text-xl leading-8 text-zinc-200"
         >
-          <p className="!mt-0 !text-xl !leading-8 !text-slate-800">{text}</p>
+          <p className="!mt-0 !text-xl !leading-8 !text-zinc-200">{text}</p>
           {attribution ? (
-            <footer className="mt-2 text-sm font-sans text-slate-600">— {attribution}</footer>
+            <footer className="mt-2 text-sm font-sans text-zinc-400">— {attribution}</footer>
           ) : null}
         </blockquote>
       );
@@ -94,7 +94,7 @@ function renderSections(sections: unknown, keyPrefix: string): ReactNode[] {
 
     if (heading) {
       nodes.push(
-        <h2 key={`${key}-heading`} className="mt-9 font-serif text-2xl font-bold tracking-tight text-slate-950 first:mt-0">
+        <h2 key={`${key}-heading`} className="mt-9 font-serif text-2xl font-bold tracking-tight text-zinc-50 first:mt-0">
           {heading}
         </h2>
       );
@@ -125,7 +125,7 @@ export function ArticleBody({ content }: { content: unknown }) {
 
   if (nodes.length === 0) {
     return (
-      <p className="text-slate-600">
+      <p className="text-zinc-400">
         The full text of this article is not available yet.
       </p>
     );

@@ -5,7 +5,7 @@ import { PolicyPage } from "@/components/content/PolicyPage";
 export const metadata: Metadata = {
   title: "Editorial Policy",
   description:
-    "NewsForge AI editorial standards: sourcing, fact-checking, use of AI, human approval, corrections and advertising independence.",
+    "Grey Box editorial standards: sourcing, fact-checking, use of AI, human approval, corrections and advertising independence.",
   alternates: { canonical: "/editorial-policy" },
 };
 
@@ -13,7 +13,7 @@ const sections = [
   {
     heading: "Our mission and values",
     paragraphs: [
-      "NewsForge AI exists to help readers understand the world through accurate, useful and clearly sourced journalism. Our editorial decisions are guided by accuracy, fairness, transparency and independence.",
+      "Grey Box exists to help readers understand the world through accurate, useful and clearly sourced journalism. Our editorial decisions are guided by accuracy, fairness, transparency and independence.",
       "We cover technology, artificial intelligence, business, science, health and world affairs. We aim to explain how events and technologies affect people and to distinguish verified facts from claims, predictions and opinions.",
     ],
   },
@@ -34,7 +34,7 @@ const sections = [
   {
     heading: "Use of AI and human responsibility",
     paragraphs: [
-      "NewsForge uses AI agents to assist with research, fact-checking, drafting, search-engine metadata and editorial review. AI tools are not authors with independent authority: they operate inside a controlled workflow that enforces stage-by-stage permissions.",
+      "Grey Box uses AI agents to assist with research, fact-checking, drafting, search-engine metadata and editorial review. AI tools are not authors with independent authority: they operate inside a controlled workflow that enforces stage-by-stage permissions.",
       "No AI agent can approve or publish an article on its own. Every article requires explicit human approval before publication, and the human editor can approve, reject or request revisions. The Editor-in-Chief role is advisory and cannot bypass fact-checking or override human approval.",
     ],
   },
@@ -54,7 +54,7 @@ const sections = [
   {
     heading: "Independence and advertising",
     paragraphs: [
-      "Editorial decisions are not for sale. If NewsForge displays advertising in the future, advertising will be clearly distinguished from editorial content, and advertisers will not be permitted to influence reporting, headlines, rankings or fact-checking decisions.",
+      "Editorial decisions are not for sale. If Grey Box displays advertising in the future, advertising will be clearly distinguished from editorial content, and advertisers will not be permitted to influence reporting, headlines, rankings or fact-checking decisions.",
       "We do not publish sponsored content disguised as news. Any future sponsored or affiliate content will be clearly labelled and separated from our independent editorial work.",
     ],
   },
@@ -65,7 +65,7 @@ export default function EditorialPolicyPage() {
     <PolicyPage
       eyebrow="Standards"
       title="Editorial Policy"
-      intro="These standards govern how NewsForge AI gathers, checks, writes, reviews and corrects its journalism."
+      intro="These standards govern how Grey Box gathers, checks, writes, reviews and corrects its journalism."
       updated="December 29, 2026"
       sections={sections}
     />

@@ -7,6 +7,7 @@ import {
   AlertTriangle,
   ArrowUpRight,
   Bot,
+  Building2,
   Clock,
   Cpu,
   DollarSign,
@@ -18,6 +19,7 @@ import {
   Timer,
 } from "lucide-react";
 
+import { AgentOffice } from "@/components/admin/AgentOffice";
 import { useAdminAuth } from "@/components/admin/AdminAuthProvider";
 import {
   AdminButton,
@@ -94,6 +96,7 @@ export default function AgentsPage() {
     10000
   );
   const { permissions, csrfToken } = useAdminAuth();
+  const [tab, setTab] = useState<"office" | "directory">("office");
   const [filter, setFilter] = useState("all");
   const [modal, setModal] = useState<{
     agent: AgentSummary;
@@ -169,7 +172,7 @@ export default function AgentsPage() {
       <PageHeader
         eyebrow="Agents"
         title="Agent fleet"
-        description="Monitor live agent activity, pause or resume autonomous work, and inspect failures before retrying."
+        description="Watch the live animated agent office or open the directory to inspect runs, pause/resume agents, and review failures."
         actions={
           <AdminButton variant="outline" size="sm" onClick={reload}>
             <RefreshCw className="h-3.5 w-3.5" />
@@ -196,6 +199,46 @@ export default function AgentsPage() {
         <>
           {error ? <ErrorBanner message={error} onRetry={reload} /> : null}
 
+          <div className="flex flex-wrap items-center gap-1.5 border-b border-zinc-800 pb-3">
+            {(
+              [
+                { key: "office" as const, label: "Office", icon: Building2 },
+                { key: "directory" as const, label: "Directory", icon: Bot },
+              ]
+            ).map((item) => {
+              const Icon = item.icon;
+              const active = tab === item.key;
+              return (
+                <button
+                  key={item.key}
+                  type="button"
+                  onClick={() => setTab(item.key)}
+                  className={cn(
+                    "inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+                    active
+                      ? "bg-zinc-600/20 text-zinc-300 ring-1 ring-inset ring-zinc-500/30"
+                      : "text-zinc-400 hover:bg-zinc-800/60 hover:text-zinc-200"
+                  )}
+                >
+                  <Icon className="h-4 w-4" />
+                  {item.label}
+                  <span className="rounded bg-zinc-800 px-1.5 py-0.5 font-mono text-[10px] text-zinc-400">
+                    {agents.length}
+                  </span>
+                </button>
+              );
+            })}
+            <span className="ml-auto text-[11px] text-zinc-500">
+              {tab === "office"
+                ? "Live animated office · default view"
+                : "Directory view · controls & run stats"}
+            </span>
+          </div>
+
+          {tab === "office" ? (
+            <AgentOffice agents={agents} />
+          ) : (
+            <>
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <StatCard
               label="Working now"
@@ -237,8 +280,8 @@ export default function AgentsPage() {
                   className={cn(
                     "rounded-md border px-3 py-1.5 text-xs font-medium transition-colors",
                     filter === item.key
-                      ? "border-blue-500/40 bg-blue-600/20 text-blue-200"
-                      : "border-slate-800 bg-slate-900 text-slate-400 hover:text-slate-200"
+                      ? "border-zinc-500/40 bg-zinc-600/20 text-zinc-300"
+                      : "border-zinc-800 bg-zinc-900 text-zinc-400 hover:text-zinc-200"
                   )}
                 >
                   {item.label}
@@ -248,7 +291,7 @@ export default function AgentsPage() {
                 </button>
               ))}
             </div>
-            <div className="text-[11px] text-slate-500">
+            <div className="text-[11px] text-zinc-500">
               Auto-refreshes every 10 seconds
             </div>
           </div>
@@ -274,10 +317,10 @@ export default function AgentsPage() {
                           className={cn(
                             "flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border",
                             agent.status === "working"
-                              ? "border-blue-500/30 bg-blue-500/10 text-blue-300"
+                              ? "border-zinc-500/30 bg-zinc-500/10 text-zinc-300"
                               : agent.status === "paused"
                                 ? "border-amber-500/30 bg-amber-500/10 text-amber-300"
-                                : "border-slate-700 bg-slate-800 text-slate-300"
+                                : "border-zinc-700 bg-zinc-800 text-zinc-300"
                           )}
                         >
                           <Bot className="h-5 w-5" />
@@ -289,9 +332,9 @@ export default function AgentsPage() {
                             </h2>
                             <StatusPill status={agent.status} />
                           </div>
-                          <div className="mt-0.5 text-xs text-slate-500">
+                          <div className="mt-0.5 text-xs text-zinc-500">
                             {humanize(agent.role)} · {agent.provider ?? "deepseek"} /{" "}
-                            <span className="font-mono text-slate-400">
+                            <span className="font-mono text-zinc-400">
                               {agent.model ?? "—"}
                             </span>
                           </div>
@@ -299,7 +342,7 @@ export default function AgentsPage() {
                       </div>
                       <Link
                         href={`/admin/agents/${agent.id}`}
-                        className="inline-flex shrink-0 items-center gap-1 rounded-md border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs font-medium text-slate-300 transition-colors hover:bg-slate-800 hover:text-white"
+                        className="inline-flex shrink-0 items-center gap-1 rounded-md border border-zinc-700 bg-zinc-900 px-2.5 py-1.5 text-xs font-medium text-zinc-300 transition-colors hover:bg-zinc-800 hover:text-white"
                       >
                         Inspect
                         <ArrowUpRight className="h-3.5 w-3.5" />
@@ -307,27 +350,27 @@ export default function AgentsPage() {
                     </div>
 
                     {agent.description ? (
-                      <p className="mt-3 text-xs leading-relaxed text-slate-400">
+                      <p className="mt-3 text-xs leading-relaxed text-zinc-400">
                         {agent.description}
                       </p>
                     ) : null}
 
-                    <div className="mt-3 rounded-lg border border-slate-800 bg-slate-950/50 px-3 py-2.5">
+                    <div className="mt-3 rounded-lg border border-zinc-800 bg-zinc-950/50 px-3 py-2.5">
                       {agent.current_task ? (
                         <div>
-                          <div className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-wider text-blue-300">
-                            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-blue-400" />
+                          <div className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-wider text-zinc-300">
+                            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-zinc-500" />
                             Current task
                           </div>
-                          <div className="mt-1 text-sm text-slate-200">
+                          <div className="mt-1 text-sm text-zinc-200">
                             {humanize(agent.current_task.task_type)}
                           </div>
-                          <div className="mt-0.5 text-xs text-slate-400">
+                          <div className="mt-0.5 text-xs text-zinc-400">
                             {agent.current_task.story_headline
                               ? truncate(agent.current_task.story_headline, 100)
                               : "No story linked"}
                           </div>
-                          <div className="mt-1 inline-flex items-center gap-1 text-[10px] text-slate-500">
+                          <div className="mt-1 inline-flex items-center gap-1 text-[10px] text-zinc-500">
                             <Clock className="h-3 w-3" />
                             Started {formatRelativeTime(agent.current_task.started_at)}
                           </div>
@@ -338,10 +381,10 @@ export default function AgentsPage() {
                             <Pause className="h-3 w-3" />
                             Paused
                           </div>
-                          <div className="mt-1 text-xs text-slate-300">
+                          <div className="mt-1 text-xs text-zinc-300">
                             {agent.paused_reason}
                           </div>
-                          <div className="mt-0.5 text-[10px] text-slate-500">
+                          <div className="mt-0.5 text-[10px] text-zinc-500">
                             by {agent.paused_by ?? "system"} ·{" "}
                             {formatRelativeTime(agent.control_updated_at)}
                           </div>
@@ -349,18 +392,18 @@ export default function AgentsPage() {
                       ) : agent.latest_run ? (
                         <div>
                           <div className="flex items-center justify-between gap-2">
-                            <span className="text-[11px] font-medium uppercase tracking-wider text-slate-500">
+                            <span className="text-[11px] font-medium uppercase tracking-wider text-zinc-500">
                               Latest run
                             </span>
                             <StatusPill status={agent.latest_run.status} />
                           </div>
-                          <div className="mt-1 text-xs text-slate-300">
+                          <div className="mt-1 text-xs text-zinc-300">
                             {humanize(agent.latest_run.task_type)}
                             {agent.latest_run.story_headline
                               ? ` — ${truncate(agent.latest_run.story_headline, 70)}`
                               : ""}
                           </div>
-                          <div className="mt-0.5 text-[10px] text-slate-500">
+                          <div className="mt-0.5 text-[10px] text-zinc-500">
                             {formatRelativeTime(
                               agent.latest_run.finished_at ??
                                 agent.latest_run.started_at
@@ -369,7 +412,7 @@ export default function AgentsPage() {
                           </div>
                         </div>
                       ) : (
-                        <div className="text-xs text-slate-500">
+                        <div className="text-xs text-zinc-500">
                           No task or run history yet. This agent is idle.
                         </div>
                       )}
@@ -377,18 +420,18 @@ export default function AgentsPage() {
 
                     <div className="mt-4 grid grid-cols-2 gap-3 text-xs sm:grid-cols-4">
                       <div>
-                        <div className="text-slate-500">Runs 30d</div>
-                        <div className="mt-0.5 font-mono text-sm text-slate-100">
+                        <div className="text-zinc-500">Runs 30d</div>
+                        <div className="mt-0.5 font-mono text-sm text-zinc-100">
                           {formatNumber(agent.runs_total_30d)}
                         </div>
                       </div>
                       <div>
-                        <div className="text-slate-500">Success</div>
+                        <div className="text-zinc-500">Success</div>
                         <div
                           className={cn(
                             "mt-0.5 font-mono text-sm",
                             successRate === null
-                              ? "text-slate-500"
+                              ? "text-zinc-500"
                               : successRate >= 0.9
                                 ? "text-emerald-300"
                                 : successRate >= 0.7
@@ -400,39 +443,39 @@ export default function AgentsPage() {
                         </div>
                       </div>
                       <div>
-                        <div className="text-slate-500">Failures 30d</div>
+                        <div className="text-zinc-500">Failures 30d</div>
                         <div
                           className={cn(
                             "mt-0.5 font-mono text-sm",
                             agent.runs_failed_30d > 0
                               ? "text-amber-300"
-                              : "text-slate-100"
+                              : "text-zinc-100"
                           )}
                         >
                           {formatNumber(agent.runs_failed_30d)}
                         </div>
                       </div>
                       <div>
-                        <div className="text-slate-500">Avg duration</div>
-                        <div className="mt-0.5 font-mono text-sm text-slate-100">
+                        <div className="text-zinc-500">Avg duration</div>
+                        <div className="mt-0.5 font-mono text-sm text-zinc-100">
                           {formatDurationMs(agent.avg_duration_ms_30d)}
                         </div>
                       </div>
                       <div>
-                        <div className="text-slate-500">Tokens 30d</div>
-                        <div className="mt-0.5 font-mono text-sm text-slate-100">
+                        <div className="text-zinc-500">Tokens 30d</div>
+                        <div className="mt-0.5 font-mono text-sm text-zinc-100">
                           {formatCompactNumber(agent.tokens_30d)}
                         </div>
                       </div>
                       <div>
-                        <div className="text-slate-500">Cost 30d</div>
-                        <div className="mt-0.5 font-mono text-sm text-slate-100">
+                        <div className="text-zinc-500">Cost 30d</div>
+                        <div className="mt-0.5 font-mono text-sm text-zinc-100">
                           {formatUsd(agent.cost_usd_30d)}
                         </div>
                       </div>
                       <div className="col-span-2">
-                        <div className="text-slate-500">Last success</div>
-                        <div className="mt-0.5 text-slate-300">
+                        <div className="text-zinc-500">Last success</div>
+                        <div className="mt-0.5 text-zinc-300">
                           {formatRelativeTime(agent.last_success_at)}
                         </div>
                       </div>
@@ -446,7 +489,7 @@ export default function AgentsPage() {
                     ) : null}
 
                     {permissions.can_control_agents ? (
-                      <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-800 pt-4">
+                      <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-zinc-800 pt-4">
                         {agent.is_paused ? (
                           <AdminButton
                             variant="success"
@@ -485,7 +528,7 @@ export default function AgentsPage() {
                             Enable
                           </AdminButton>
                         )}
-                        <div className="ml-auto inline-flex items-center gap-1 text-[10px] text-slate-600">
+                        <div className="ml-auto inline-flex items-center gap-1 text-[10px] text-zinc-400">
                           <Timer className="h-3 w-3" />
                           Control changes are audited
                         </div>
@@ -495,6 +538,8 @@ export default function AgentsPage() {
                 );
               })}
             </div>
+          )}
+            </>
           )}
         </>
       ) : null}
@@ -528,18 +573,18 @@ export default function AgentsPage() {
         {modal ? (
           <div className="space-y-4">
             {actionError ? <ErrorBanner message={actionError} /> : null}
-            <div className="rounded-lg border border-slate-800 bg-slate-950/60 px-3 py-2.5 text-xs text-slate-400">
+            <div className="rounded-lg border border-zinc-800 bg-zinc-950/60 px-3 py-2.5 text-xs text-zinc-400">
               Agent:{" "}
-              <span className="font-medium text-slate-100">{modal.agent.name}</span>
-              <span className="mx-1.5 text-slate-600">·</span>
+              <span className="font-medium text-zinc-100">{modal.agent.name}</span>
+              <span className="mx-1.5 text-zinc-400">·</span>
               Status:{" "}
-              <span className="text-slate-200">{humanize(modal.agent.status)}</span>
+              <span className="text-zinc-200">{humanize(modal.agent.status)}</span>
             </div>
             {modal.action === "pause" ? (
               <div>
                 <label
                   htmlFor="pause-reason"
-                  className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-slate-400"
+                  className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-zinc-400"
                 >
                   Reason (optional)
                 </label>
@@ -550,9 +595,9 @@ export default function AgentsPage() {
                   value={reason}
                   onChange={(event) => setReason(event.target.value)}
                   placeholder="Why is this agent being paused?"
-                  className="w-full rounded-lg border border-slate-700 bg-slate-950/70 px-3 py-2 text-sm text-white placeholder:text-slate-600 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/25"
+                  className="w-full rounded-lg border border-zinc-700 bg-zinc-950/70 px-3 py-2 text-sm text-white placeholder:text-zinc-400 focus:border-zinc-500 focus:outline-none focus:ring-2 focus:ring-zinc-500/25"
                 />
-                <div className="mt-1 text-right text-[10px] text-slate-600">
+                <div className="mt-1 text-right text-[10px] text-zinc-400">
                   {reason.length}/500
                 </div>
               </div>

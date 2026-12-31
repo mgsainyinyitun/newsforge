@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: VideoPageProps): Promise<Meta
       type: "video.other",
       url: canonical,
       title: video.title,
-      siteName: "NewsForge AI",
+      siteName: "Grey Box Media",
       images: image ? [image] : [],
     },
     twitter: {
@@ -69,38 +69,38 @@ export default async function VideoDetailPage({ params }: VideoPageProps) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
-      <nav aria-label="Breadcrumb" className="mx-auto max-w-4xl text-sm text-slate-500">
-        <Link href="/" className="hover:text-blue-700">
+      <nav aria-label="Breadcrumb" className="mx-auto max-w-4xl text-sm text-zinc-500">
+        <Link href="/" className="hover:text-white">
           Home
         </Link>
         <span className="mx-2" aria-hidden="true">
           /
         </span>
-        <Link href="/videos" className="hover:text-blue-700">
+        <Link href="/videos" className="hover:text-white">
           Videos
         </Link>
         <span className="mx-2" aria-hidden="true">
           /
         </span>
-        <span className="text-slate-700">{isShort ? "Short" : "Explainer"}</span>
+        <span className="text-zinc-300">{isShort ? "Short" : "Explainer"}</span>
       </nav>
 
       <article className="mx-auto mt-6 max-w-4xl">
         <header>
-          <span className="inline-flex items-center rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-blue-700">
+          <span className="inline-flex items-center rounded-full border border-zinc-800 bg-zinc-800 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-zinc-300">
             {isShort ? "Short · 9:16" : "Explainer · 16:9"}
           </span>
-          <h1 className="mt-3 text-balance font-serif text-3xl font-bold leading-tight tracking-tight text-slate-950 sm:text-4xl">
+          <h1 className="mt-3 text-balance font-serif text-3xl font-bold leading-tight tracking-tight text-zinc-50 sm:text-4xl">
             {video.title}
           </h1>
-          <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 border-y border-slate-200 py-4 text-sm text-slate-600">
+          <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 border-y border-zinc-800 py-4 text-sm text-zinc-400">
             <span className="inline-flex items-center gap-1.5">
-              <CalendarDays className="h-4 w-4 text-slate-400" />
+              <CalendarDays className="h-4 w-4 text-zinc-400" />
               {formatDateTime(video.published_at)}
             </span>
             {video.duration_seconds ? (
               <span className="inline-flex items-center gap-1.5">
-                <Clock className="h-4 w-4 text-slate-400" />
+                <Clock className="h-4 w-4 text-zinc-400" />
                 {durationLabel(video.duration_seconds)}
               </span>
             ) : null}
@@ -108,7 +108,7 @@ export default async function VideoDetailPage({ params }: VideoPageProps) {
         </header>
 
         <div
-          className={`mt-6 overflow-hidden rounded-xl border border-slate-200 bg-black ${
+          className={`mt-6 overflow-hidden rounded-xl border border-zinc-800 bg-black ${
             isShort ? "mx-auto max-w-sm" : ""
           }`}
         >
@@ -122,7 +122,7 @@ export default async function VideoDetailPage({ params }: VideoPageProps) {
               src={video.video_url}
             />
           ) : (
-            <div className="flex min-h-[260px] items-center justify-center p-8 text-center text-sm text-slate-300">
+            <div className="flex min-h-[260px] items-center justify-center p-8 text-center text-sm text-zinc-300">
               The video file is not available yet.
             </div>
           )}
@@ -132,13 +132,13 @@ export default async function VideoDetailPage({ params }: VideoPageProps) {
           <div className="mx-auto mt-6 flex max-w-[46rem] flex-wrap gap-3">
             <Link
               href={`/article/${video.article.slug}`}
-              className="inline-flex h-10 items-center gap-2 rounded-md bg-blue-700 px-4 text-sm font-medium text-white hover:bg-blue-800"
+              className="inline-flex h-10 items-center gap-2 rounded-md bg-zinc-700 px-4 text-sm font-medium text-white hover:bg-zinc-600"
             >
               Read the full article <ArrowRight className="h-4 w-4" />
             </Link>
             <Link
               href="/videos"
-              className="inline-flex h-10 items-center gap-2 rounded-md border border-slate-200 bg-white px-4 text-sm font-medium text-slate-700 hover:bg-slate-50"
+              className="inline-flex h-10 items-center gap-2 rounded-md border border-zinc-800 bg-zinc-900 px-4 text-sm font-medium text-zinc-300 hover:bg-zinc-800/60"
             >
               <ArrowLeft className="h-4 w-4" /> All videos
             </Link>
@@ -147,11 +147,11 @@ export default async function VideoDetailPage({ params }: VideoPageProps) {
 
         <div className="mx-auto mt-8 max-w-[46rem]">
           {video.transcript ? (
-            <section className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6">
-              <h2 className="font-serif text-xl font-bold tracking-tight text-slate-950">
+            <section className="rounded-xl border border-zinc-800 bg-zinc-900 p-5 sm:p-6">
+              <h2 className="font-serif text-xl font-bold tracking-tight text-zinc-50">
                 Transcript
               </h2>
-              <div className="mt-3 space-y-3 text-base leading-7 text-slate-700">
+              <div className="mt-3 space-y-3 text-base leading-7 text-zinc-300">
                 {video.transcript.split(/\n{2,}/).map((paragraph, index) => (
                   <p key={index}>{paragraph}</p>
                 ))}

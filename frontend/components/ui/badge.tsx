@@ -8,10 +8,10 @@ export const badgeVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-blue-700 text-white",
-        secondary: "bg-slate-100 text-slate-700",
-        outline: "border border-slate-200 text-slate-700",
-        accent: "bg-blue-50 text-blue-700",
+        default: "bg-zinc-700 text-white",
+        secondary: "bg-zinc-800 text-zinc-300",
+        outline: "border border-zinc-800 text-zinc-300",
+        accent: "bg-zinc-800 text-zinc-300",
       },
     },
     defaultVariants: {

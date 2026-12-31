@@ -205,7 +205,7 @@ async def ensure_admin_user(
     if user is None:
         user = AdminUser(
             email=normalized,
-            name=(name or "NewsForge Administrator")[:200],
+            name=(name or "Grey Box Administrator")[:200],
             role=role,
             password_hash=hash_password(password),
             is_active=True,

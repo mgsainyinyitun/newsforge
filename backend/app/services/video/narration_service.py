@@ -1,15 +1,25 @@
-import asyncio
 import hashlib
-import json
 import re
 from pathlib import Path
 from uuid import UUID
 
-from sqlalchemy import delete, select
-from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import delete
 
 from app.core.config import settings
-from app.models import Article, Video, VideoAsset, VideoStoryboard
+from app.models import Video, VideoAsset, VideoStoryboard
+from app.schemas.video.delivery import DeliveryDirection
+from app.services.settings_service import get_effective_settings
+from app.services.video.tts.alignment import (
+    build_pause_aware_captions,
+    detect_silences,
+)
+from app.services.video.tts.audio_utils import concat_audio
+from app.services.video.tts.base import TTSResult
+from app.services.video.tts.factory import create_provider
+from app.services.video.tts.ssml_builder import (
+    effective_speaking_rate,
+    sanitize_delivery,
+)
 from app.services.video.video_service import (
     get_video_detail,
     iso,
@@ -17,8 +27,8 @@ from app.services.video.video_service import (
     utcnow,
 )
 
-DEFAULT_VOICE = "en-US-AriaNeural"
-TICKS_PER_SECOND = 10_000_000
+DEFAULT_EDGE_VOICE = "en-US-AriaNeural"
+DEFAULT_GOOGLE_VOICE = "en-US-Chirp3-HD-Charon"
 
 
 def _safe_text(value) -> str:
@@ -63,32 +73,6 @@ def _write_vtt(cues: list[dict], path: Path) -> None:
         lines.append(cue["text"])
         lines.append("")
     path.write_text("\n".join(lines), encoding="utf-8")
-
-
-async def _audio_duration(path: Path) -> float | None:
-    try:
-        proc = await asyncio.create_subprocess_exec(
-            "ffprobe",
-            "-v",
-            "error",
-            "-show_entries",
-            "format=duration",
-            "-of",
-            "json",
-            str(path),
-            stdout=asyncio.subprocess.PIPE,
-            stderr=asyncio.subprocess.PIPE,
-        )
-        stdout, _ = await proc.communicate()
-        if proc.returncode != 0:
-            return None
-        payload = json.loads((stdout or b"{}").decode("utf-8", errors="replace"))
-        duration = float((payload.get("format") or {}).get("duration") or 0)
-        return duration if duration > 0 else None
-    except FileNotFoundError:
-        return None
-    except Exception:
-        return None
 
 
 def _captions_from_boundaries(
@@ -144,77 +128,36 @@ def _captions_from_boundaries(
     return cues
 
 
-async def _synthesize_scene(
-    text: str,
-    destination: Path,
-    *,
-    voice: str,
-) -> tuple[list[dict], float]:
-    import edge_tts
-
-    destination.parent.mkdir(parents=True, exist_ok=True)
-    communicate = edge_tts.Communicate(text, voice, boundary="WordBoundary")
-    audio = bytearray()
-    raw_boundaries: list[dict] = []
-    async for chunk in communicate.stream():
-        if chunk.get("type") == "audio":
-            audio.extend(chunk.get("data") or b"")
-        elif chunk.get("type") == "WordBoundary":
-            offset = float(chunk.get("offset") or 0) / TICKS_PER_SECOND
-            duration = float(chunk.get("duration") or 0) / TICKS_PER_SECOND
-            raw_boundaries.append(
-                {
-                    "start": offset,
-                    "end": offset + max(duration, 0.01),
-                    "text": _safe_text(chunk.get("text")),
-                }
-            )
-    if not audio:
-        raise RuntimeError("Edge TTS returned no audio")
-    destination.write_bytes(bytes(audio))
-    duration = await _audio_duration(destination)
-    if duration is None:
-        duration = max(
-            [item["end"] for item in raw_boundaries] + [len(text.split()) / 2.6, 1.0]
+async def _captions_for_result(
+    narration_text: str,
+    delivery: DeliveryDirection | None,
+    result: TTSResult,
+) -> list[dict]:
+    if result.alignment_mode == "word_boundaries" and result.word_boundaries:
+        return _captions_from_boundaries(
+            narration_text, result.word_boundaries, result.duration
         )
-    return raw_boundaries, duration
+    silences = await detect_silences(result.audio_path, result.duration)
+    return build_pause_aware_captions(
+        narration_text, delivery, result.duration, silences
+    )
 
 
 async def _concat_audio(scene_files: list[Path], output: Path) -> bool:
-    if not scene_files:
-        return False
-    output.parent.mkdir(parents=True, exist_ok=True)
-    list_file = output.parent / "concat-list.txt"
-    list_file.write_text(
-        "\n".join(f"file '{path.as_posix()}'" for path in scene_files) + "\n",
-        encoding="utf-8",
-    )
-    try:
-        proc = await asyncio.create_subprocess_exec(
-            "ffmpeg",
-            "-y",
-            "-f",
-            "concat",
-            "-safe",
-            "0",
-            "-i",
-            str(list_file),
-            "-c",
-            "copy",
-            str(output),
-            stdout=asyncio.subprocess.PIPE,
-            stderr=asyncio.subprocess.PIPE,
-        )
-        await proc.communicate()
-        return proc.returncode == 0 and output.is_file() and output.stat().st_size > 0
-    except FileNotFoundError:
-        return False
+    return await concat_audio(scene_files, output)
+
+
+def _unique_join(values: list[str]) -> str:
+    seen: list[str] = []
+    for value in values:
+        if value and value not in seen:
+            seen.append(value)
+    return ", ".join(seen)
 
 
 async def generate_narration(video_id: UUID, actor: str | None = None) -> dict:
     from app.db.session import AsyncSessionLocal
 
-    voice = settings.video_tts_voice or DEFAULT_VOICE
     async with AsyncSessionLocal() as session:
         video = await session.get(Video, video_id)
         if video is None:
@@ -228,14 +171,50 @@ async def generate_narration(video_id: UUID, actor: str | None = None) -> dict:
         scenes = list(data.get("scenes") or [])
         if not scenes:
             raise ValueError("Storyboard has no scenes")
-        article = await session.get(Article, video.article_id)
+        effective = await get_effective_settings(session)
+        requested_provider = str(effective.get("video_tts_provider") or "google")
+        google_voice = str(
+            effective.get("video_tts_google_voice") or DEFAULT_GOOGLE_VOICE
+        )
+        edge_voice = str(effective.get("video_tts_edge_voice") or DEFAULT_EDGE_VOICE)
+        base_rate = float(effective.get("video_tts_speaking_rate") or 1.0)
+        fallback_enabled = bool(effective.get("video_tts_fallback_enabled", True))
+        language_code = settings.video_tts_language_code or "en-US"
+        fallback_used = False
+        fallback_reason: str | None = None
+        try:
+            provider = create_provider(requested_provider)
+        except Exception as exc:
+            if requested_provider == "google" and fallback_enabled:
+                provider = create_provider("edge")
+                fallback_used = True
+                fallback_reason = f"Google TTS unavailable: {exc}"
+            else:
+                raise RuntimeError(
+                    f"TTS provider '{requested_provider}' is unavailable: {exc}"
+                ) from exc
+        voice = google_voice if provider.provider_id == "google" else edge_voice
+        message = (
+            f"Generating narration for '{video.title}' using "
+            f"{provider.provider_label} ({voice})"
+        )
+        if fallback_used:
+            message += " via Edge TTS fallback"
         await set_video_status(
             session,
             video,
             "NARRATION",
             event_type="video.narration_requested",
-            message=f"Generating narration for '{video.title}' using Edge TTS ({voice})",
-            details={"video_id": str(video.id), "voice": voice, "actor": actor},
+            message=message,
+            details={
+                "video_id": str(video.id),
+                "provider": provider.provider_id,
+                "voice": voice,
+                "requested_provider": requested_provider,
+                "fallback_used": fallback_used,
+                "fallback_reason": fallback_reason,
+                "actor": actor,
+            },
         )
         await session.commit()
 
@@ -246,6 +225,7 @@ async def generate_narration(video_id: UUID, actor: str | None = None) -> dict:
     subtitle_dir.mkdir(parents=True, exist_ok=True)
 
     scene_files: list[Path] = []
+    scene_results: list[TTSResult] = []
     updated_scenes: list[dict] = []
     all_cues: list[dict] = []
     cursor = 0.0
@@ -253,14 +233,43 @@ async def generate_narration(video_id: UUID, actor: str | None = None) -> dict:
         narration_text = _safe_text(scene.get("narration"))
         if not narration_text:
             raise ValueError(f"Scene {index} has no narration")
+        delivery, _dropped = sanitize_delivery(scene.get("delivery"), narration_text)
+        if delivery is None:
+            delivery = DeliveryDirection()
+        scene_rate = effective_speaking_rate(base_rate, delivery)
         filename = f"scene-{index:03d}.mp3"
         audio_path = narration_dir / filename
-        boundaries, duration = await _synthesize_scene(
-            narration_text, audio_path, voice=voice
-        )
-        local_cues = _captions_from_boundaries(
-            narration_text, boundaries, duration
-        )
+        try:
+            result = await provider.synthesize(
+                narration_text,
+                delivery,
+                audio_path,
+                voice=voice,
+                language_code=language_code,
+                speaking_rate=scene_rate,
+            )
+        except Exception as exc:
+            if provider.provider_id == "google" and fallback_enabled:
+                fallback_used = True
+                fallback_reason = (
+                    f"Google TTS failed on scene {index}: {exc}"
+                )
+                provider = create_provider("edge")
+                voice = edge_voice
+                result = await provider.synthesize(
+                    narration_text,
+                    delivery,
+                    audio_path,
+                    voice=voice,
+                    language_code=language_code,
+                    speaking_rate=scene_rate,
+                )
+            else:
+                raise RuntimeError(
+                    f"Narration failed for scene {index} with "
+                    f"{provider.provider_label}: {exc}"
+                ) from exc
+        local_cues = await _captions_for_result(narration_text, delivery, result)
         global_cues = [
             {
                 "start": round(cursor + cue["start"], 3),
@@ -272,14 +281,19 @@ async def generate_narration(video_id: UUID, actor: str | None = None) -> dict:
         all_cues.extend(global_cues)
         updated = dict(scene)
         updated["scene_number"] = index
-        updated["duration_seconds"] = round(duration, 3)
+        updated["duration_seconds"] = round(result.duration, 3)
         updated["start_seconds"] = round(cursor, 3)
         updated["audio_file"] = filename
         updated["audio_storage_key"] = f"/media/videos/{video_id}/narration/{filename}"
+        updated["delivery"] = delivery.model_dump(mode="json")
         updated["captions"] = local_cues
+        updated["audio_provider"] = result.provider_label
+        updated["audio_voice"] = result.voice
+        updated["audio_alignment"] = result.alignment_mode
         updated_scenes.append(updated)
         scene_files.append(audio_path)
-        cursor += duration
+        scene_results.append(result)
+        cursor += result.duration
 
     complete_audio = narration_dir / "narration.mp3"
     complete_ok = await _concat_audio(scene_files, complete_audio)
@@ -288,6 +302,20 @@ async def generate_narration(video_id: UUID, actor: str | None = None) -> dict:
     vtt_path = subtitle_dir / "captions.vtt"
     _write_srt(all_cues, srt_path)
     _write_vtt(all_cues, vtt_path)
+
+    provider_labels = [item.provider_label for item in scene_results]
+    provider_ids = [item.provider_id for item in scene_results]
+    model_families = [item.model_family for item in scene_results]
+    voices = [item.voice for item in scene_results]
+    alignment_modes = [item.alignment_mode for item in scene_results]
+    total_characters = sum(item.characters for item in scene_results)
+    total_cost = round(sum(item.estimated_cost_usd for item in scene_results), 6)
+    license_types = [item.license_type for item in scene_results]
+    attributions = [item.attribution for item in scene_results]
+    provider_label = _unique_join(provider_labels)
+    voice_label = _unique_join(voices)
+    family_label = _unique_join(model_families)
+    alignment_label = _unique_join(alignment_modes)
 
     async with AsyncSessionLocal() as session:
         video = await session.get(Video, video_id)
@@ -302,8 +330,21 @@ async def generate_narration(video_id: UUID, actor: str | None = None) -> dict:
         data["scenes"] = updated_scenes
         data["total_duration_seconds"] = round(cursor, 3)
         data["audio"] = {
-            "voice": voice,
-            "provider": "Edge TTS",
+            "voice": voice_label,
+            "voices": voices,
+            "provider": provider_label,
+            "providers": provider_labels,
+            "provider_ids": _unique_join(provider_ids),
+            "model_family": family_label,
+            "language_code": language_code,
+            "speaking_rate": base_rate,
+            "characters": total_characters,
+            "estimated_cost_usd": total_cost,
+            "fallback_used": fallback_used,
+            "fallback_reason": fallback_reason,
+            "alignment": alignment_label,
+            "license_type": _unique_join(license_types),
+            "attribution": _unique_join(attributions),
             "complete_file": complete_audio.name if complete_ok else None,
             "complete_storage_key": (
                 f"/media/videos/{video_id}/narration/narration.mp3"
@@ -324,15 +365,15 @@ async def generate_narration(video_id: UUID, actor: str | None = None) -> dict:
                 VideoAsset.asset_type.in_(["audio", "subtitle"]),
             )
         )
-        for index, path in enumerate(scene_files, start=1):
+        for path, result in zip(scene_files, scene_results):
             session.add(
                 VideoAsset(
                     video_id=video.id,
                     asset_type="audio",
                     storage_key=f"/media/videos/{video.id}/narration/{path.name}",
-                    provider="Edge TTS",
-                    license_type="Microsoft Edge TTS terms",
-                    attribution=f"Edge TTS voice: {voice}",
+                    provider=result.provider_label,
+                    license_type=result.license_type,
+                    attribution=result.attribution,
                     checksum=hashlib.sha256(path.read_bytes()).hexdigest(),
                 )
             )
@@ -342,9 +383,9 @@ async def generate_narration(video_id: UUID, actor: str | None = None) -> dict:
                     video_id=video.id,
                     asset_type="audio",
                     storage_key=f"/media/videos/{video.id}/narration/{complete_audio.name}",
-                    provider="Edge TTS",
-                    license_type="Microsoft Edge TTS terms",
-                    attribution=f"Edge TTS voice: {voice}",
+                    provider=provider_label,
+                    license_type=_unique_join(license_types),
+                    attribution=_unique_join(attributions),
                     checksum=hashlib.sha256(complete_audio.read_bytes()).hexdigest(),
                 )
             )
@@ -354,21 +395,42 @@ async def generate_narration(video_id: UUID, actor: str | None = None) -> dict:
                     video_id=video.id,
                     asset_type=asset_type,
                     storage_key=f"/media/videos/{video.id}/subtitles/{path.name}",
-                    provider="NewsForge",
+                    provider="Grey Box",
                     license_type="Internal",
-                    attribution="Generated from Edge TTS timing",
+                    attribution=f"Generated from {alignment_label} timing",
                     checksum=hashlib.sha256(path.read_bytes()).hexdigest(),
                 )
             )
 
+        family_suffix = (
+            f" ({family_label})"
+            if family_label and family_label not in provider_label
+            else ""
+        )
+        fallback_suffix = " — Edge TTS fallback used" if fallback_used else ""
         await set_video_status(
             session,
             video,
             "ASSET_PREPARATION",
             event_type="video.narration_ready",
-            message=f"Narration and subtitles generated ({cursor:.1f}s, {len(all_cues)} captions)",
+            message=(
+                f"Narration and subtitles generated with {provider_label}"
+                f"{family_suffix} ({cursor:.1f}s, {len(all_cues)} captions)"
+                f"{fallback_suffix}"
+            ),
             details={
-                "voice": voice,
+                "provider": provider_label,
+                "provider_ids": _unique_join(provider_ids),
+                "model_family": family_label,
+                "voice": voice_label,
+                "voices": voices,
+                "language_code": language_code,
+                "speaking_rate": base_rate,
+                "characters": total_characters,
+                "estimated_cost_usd": total_cost,
+                "fallback_used": fallback_used,
+                "fallback_reason": fallback_reason,
+                "alignment": alignment_label,
                 "duration_seconds": round(cursor, 3),
                 "scene_count": len(updated_scenes),
                 "captions": len(all_cues),
